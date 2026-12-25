@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "name": "Ufuq Almanasik",
+  "description": "Layanan haji dan umroh antara Indonesia dan Arab Saudi: paket, transportasi, hotel, visa, ziarah, dan pendampingan. Situs mendaftarkan alat baca-saja untuk agen melalui WebMCP (navigator.modelContext): get_published_services dan get_faq_and_education.",
+  "url": "https://ufuqalmanasik.id/",
+  "capabilities": {
+    "tools": { "listChanged": false }
+  },
+  "documentationUrl": "https://ufuqalmanasik.id/llms.txt"
+}

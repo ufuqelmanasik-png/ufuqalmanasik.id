@@ -1,0 +1,63 @@
+DirectoryIndex index.html
+Options -Indexes
+
+RewriteEngine On
+
+# Paksa HTTPS di produksi (aman di balik reverse proxy Hostinger)
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Blokir akses file/folder tersembunyi kecuali .well-known/
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+# Blokir halaman bawaan Hostinger jika masih tersisa di server
+RewriteRule ^default\.php$ - [R=404,L]
+
+# Content negotiation Markdown untuk agen AI
+RewriteCond %{HTTP:Accept} text/markdown [NC]
+RewriteRule ^$ index.md [END]
+
+<Files "index.md">
+  ForceType "text/markdown; charset=utf-8"
+</Files>
+
+# Halaman 404 kustom
+ErrorDocument 404 /404.html
+
+# Header keamanan & discovery agen
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https'"
+  Header always set Link "<https://ufuqalmanasik.id/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+</IfModule>
+
+# Agent discovery: serve the MCP server card (SEP-1649) as JSON, fetchable cross-origin.
+<Files "server-card.json">
+  ForceType application/json
+  <IfModule mod_headers.c>
+    Header always set Access-Control-Allow-Origin "*"
+  </IfModule>
+</Files>
+
+# Cache control: selalu cek ulang HTML & Service Worker, cache aset statis
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|htm)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <Files "sw.js">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </Files>
+  <FilesMatch "\.(png|jpg|jpeg|webp|ico|svg|css|js|woff2)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+
+# Kompresi teks untuk kecepatan muat
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml text/markdown application/javascript application/json application/xml image/svg+xml
+</IfModule>

@@ -1,0 +1,14 @@
+# Secrets & Server-only config (NEVER commit!)
+api/config.php
+.env
+.env.*
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Archives & Hostinger default files
+*.zip
+default.php

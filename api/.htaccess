@@ -1,0 +1,18 @@
+# Proteksi direktori API Ufuq Almanasik
+Options -Indexes
+
+# Blokir akses web langsung ke konfigurasi, skema SQL, seed JSON, dan installer
+<FilesMatch "^(config\.php|config\.example\.php|schema\.sql|cms_seed\.json|install\.php)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+  Header always set X-Content-Type-Options "nosniff"
+</IfModule>

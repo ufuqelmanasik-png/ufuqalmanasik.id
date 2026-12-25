@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /default.php
+Disallow: /offline.html
+
+Sitemap: https://ufuqalmanasik.id/sitemap.xml
+Content-Signal: search=yes, ai-train=no

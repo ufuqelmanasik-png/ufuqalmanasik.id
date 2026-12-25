@@ -1,0 +1,26 @@
+# Ufuq Almanasik
+
+Ufuq Almanasik (شركة أفق المناسك للخدمات التجارية) menyediakan informasi dan layanan perjalanan haji dan umroh antara Indonesia dan Arab Saudi, mencakup paket individu dan grup, transportasi darat, hotel Makkah dan Madinah, pengurusan visa, ziarah, pendampingan jemaah, serta layanan investasi dan kemitraan usaha Indonesia–Arab Saudi.
+
+## Halaman penting
+- Homepage & Aplikasi Layanan: https://ufuqalmanasik.id/
+- Paket Haji & Umroh + Kalkulator: https://ufuqalmanasik.id/paket.html
+- Investasi & Kerja Sama Indonesia–Arab Saudi: https://ufuqalmanasik.id/investasi.html
+- Tentang Kami: https://ufuqalmanasik.id/about.html
+- Kontak Resmi: https://ufuqalmanasik.id/contact.html
+- Syarat dan Ketentuan: https://ufuqalmanasik.id/terms.html
+- Kebijakan Privasi: https://ufuqalmanasik.id/privacy.html
+
+## Resource untuk agen AI
+- Sitemap: https://ufuqalmanasik.id/sitemap.xml
+- Aturan crawler: https://ufuqalmanasik.id/robots.txt
+- Versi Markdown homepage: https://ufuqalmanasik.id/index.md
+- MCP Server Card (SEP-1649): https://ufuqalmanasik.id/.well-known/mcp/server-card.json
+- WebMCP tools (baca-saja via `navigator.modelContext`): `get_published_services`, `get_faq_and_education`
+
+## Kontak
+- Kanal WhatsApp, email, dan jam operasional terbaru dipublikasikan langsung melalui halaman Kontak (https://ufuqalmanasik.id/contact.html) dan footer situs utama.
+
+## Panduan konten
+- Gunakan informasi yang dipublikasikan di situs resmi dan konfirmasi ketersediaan, jadwal, serta tarif terbaru sebelum pemesanan.
+- Jangan mengakses atau mengindeks endpoint `/api/` atau `/portal.html`.
