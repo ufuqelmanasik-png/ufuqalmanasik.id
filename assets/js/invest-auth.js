@@ -413,21 +413,348 @@ document.addEventListener('click',e=>{
 });
 
 /* ================= INVESTMENT & INVESTOR VIEWS ================= */
-function invSourceLink(key){const s=INVEST_SOURCES[key];return s?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.agency)}</a>`:''}
-function invSourceList(keys){const seen=new Set();return (keys||[]).filter(k=>INVEST_SOURCES[k]&&!seen.has(k)&&seen.add(k)).map(k=>{const s=INVEST_SOURCES[k];return `<div class="invest-source"><b>${esc(s.agency)}</b><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></div>`}).join('')}
-function invMetric(m){return `<div class="invest-stat"><b>${esc(m[0])}</b><span>${esc(m[1])}</span>${invSourceLink(m[2])}</div>`}
-function invIcon(id){const map={hospitality:'hotel',transport:'bus',logistics:'grid',retail:'star',manufacturing:'mosque'};return ICONS[map[id]]||ICONS.grid}
-function invSectorCard(s){
+/* ================= INVESTMENT NATIVE 3-LANGUAGE HELPERS (ID / EN / AR) ================= */
+function invLang(){return (typeof lang!=='undefined'&&(lang==='en'||lang==='ar'))?lang:'id';}
+function invL(idStr,enStr,arStr){const L=invLang();return L==='ar'?arStr:(L==='en'?enStr:idStr);}
+function invPick(map,key,field,fb){const L=invLang();if(L==='id')return fb;const m=map&&map[key]&&map[key][L];return (m&&m[field]!==undefined)?m[field]:fb;}
+
+const INVEST_SOURCES_I18N={
+  spaTourism:{en:{agency:'SPA / Ministry of Tourism',title:'Tourism Minister: 100M tourists in 2024; 150M target by 2030'},ar:{agency:'وكالة الأنباء السعودية / وزارة السياحة',title:'وزير السياحة: 100 مليون سائح في 2024؛ والهدف 150 مليون بحلول 2030'}},
+  pep:{en:{agency:'Pilgrim Experience Program',title:'PEP 2025: 19.5M international pilgrims; 18.03M Umrah; 1.5M Hajj'},ar:{agency:'برنامج خدمة ضيوف الرحمن',title:'تقرير 2025: 19.5 مليون حاج ومعتمر دولي؛ 18.03 مليون عمرة و1.5 مليون حج'}},
+  gastatAir:{en:{agency:'GASTAT',title:'Air Transport Statistics 2025: 140.9M airport passengers'},ar:{agency:'الهيئة العامة للإحصاء (GASTAT)',title:'إحصاءات النقل الجوي 2025: 140.9 مليون مسافر عبر المطارات'}},
+  gastatServices:{en:{agency:'GASTAT',title:'Services Statistics 2024: 2,163 hotels, 398,574 rooms, 2,734 travel agencies, 29 airports'},ar:{agency:'الهيئة العامة للإحصاء (GASTAT)',title:'إحصاءات الخدمات 2024: 2,163 فندقاً و398,574 غرفة و2,734 وكالة سفر و29 مطاراً'}},
+  gastatTourismQ4:{en:{agency:'GASTAT',title:'Tourism Establishments Q4 2024: 966,531 workforce; 56% room occupancy'},ar:{agency:'الهيئة العامة للإحصاء (GASTAT)',title:'منشآت السياحة الربع الرابع 2024: 966,531 عاملاً ونسبة إشغال 56%'}},
+  gastatFDI:{en:{agency:'GASTAT',title:'Foreign Direct Investment 2024: manufacturing accounts for 28% of FDI stock'},ar:{agency:'الهيئة العامة للإحصاء (GASTAT)',title:'الاستثمار الأجنبي المباشر 2024: يمثّل التصنيع 28% من إجمالي الرصيد'}},
+  gastatGDP:{en:{agency:'GASTAT',title:'Annual National Accounts 2024: trade 9.2% and construction 7.7% of GDP'},ar:{agency:'الهيئة العامة للإحصاء (GASTAT)',title:'الحسابات القومية السنوية 2024: التجارة 9.2% والإنشاءات 7.7% من الناتج المحلي'}},
+  mot:{en:{agency:'Ministry of Transport & Logistic Services',title:'Logistics Centers Master Plan: 59 centers, >100M m², completion by 2030'},ar:{agency:'وزارة النقل والخدمات اللوجستية',title:'المخطط العام للمراكز اللوجستية: 59 مركزاً بمساحة تفوق 100 مليون م² حتى 2030'}},
+  datasaudiHome:{en:{agency:'DataSaudi',title:'DataSaudi — economic and employment overview'},ar:{agency:'منصة DataSaudi',title:'نظرة عامة على الاقتصاد والتوظيف في المملكة'}},
+  datasaudiManufacturing:{en:{agency:'DataSaudi',title:'Manufacturing: SAR 285.4B FDI stock at end of 2025'},ar:{agency:'منصة DataSaudi',title:'التصنيع: رصيد استثمار أجنبي مباشر 285.4 مليار ريال بنهاية 2025'}},
+  datasaudiConstruction:{en:{agency:'DataSaudi',title:'Construction: SAR 91.4B FDI stock in 2024 (+14.5%)'},ar:{agency:'منصة DataSaudi',title:'الإنشاءات: رصيد استثمار أجنبي مباشر 91.4 مليار ريال في 2024 (+14.5%)'}},
+  datasaudiWholesale:{en:{agency:'DataSaudi',title:'Wholesale & retail: SAR 9.6B POS Sep 2026; 1.63M workers; 326,585 businesses'},ar:{agency:'منصة DataSaudi',title:'تجارة الجملة والتجزئة: مبيعات نقاط البيع 9.6 مليار ريال؛ 1.63 مليون عامل؛ 326,585 منشأة'}},
+  datasaudiTransport:{en:{agency:'DataSaudi',title:'Transportation & storage'},ar:{agency:'منصة DataSaudi',title:'النقل والتخزين'}},
+  datasaudiAccommodation:{en:{agency:'DataSaudi',title:'Accommodation & food service: 103,997 businesses; SAR 13.9B FDI stock 2024'},ar:{agency:'منصة DataSaudi',title:'الإقامة وخدمات الطعام: 103,997 منشأة ورصيد استثمار أجنبي 13.9 مليار ريال في 2024'}},
+  misa:{en:{agency:'Ministry of Investment (MISA)',title:'Ministry of Investment — investor services and licensing'},ar:{agency:'وزارة الاستثمار (MISA)',title:'وزارة الاستثمار — خدمات المستثمرين والتراخيص'}},
+  misaManual:{en:{agency:'Ministry of Investment (MISA)',title:'MISA Service Manual: service activity license; foreign trading requires ≥25% Saudi shareholding'},ar:{agency:'وزارة الاستثمار (MISA)',title:'دليل خدمات وزارة الاستثمار: ترخيص الأنشطة الخدمية؛ وتتطلب التجارة الأجنبية شراكة سعودية ≥25%'}},
+  sbc:{en:{agency:'Saudi Business Center',title:'CR Activities — commercial registration activity codes'},ar:{agency:'المركز السعودي للأعمال',title:'أنشطة السجل التجاري — رموز الأنشطة التجارية المعتمدة'}},
+  mt:{en:{agency:'Ministry of Tourism',title:'Ministry of Tourism — official portal'},ar:{agency:'وزارة السياحة',title:'وزارة السياحة — البوابة الرسمية'}},
+  haj:{en:{agency:'Ministry of Hajj and Umrah',title:'Ministry of Hajj and Umrah'},ar:{agency:'وزارة الحج والعمرة',title:'وزارة الحج والعمرة'}},
+  mc:{en:{agency:'Ministry of Commerce',title:'Ministry of Commerce'},ar:{agency:'وزارة التجارة',title:'وزارة التجارة'}},
+  mim:{en:{agency:'Ministry of Industry & Mineral Resources',title:'Ministry of Industry and Mineral Resources'},ar:{agency:'وزارة الصناعة والثروة المعدنية',title:'وزارة الصناعة والثروة المعدنية'}},
+  hrsd:{en:{agency:'Ministry of Human Resources & Social Development',title:'Ministry of Human Resources and Social Development'},ar:{agency:'وزارة الموارد البشرية والتنمية الاجتماعية',title:'وزارة الموارد البشرية والتنمية الاجتماعية'}},
+  sfda:{en:{agency:'Saudi Food & Drug Authority (SFDA)',title:'SFDA — food, restaurant, and catering licensing'},ar:{agency:'الهيئة العامة للغذاء والدواء (SFDA)',title:'تراخيص الأغذية والمطاعم والتموين'}},
+  sca:{en:{agency:'Saudi Contractors Authority',title:'Saudi Contractors Authority'},ar:{agency:'الهيئة السعودية للمقاولين',title:'الهيئة السعودية للمقاولين'}},
+  gaca:{en:{agency:'General Authority of Civil Aviation (GACA)',title:'GACA — civil aviation'},ar:{agency:'الهيئة العامة للطيران المدني (GACA)',title:'الطيران المدني'}},
+  mawani:{en:{agency:'Saudi Ports Authority (Mawani)',title:'Mawani — ports authority'},ar:{agency:'الهيئة العامة للموانئ (موانئ)',title:'الهيئة العامة للموانئ'}},
+  vision2030:{en:{agency:'Saudi Vision 2030',title:'Vision 2030 — economic transformation'},ar:{agency:'رؤية السعودية 2030',title:'رؤية السعودية 2030 — التحول الاقتصادي'}}
+};
+
+const INVEST_TIERS_I18N={
+  1:{en:{name:'Discovery & Pre-Feasibility',time:'2–6 weeks',pic:'Investment & Expansion PIC',desc:'Consultation, CR code review, demand validation, concise NDA, and sector mapping.',out:'Opportunity brief + list of data to validate'},ar:{name:'الاستكشاف ودراسة الجدوى الأولية',time:'2–6 أسابيع',pic:'فريق الاستثمار والتوسع',desc:'استشارة أولية، مراجعة رموز السجل التجاري، التحقق من الطلب، اتفاقية عدم إفصاح مختصرة، وتحديد القطاع.',out:'ملخص الفرصة + قائمة البيانات المطلوب التحقق منها'}},
+  2:{en:{name:'Local Partnership & Licensing',time:'1–3 months',pic:'Investment PIC + legal partners',desc:'Saudi partner selection, entity structuring, CR registration, MISA license, and sectoral permits.',out:'MOA / entity structure / licensing checklist'},ar:{name:'الشراكة المحلية والتراخيص',time:'1–3 أشهر',pic:'فريق الاستثمار + الشركاء القانونيون',desc:'اختيار الشريك السعودي، هيكلة الكيان، السجل التجاري، ترخيص وزارة الاستثمار، والتراخيص القطاعية.',out:'مذكرة تفاهم / هيكل الكيان / قائمة التراخيص'}},
+  3:{en:{name:'Commercial Pilot',time:'3–9 months',pic:'Technical Division PIC + Finance',desc:'Controlled operational pilot: one unit, one route, one segment, or one sales channel.',out:'Unit economics and validated demand proof'},ar:{name:'التشغيل التجريبي التجاري',time:'3–9 أشهر',pic:'مسؤول القسم الفني + المالية',desc:'اختبار تشغيلي محدود: وحدة واحدة أو مسار واحد أو شريحة واحدة أو قناة مبيعات واحدة.',out:'اقتصاديات الوحدة وإثبات الطلب الفعلي'}},
+  4:{en:{name:'JV / Local Entity',time:'6–18 months',pic:'Super Admin + Investment PIC',desc:'Scale the pilot into a joint venture or local entity with structured governance.',out:'JV agreement, budget, and operations plan'},ar:{name:'شركة مشتركة / كيان محلي',time:'6–18 شهراً',pic:'المشرف العام + فريق الاستثمار',desc:'توسيع المشروع التجريبي إلى شركة مشتركة أو كيان محلي بحوكمة واضحة.',out:'اتفاقية الشراكة والميزانية وخطة التشغيل'}},
+  5:{en:{name:'Multi-City & Expansion',time:'12–24+ months',pic:'Super Admin + all Division PICs',desc:'Replicate across additional cities, regional partnerships, or new service lines.',out:'Multi-city roadmap and performance reports'},ar:{name:'التوسع متعدد المدن',time:'12–24 شهراً فأكثر',pic:'المشرف العام + جميع الأقسام',desc:'التوسع إلى مدن أخرى وشراكات إقليمية أو خطوط خدمات جديدة.',out:'خارطة طريق متعددة المدن وتقارير الأداء'}}
+};
+
+const INVEST_PIC_I18N={
+  en:{
+    name:'Investment & Business Expansion PIC',
+    role:'Dedicated PIC for investment, partnerships, and business expansion',
+    scope:'Receives investor interest, screens sectors, coordinates technical PICs and Finance, and escalates final decisions to Super Admin.',
+    tiers:[
+      {n:1,name:'Investment & Business Expansion PIC',desc:'Single point of contact: screening, NDA, scheduling, and data completeness.'},
+      {n:2,name:'Technical Division PICs',desc:'Operational due diligence across transport, hotels, visa, packages, tours, content, or customer care.'},
+      {n:3,name:'Finance PIC',desc:'Cost assumptions, payment models, invoicing, and working capital needs.'},
+      {n:4,name:'Super Admin',desc:'Final partnership approval, agreement signing, and investment sign-off.'}
+    ]
+  },
+  ar:{
+    name:'فريق الاستثمار وتوسيع الأعمال',
+    role:'فريق متخصص للاستثمار والشراكات وتوسيع الأعمال',
+    scope:'يستقبل طلبات المستثمرين، ويفرز القطاعات، وينسق مع الأقسام الفنية والمالية، ثم يرفع القرار النهائي للمشرف العام.',
+    tiers:[
+      {n:1,name:'فريق الاستثمار وتوسيع الأعمال',desc:'نقطة التواصل الموحدة: التقييم الأولي، اتفاقية عدم الإفصاح، الجدولة، واكتمال البيانات.'},
+      {n:2,name:'الأقسام الفنية المختصة',desc:'الدراسة الميدانية للنقل والفنادق والتأشيرات والباقات والجولات والمحتوى وخدمة العملاء.'},
+      {n:3,name:'القسم المالي',desc:'افتراضات التكاليف ونماذج السداد والفواتير واحتياجات رأس المال التشغيلي.'},
+      {n:4,name:'المشرف العام',desc:'الاعتماد النهائي للشراكة وتوقيع العقود وقرارات الاستثمار.'}
+    ]
+  }
+};
+
+const INVEST_SECTORS_I18N={
+  hospitality:{
+    en:{
+      name:'Hospitality & Hajj/Umrah Services',short:'Hospitality',
+      potential:'High — international visits + domestic market',
+      summary:'Hotels, guest units, Hajj/Umrah catering, restaurants, travel agencies, airline desks, tours, and licensed tourist guides — capturing the most direct visitor flow.',
+      metrics:[['2,163','licensed hotels','gastatServices'],['398,574','hotel rooms','gastatServices'],['19.5M','international pilgrims 2025','pep'],['56%','room occupancy Q4 2024','gastatTourismQ4']],
+      thesis:['2,163 hotels and 398,574 rooms show an established market where opportunity shifts toward service quality, location, and specialized segments.','19.5M international pilgrims in 2025 (18.03M Umrah, 1.5M Hajj) create recurring demand for accommodation, catering, and guest services.','2,734 travel agencies and 29 airports expand distribution channels, while licensing and service quality remain key differentiators.'],
+      opportunities:[
+        {title:'Boutique hotels & managed guest units',desc:'Target families, elderly pilgrims, or proximity to Al-Haram with consistent service standards in collaboration with hotel operators or travel agencies.',codes:['551011','551081','799014']},
+        {title:'Hajj/Umrah catering & restaurants',desc:'Safe, halal, nutritious meals deliverable to hotels and guest units with strong peak demand during Hajj and Umrah seasons.',codes:['562112','561010','561021']},
+        {title:'Travel agency, airline desk, tours & guides',desc:'Themed ziyarah packages, multilingual guides, and corporate ticketing for Indonesian pilgrims and international visitors.',codes:['791101','791102','791223','799032']}
+      ],
+      entryModels:['Hotel operating partnership / management contract','Pilot of 1–3 guest units or 1 catering line','JV with a local travel agency or operator'],
+      requirements:['Tourism activity & sectoral permits from the Ministry of Tourism.','MISA service activity license for foreign entities; verify local shareholding rules.','SFDA compliance for catering/restaurant food safety; Hajj/Umrah permits per Ministry of Hajj & Umrah regulations.'],
+      risks:['Seasonal visitor fluctuations tied to the official Hajj and Umrah calendar.','Strong local competition in prime areas; rent and staffing costs can compress margins.','Licensing compliance and consumer protection must be verified prior to launch.']
+    },
+    ar:{
+      name:'الضيافة وخدمات الحج والعمرة',short:'الضيافة',
+      potential:'مرتفع — الزيارات الدولية + السوق المحلي',
+      summary:'الفنادق، الوحدات السكنية، تموين الحج والعمرة، المطاعم، وكالات السفر، مكاتب الطيران، الجولات، والإرشاد السياحي — وهو القطاع الأكثر ارتباطاً بحركة الزوار.',
+      metrics:[['2,163','فندقاً مرخصاً','gastatServices'],['398,574','غرفة فندقية','gastatServices'],['19.5 مليون','حاج ومعتمر دولي 2025','pep'],['56%','نسبة إشغال الغرف 2024','gastatTourismQ4']],
+      thesis:['وجود 2,163 فندقاً و398,574 غرفة يعكس سوقاً ناضجاً تتركز فيه الفرص في الجودة والموقع والشرائح المتخصصة.','19.5 مليون حاج ومعتمر دولي في 2025 (18.03 مليون عمرة و1.5 مليون حج) يخلقون طلباً متكرراً على الإيواء والتموين وخدمات الضيوف.','2,734 وكالة سفر و29 مطاراً توسّع قنوات التوزيع مع بقاء التراخيص وجودة الخدمة عامل التميّز الرئيسي.'],
+      opportunities:[
+        {title:'فنادق بوتيك ووحدات ضيافة مُدارة',desc:'استهداف العائلات وكبار السن والغرف القريبة من الحرم بمعايير خدمة ثابتة بالتعاون مع مشغّلي الفنادق أو وكالات السفر.',codes:['551011','551081','799014']},
+        {title:'تموين الحج والعمرة والمطاعم',desc:'وجبات حلال وآمنة ومغذية قابلة للتوصيل للفنادق مع ارتفاع الطلب خلال مواسم الحج والعمرة.',codes:['562112','561010','561021']},
+        {title:'وكالة سفر ومكتب طيران وجولات وإرشاد',desc:'برامج زيارة متخصصة ومرشدون متعددو اللغات وخدمات تذاكر للحجاج الإندونيسيين والزوار الدوليين.',codes:['791101','791102','791223','799032']}
+      ],
+      entryModels:['شراكة تشغيل فندقي / عقد إدارة','مشروع تجريبي لـ 1–3 وحدات ضيافة أو خط تموين واحد','شركة مشتركة (JV) مع وكالة سفر أو مشغّل محلي'],
+      requirements:['تراخيص الأنشطة السياحية والقطاعية من وزارة السياحة.','ترخيص الأنشطة الخدمية من وزارة الاستثمار (MISA) للكيانات الأجنبية ومراجعة نسب الشراكة المحلية.','امتثال الهيئة العامة للغذاء والدواء (SFDA) لسلامة الغذاء، وتصاريح وزارة الحج والعمرة.'],
+      risks:['تقلب المواسم وفق تقويم الحج والعمرة الرسمي.','المنافسة المحلية القوية في المواقع الرئيسية وتأثير الإيجارات والعمالة على الهوامش.','ضرورة التحقق من الامتثال النظامي وحماية المستهلك قبل التشغيل.']
+    }
+  },
+  transport:{
+    en:{
+      name:'Transportation & Mobility',short:'Transportation',
+      potential:'High — seasonal peaks & airport connectivity',
+      summary:'Specialized passenger transport, buses with driver, interurban & tourist coaches, urban buses, pilgrim transport, and light/heavy freight.',
+      metrics:[['140.9M','airport passengers 2025','gastatAir'],['19.5M','international pilgrims 2025','pep'],['29','airports in Saudi Arabia','gastatServices'],['59','planned logistics centers','mot']],
+      thesis:['140.9M airport passengers in 2025 (+9.6% YoY) demonstrate sustained need for reliable transfers and passenger handling.','Hajj/Umrah peaks require clean, punctual, air-conditioned, elderly-friendly, licensed fleets.','59 planned logistics centers and the airport network expand both passenger and freight transport demand.'],
+      opportunities:[
+        {title:'Pilgrim fleets & chauffeured buses',desc:'B2B contracts with hotels, travel agencies, and caterers covering airport transfers, ziyarah, and intercity schedules.',codes:['492241','492244','492282','492283']},
+        {title:'Airport transfers & specialized mobility',desc:'Passenger handling, dedicated vehicles for elderly/families, and safety-certified charter services.',codes:['492243','492112']},
+        {title:'Light & project freight transport',desc:'Serving hotels, restaurants, exhibitions, furniture moves, and urban renovation projects.',codes:['492300','492303','492311']}
+      ],
+      entryModels:['Fleet contract with local operator/hotel','Pilot of 1–3 vehicles with trained drivers','JV with a licensed local bus operator'],
+      requirements:['Land transport permits and fleet standards from the Ministry of Transport; GACA for aviation-linked operations.','MISA service license for eligible foreign activities plus Saudization/labor compliance.','Insurance, passenger safety compliance, and special Hajj/Umrah route permits.'],
+      risks:['Lower off-season utilization; B2B and lease contracts help stabilize revenue.','Fuel, maintenance, and driver costs affect operating margins.','Public/passenger transport regulations vary by segment.']
+    },
+    ar:{
+      name:'النقل والتنقل',short:'النقل',
+      potential:'مرتفع — ذروة المواسم والربط بالمطارات',
+      summary:'النقل المتخصص للركاب، تأجير الحافلات بسائق، النقل بين المدن، حافلات الحجاج والمعتمرين، والنقل الخفيف والثقيل للبضائع.',
+      metrics:[['140.9 مليون','مسافر عبر المطارات 2025','gastatAir'],['19.5 مليون','حاج ومعتمر دولي 2025','pep'],['29','مطاراً في السعودية','gastatServices'],['59','مركزاً لوجستياً مخططاً','mot']],
+      thesis:['140.9 مليون مسافر عبر المطارات في 2025 (+9.6% سنوياً) يعكس طلباً متنامياً على خدمات النقل والاستقبال الموثوقة.','تتطلب مواسم الحج والعمرة أسطولاً نظيفاً ومكيفاً ومرخصاً ومراعياً لكبار السن.','59 مركزاً لوجستياً وشبكة المطارات تعزز الطلب على نقل الركاب والبضائع معاً.'],
+      opportunities:[
+        {title:'أسطول الحجاج والحافلات بسائق',desc:'عقود B2B مع الفنادق ووكالات السفر وشركات التموين لنقل المطار والزيارات والنقل بين المدن.',codes:['492241','492244','492282','492283']},
+        {title:'خدمات المطارات والنقل المتخصص',desc:'استقبال الركاب ومركبات مخصصة لكبار السن والعائلات وخدمات تأجير بمعايير سلامة عالية.',codes:['492243','492112']},
+        {title:'نقل البضائع الخفيف والمشاريع',desc:'تلبية احتياجات الفنادق والمطاعم والمعارض ونقل الأثاث ومشاريع الصيانة بالمدن الرئيسية.',codes:['492300','492303','492311']}
+      ],
+      entryModels:['عقود أسطول مع مشغّل أو فندق محلي','مشروع تجريبي بـ 1–3 مركبات مع سائقين مدرّبين','شركة مشتركة مع مشغّل حافلات مرخص محلياً'],
+      requirements:['تراخيص النقل البري ومعايير الأسطول من وزارة النقل؛ والهيئة العامة للطيران المدني للأنشطة المرتبطة بالمطارات.','ترخيص MISA للأنشطة المتاحة للمستثمر الأجنبي والالتزام بمتطلبات التوطين والعمل.','التأمين ومعايير سلامة الركاب وتصاريح مسارات الحج والعمرة.'],
+      risks:['انخفاض التشغيل خارج المواسم؛ وتساعد عقود B2B والتأجير في استقرار الإيرادات.','تكاليف الوقود والصيانة والسائقين تؤثر على الهامش.','اختلاف لوائح نقل الركاب والنقل العام حسب الفئة.']
+    }
+  },
+  logistics:{
+    en:{
+      name:'Logistics & Supply Chain',short:'Logistics',
+      potential:'High — logistics centers & e-commerce',
+      summary:'Non-food warehousing, loading/unloading, airport passenger handling, sea/air freight, cargo consolidation, 3PL logistics, parcel shipping, and gift-wrapping.',
+      metrics:[['59','planned logistics centers','mot'],['>100M m²','total logistics area','mot'],['140.9M','airport passengers 2025','gastatAir'],['103,997','accommodation & F&B businesses','datasaudiAccommodation']],
+      thesis:['The National Logistics Centers Master Plan spans 59 centers over >100M m² targeting completion by 2030.','Pilgrim flows and 103,997 hospitality/F&B businesses require reliable non-food supplies, hotel gear, and distribution.','CR code 521011 explicitly excludes food; food storage requires separate SFDA permits and cold-chain compliance.'],
+      opportunities:[
+        {title:'Non-food warehousing & cargo handling',desc:'Managed storage for hotel supplies, retail inventory, furniture, and project materials near major logistics corridors.',codes:['521011','521012']},
+        {title:'Sea & air freight forwarding',desc:'Cargo consolidation, airport handling, and global shipping for SMEs and hospitality operators.',codes:['522321','522912','522928','512002']},
+        {title:'E-commerce fulfillment & parcels',desc:'Integrated logistics, domestic/international parcel shipping, packing, and gift-wrapping for souvenirs and crafts.',codes:['522931','532012','829203']}
+      ],
+      entryModels:['Warehouse partnership / revenue sharing','Fulfillment pilot for 10–20 merchants','JV with a local freight forwarder or 3PL'],
+      requirements:['Logistics, port, and aviation permits per scope from MOT, Mawani, GACA, and relevant authorities.','Civil defense and safety compliance for warehousing (note: 521011 excludes food storage).','MISA service license for foreign logistics providers and any applicable local partner rules.'],
+      risks:['Logistics center rollout runs through 2030; land and labor availability vary by city.','Global 3PL competition and rate pressure require medium-term contracts.','Cargo liability, insurance, and customs compliance.']
+    },
+    ar:{
+      name:'اللوجستيات وسلاسل الإمداد',short:'اللوجستيات',
+      potential:'مرتفع — المراكز اللوجستية والتجارة الإلكترونية',
+      summary:'التخزين غير الغذائي، التحميل والتنزيل، مناولة المسافرين بالمطارات، الشحن البحري والجوي، تجميع الشحنات، الخدمات اللوجستية، شحن الطرود، والتغليف.',
+      metrics:[['59','مركزاً لوجستياً مخططاً','mot'],['أكثر من 100 مليون م²','إجمالي المساحة اللوجستية','mot'],['140.9 مليون','مسافر عبر المطارات 2025','gastatAir'],['103,997','منشأة إيواء وأغذية','datasaudiAccommodation']],
+      thesis:['يشمل المخطط العام للمراكز اللوجستية 59 مركزاً بمساحة تفوق 100 مليون م² حتى عام 2030.','تحتاج حركة الزوار و103,997 منشأة ضيافة ومطاعم إلى إمدادات غير غذائية ومستلزمات فندقية وتوزيع موثوق.','الرمز 521011 يستثني الأغذية صراحةً؛ إذ يتطلب تخزين الأغذية تراخيص وسلسلة تبريد مستقلة.'],
+      opportunities:[
+        {title:'المستودعات غير الغذائية والتحميل والتنزيل',desc:'تخزين مُدار لمستلزمات الفنادق والتجزئة والأثاث ومواد المشاريع قرب الممرات اللوجستية.',codes:['521011','521012']},
+        {title:'وكالات الشحن البحري والجوي',desc:'تجميع الشحنات ومناولة المطارات والشحن الدولي للشركات الصغيرة والفنادق.',codes:['522321','522912','522928','512002']},
+        {title:'تجهيز طلبات التجارة الإلكترونية والطرود',desc:'خدمات لوجستية متكاملة وشحن طرود محلي ودولي وتغليف الهدايا والتذكارات.',codes:['522931','532012','829203']}
+      ],
+      entryModels:['شراكة مستودعات / تقاسم إيرادات','مشروع تجريبي لتجهيز طلبات 10–20 تاجراً','شركة مشتركة مع وكيل شحن أو مشغّل 3PL محلي'],
+      requirements:['تراخيص اللوجستيات والموانئ والمطارات من وزارة النقل وموانئ وGACA والجهات المعنية.','اشتراطات الدفاع المدني والسلامة للمستودعات (الرمز 521011 ليس لتخزين الأغذية).','ترخيص MISA للخدمات اللوجستية الأجنبية ومراجعة متطلبات الشريك المحلي.'],
+      risks:['تنفيذ المراكز اللوجستية تدريجي حتى 2030 وتختلف الأراضي والعمالة بين المدن.','المنافسة العالمية لشركات 3PL وضغط الأسعار يتطلبان عقوداً متوسطة الأجل.','مخاطر الشحن والتأمين والامتثال الجمركي.']
+    }
+  },
+  retail:{
+    en:{
+      name:'Retail, Souvenirs & Hospitality Supplies',short:'Retail & Souvenirs',
+      potential:'High — pilgrim spending & hotel supplies',
+      summary:'Fashion/accessories retail, catering equipment, souvenirs, hotel/restaurant/laundry equipment, gift wholesale, and decor/building supplies.',
+      metrics:[['SAR 9.6B','POS transactions Sep 2026','datasaudiWholesale'],['+7.2%','YoY POS growth','datasaudiWholesale'],['1,626,050','wholesale/retail workforce','datasaudiWholesale'],['326,585','wholesale/retail businesses','datasaudiWholesale']],
+      thesis:['Wholesale and retail employ 1.63M workers across 326,585 businesses with broad recurring demand.','19.5M pilgrims and the 150M tourist target by 2030 fuel spending on souvenirs, modest wear, accessories, and gifts.','Hotels, restaurants, and hospitality venues require ongoing catering tools, laundry equipment, and installation services.'],
+      opportunities:[
+        {title:'Pilgrim souvenirs & accessories',desc:'Curated high-value items — prayer beads, umbrellas, modest accessories, city souvenirs, and gift hampers with local makers.',codes:['477130','477361','469040']},
+        {title:'Catering & hotel equipment supplies',desc:'Supplying catering tools, kitchen/laundry machinery, and installation services for 103,997 hospitality businesses.',codes:['477322','477387']},
+        {title:'Decor, insulation & retail building supplies',desc:'Catalog of decor, insulation, and renovation materials for hotels and residences in partnership with contractors.',codes:['475260','461030']}
+      ],
+      entryModels:['Distribution with a Saudi partner/importer','Pilot retail store or online channel for one category','Trading JV with ≥25% Saudi shareholding (per MISA manual)'],
+      requirements:['Foreign wholesale/retail trading requires at least 25% Saudi shareholding and relevant commercial permits per MISA guidance.','CR via Saudi Business Center plus sectoral approvals (e.g. SFDA for food/cosmetics/medical items if applicable).','Labeling, product standards, and consumer protection compliance.'],
+      risks:['The ≥25% Saudi shareholding requirement must be factored into capital structuring.','Inventory, FX movements, and seasonal souvenir turnover.','Price competition from imported goods and online marketplaces.']
+    },
+    ar:{
+      name:'التجزئة والهدايا ومستلزمات الضيافة',short:'التجزئة والهدايا',
+      potential:'مرتفع — إنفاق الزوار وإمدادات الفنادق',
+      summary:'تجزئة الإكسسوارات والهدايا، أدوات التموين، معدات الفنادق والمطاعم والمغاسل، جملة الهدايا، ومواد الديكور والتجهيز.',
+      metrics:[['9.6 مليار ريال','مبيعات نقاط البيع سبتمبر 2026','datasaudiWholesale'],['+7.2%','نمو نقاط البيع سنوياً','datasaudiWholesale'],['1,626,050','عاملاً في الجملة والتجزئة','datasaudiWholesale'],['326,585','منشأة جملة وتجزئة','datasaudiWholesale']],
+      thesis:['يستوعب قطاع الجملة والتجزئة 1.63 مليون عامل و326,585 منشأة بطلب واسع ومتكرر.','19.5 مليون حاج ومعتمر وهدف 150 مليون سائح بحلول 2030 يدعمان مبيعات الهدايا والملابس والتذكارات.','تحتاج الفنادق والمطاعم إلى أدوات تموين ومعدات مطابخ ومغاسل وخدمات تركيب مستمرة.'],
+      opportunities:[
+        {title:'هدايا وإكسسوارات الحجاج والمعتمرين',desc:'منتجات مختارة عالية القيمة: مسابح، مظلات، إكسسوارات، وتذكارات بالتعاون مع منتجين محليين.',codes:['477130','477361','469040']},
+        {title:'مستلزمات التموين ومعدات الفنادق',desc:'توريد وتركيب معدات الفنادق والمطاعم والمطابخ والمغاسل لـ 103,997 منشأة ضيافة.',codes:['477322','477387']},
+        {title:'الديكور والعزل ومواد البناء بالتجزئة',desc:'توريد مواد الديكور والعزل وتجديد الفنادق والمساكن بالشراكة مع المقاولين.',codes:['475260','461030']}
+      ],
+      entryModels:['التوزيع مع شريك أو مستورد سعودي','متجر تجريبي أو قناة إلكترونية لفئة منتجات واحدة','شركة تجارية مشتركة بنسبة شريك سعودي ≥25% وفق دليل MISA'],
+      requirements:['يشترط دليل MISA لتجارة الجملة والتجزئة الأجنبية شريكاً سعودياً بنسبة لا تقل عن 25% مع التراخيص التجارية.','السجل التجاري عبر المركز السعودي للأعمال والتراخيص القطاعية (مثل SFDA للأغذية ومستحضرات التجميل).','الالتزام بالبيانات الإيضاحية ومواصفات المنتجات وحماية المستهلك.'],
+      risks:['مراعاة شرط الشراكة السعودية ≥25% في هيكلة رأس المال.','إدارة المخزون وتغيرات الصرف وموسمية مبيعات الهدايا.','المنافسة السعرية من الواردات والمنصات الإلكترونية.']
+    }
+  },
+  manufacturing:{
+    en:{
+      name:'Manufacturing & Construction',short:'Manufacturing & Construction',
+      potential:'Medium–high — import substitution & hospitality fit-out',
+      summary:'Ready-made men’s apparel, residential construction, decor fit-out/installation, and building material supply for the hospitality wave.',
+      metrics:[['SAR 285.4B','manufacturing FDI stock end-2025','datasaudiManufacturing'],['28%','manufacturing share of 2024 FDI','gastatFDI'],['SAR 91.4B','construction FDI stock 2024 (+14.5%)','datasaudiConstruction'],['2,460,230','construction workforce','datasaudiHome']],
+      thesis:['Manufacturing is the largest recipient of FDI stock (28% in 2024) with the highest operating revenue, reflecting large supply scale.','Construction FDI stock rose 14.5% in 2024; 2.46M workers and 273,874 businesses reflect a deep industrial base.','2,163 hotels and 103,997 hospitality businesses drive ongoing demand for uniforms, fit-out, decor, and materials.'],
+      opportunities:[
+        {title:'Men’s ready-made apparel & uniforms',desc:'Production of shirts, ihram garments, men’s wear, and hospitality uniforms for hotels and caterers under CR code 141011.',codes:['141011']},
+        {title:'Residential & modular construction',desc:'Building or renovating residential units, guest houses, and modular accommodations with licensed contractors.',codes:['410010','433061']},
+        {title:'Decor, fit-out & material supply',desc:'Interior decor installation, partitions, insulation, and building materials for hotel and restaurant renovations.',codes:['433061','475260']}
+      ],
+      entryModels:['Supply/manufacturing contract for local operators','Pilot 1 production line or 1 renovation project','JV with a local contractor or brand owner'],
+      requirements:['Industrial license from the Ministry of Industry & Mineral Resources plus environmental permits where applicable.','Construction contracts require Saudi Contractors Authority qualification and CR via SBC.','MISA service license where eligible plus labor, safety, and product compliance.'],
+      risks:['Construction cycles, project pipeline, and contract payment terms.','Steel/cement/energy prices, global supply chains, and skilled labor availability.','Environmental, construction safety, and product standard compliance.']
+    },
+    ar:{
+      name:'التصنيع والإنشاءات',short:'التصنيع والإنشاءات',
+      potential:'متوسط إلى مرتفع — إحلال الواردات وتجهيز الضيافة',
+      summary:'الملابس الرجالية الجاهزة، الإنشاءات السكنية، أعمال وتركيب الديكور، وتوريد مواد البناء لموجة الفنادق والإيواء.',
+      metrics:[['285.4 مليار ريال','رصيد الاستثمار الأجنبي للتصنيع 2025','datasaudiManufacturing'],['28%','حصة التصنيع من الاستثمار الأجنبي 2024','gastatFDI'],['91.4 مليار ريال','رصيد الاستثمار الأجنبي للإنشاءات 2024','datasaudiConstruction'],['2,460,230','عاملاً في قطاع الإنشاءات','datasaudiHome']],
+      thesis:['يُعد التصنيع أكبر مستقطب لرصيد الاستثمار الأجنبي المباشر (28% في 2024) بأعلى إيرادات تشغيلية.','ارتفع رصيد الاستثمار الأجنبي للإنشاءات بنسبة 14.5% في 2024 مع 2.46 مليون عامل و273,874 منشأة.','تحتاج 2,163 منشأة فندقية و103,997 منشأة ضيافة إلى أزياء موحدة وديكورات ومواد تجديد باستمرار.'],
+      opportunities:[
+        {title:'الملابس الرجالية الجاهزة والأزياء الموحدة',desc:'إنتاج ملابس الإحرام والملابس الرجالية والأزياء الموحدة للفنادق وشركات التموين وفق الرمز 141011.',codes:['141011']},
+        {title:'الإنشاءات السكنية والوحدات المعيارية',desc:'بناء وتجديد الوحدات السكنية ودور الضيافة بالشراكة مع مقاولين مرخصين.',codes:['410010','433061']},
+        {title:'الديكور والتشطيب وتوريد المواد',desc:'تركيب الديكورات والقواطع والعزل ومواد البناء لتجديد الفنادق والمطاعم والمساكن.',codes:['433061','475260']}
+      ],
+      entryModels:['عقد توريد أو تصنيع لمشغّلين محليين','خط إنتاج تجريبي واحد أو مشروع تجديد واحد','شركة مشتركة مع مقاول أو مالك علامة محلية'],
+      requirements:['الترخيص الصناعي من وزارة الصناعة والثروة المعدنية والتصاريح البيئية عند الاقتضاء.','تتطلب عقود الإنشاءات تصنيف الهيئة السعودية للمقاولين والسجل التجاري عبر SBC.','ترخيص MISA للأنشطة المتاحة والالتزام بلوائح العمل والسلامة وجودة المنتجات.'],
+      risks:['دورات الإنشاءات وتوفر المشاريع ومواعيد التحصيل.','أسعار الحديد والإسمنت والطاقة وسلاسل الإمداد والعمالة الماهرة.','الالتزام البيئي وسلامة الإنشاءات ومواصفات المنتجات.']
+    }
+  }
+};
+
+const INVEST_HORIZONS_I18N={
+  pendek:{
+    en:{tag:'Short-Term · 3–12 Months',short:'Short-Term',status:'Open',title:'Operational & Seasonal Investment',minTicket:'From IDR 150M / USD 10,000',tenor:'3–12 Months',estReturn:'Per-cycle profit sharing (indicative, non-guaranteed)',desc:'Fast operational participation for Umrah departure cycles, Ramadan peak season, and Holy Land ground services.',points:['Financing regular & group Umrah departure batches','Jeddah–Makkah–Madinah transport fleet charter & operations','Seasonal pilgrim handling, supplies, and ziyarah services']},
+    ar:{tag:'قصير الأجل · 3–12 شهراً',short:'قصير الأجل',status:'مفتوح',title:'الاستثمار التشغيلي والموسمي',minTicket:'بدءاً من 150 مليون روبية / 10,000 دولار',tenor:'3–12 شهراً',estReturn:'تقاسم أرباح لكل دورة تشغيلية (استرشادي، غير مضمون)',desc:'نموذج مشاركة تشغيلية سريعة لدورات رحلات العمرة وموسم رمضان والخدمات الميدانية في الحرمين.',points:['تمويل دفعات باقات العمرة المنتظمة والمجموعات','تأجير وتشغيل أسطول النقل جدة–مكة–المدينة','خدمات الاستقبال والمستلزمات والزيارات الموسمية']}
+  },
+  menengah:{
+    en:{tag:'Medium-Term · 1–3 Years',short:'Medium-Term',status:'Open',title:'Asset Expansion & Network Partnership',minTicket:'From IDR 500M / USD 35,000',tenor:'1–3 Years',estReturn:'Periodic profit sharing / asset contract (indicative, non-guaranteed)',desc:'Strengthening permanent service capacity in Saudi Arabia and expanding official partner networks in Indonesia.',points:['Strategic Makkah & Madinah hotel room allotment contracts','Acquisition & management of dedicated operational fleet','Regional agency, mosque, and corporate Indonesia–Saudi partnerships']},
+    ar:{tag:'متوسط الأجل · 1–3 سنوات',short:'متوسط الأجل',status:'مفتوح',title:'توسيع الأصول وشراكات الشبكة',minTicket:'بدءاً من 500 مليون روبية / 35,000 دولار',tenor:'1–3 سنوات',estReturn:'تقاسم أرباح دوري / عقد أصول (استرشادي، غير مضمون)',desc:'تعزيز قدرات الخدمة الدائمة في السعودية وتوسيع شبكة الوكلاء والشركاء الرسميين في إندونيسيا.',points:['عقود حصص غرف الفنادق الاستراتيجية في مكة والمدينة','توفير وإدارة أسطول مركبات تشغيلية خاصة','شراكات الوكلاء الإقليميين والمساجد والشركات بين إندونيسيا والسعودية']}
+  },
+  panjang:{
+    en:{tag:'Long-Term · 3–5+ Years',short:'Long-Term',status:'Limited',title:'Entity Expansion & Vision 2030 Ecosystem',minTicket:'From USD 100,000+',tenor:'3–5+ Years',estReturn:'Equity participation / Joint Venture (by agreement)',desc:'Establishing permanent Saudi CR entities and cross-border Indonesia–Saudi business collaborations.',points:['Local entity formation & multi-city Saudi sectoral licensing','Hospitality, accommodation, F&B, and pilgrim-support logistics investments','Long-term strategic partnerships aligned with Saudi Vision 2030']},
+    ar:{tag:'طويل الأجل · 3–5+ سنوات',short:'طويل الأجل',status:'محدود',title:'تأسيس الكيانات ومنظومة رؤية 2030',minTicket:'بدءاً من 100,000+ دولار',tenor:'3–5+ سنوات',estReturn:'مساهمة رأسمالية / شركة مشتركة (وفق الاتفاق)',desc:'تأسيس كيانات تجارية دائمة بسجل تجاري سعودي وتعاون استثماري عابر للحدود بين إندونيسيا والسعودية.',points:['تأسيس الكيانات المحلية والتراخيص القطاعية في عدة مدن سعودية','استثمارات الضيافة والإيواء والمطاعم والخدمات اللوجستية للحجاج','شراكات استراتيجية طويلة الأجل متوافقة مع رؤية السعودية 2030']}
+  }
+};
+
+const INVEST_DEALS_I18N={
+  deal_ramadhan:{
+    en:{title:'Umrah & Ramadan Batch Operations',horizon:'Short-Term',status:'Open',location:'Makkah & Madinah',minCapital:'IDR 150M / USD 10,000',targetCapital:'IDR 1.5 Billion',model:'Seasonal Profit-Sharing (Mudharabah / Musyarakah)',summary:'Working capital support to secure hotel room blocks, catering, and group handling during peak Umrah & Ramadan seasons.',highlights:['Transparent reporting per departure cycle','Recurring demand during peak worship seasons','Managed jointly with Hotel, Packages & Finance PICs']},
+    ar:{title:'تشغيل دفعات العمرة ورمضان',horizon:'قصير الأجل',status:'مفتوح',location:'مكة والمدينة',minCapital:'150 مليون روبية / 10,000 دولار',targetCapital:'1.5 مليار روبية',model:'تقاسم أرباح موسمي (مضاربة / مشاركة)',summary:'دعم رأس المال التشغيلي لتأمين غرف الفنادق والتموين وخدمة المجموعات خلال ذروة مواسم العمرة ورمضان.',highlights:['تقارير شفافة لكل دورة رحلات','طلب متكرر خلال مواسم الذروة','بإدارة مشتركة مع أقسام الفنادق والباقات والمالية']}
+  },
+  deal_armada:{
+    en:{title:'VIP & Group Transport Fleet Partnership',horizon:'Medium-Term',status:'Open',location:'Jeddah – Makkah – Madinah',minCapital:'IDR 500M / USD 35,000',targetCapital:'IDR 3 Billion',model:'Fleet Operational Profit-Sharing / Asset Partnership',summary:'Expanding air-conditioned ground transport units (GMC, Hiace, and Coach Buses) for airport, hotel, and ziyarah transfers.',highlights:['Directly integrated with Transport PIC order calendar','Standardized maintenance and measurable utilization','Medium-term contract potential with partner travel agencies']},
+    ar:{title:'شراكة أسطول النقل الفاخر والمجموعات',horizon:'متوسط الأجل',status:'مفتوح',location:'جدة – مكة – المدينة',minCapital:'500 مليون روبية / 35,000 دولار',targetCapital:'3 مليارات روبية',model:'تقاسم أرباح تشغيل الأسطول / شراكة أصول',summary:'تعزيز وحدات النقل البري المكيفة (GMC وهايس وحافلات) لخدمات نقل المطار والفنادق والزيارات.',highlights:['مرتبط مباشرة بجدول طلبات قسم النقل','صيانة قياسية ومعدلات تشغيل قابلة للقياس','فرص عقود متوسطة الأجل مع وكالات السفر الشريكة']}
+  },
+  deal_jv_saudi:{
+    en:{title:'Indonesia–Saudi Hospitality & Trade Joint Venture',horizon:'Long-Term',status:'In Curation',location:'Makkah, Madinah & Riyadh',minCapital:'USD 100,000+',targetCapital:'USD 1,000,000',model:'Joint Venture (JV) / Saudi CR Entity',summary:'Strategic collaboration to establish or expand accommodation, pilgrim catering, or Indonesian product distribution within Saudi Vision 2030.',highlights:['Mapped across 38 Saudi CR activity codes','MISA licensing & local partnership structuring support','Phased governance through Ufuq’s 5-stage expansion path']},
+    ar:{title:'مشروع مشترك للضيافة والتجارة بين إندونيسيا والسعودية',horizon:'طويل الأجل',status:'قيد الدراسة',location:'مكة والمدينة والرياض',minCapital:'100,000+ دولار',targetCapital:'1,000,000 دولار',model:'شركة مشتركة (JV) / كيان سجل تجاري سعودي',summary:'تعاون استراتيجي لتأسيس وتطوير خدمات الإيواء وتموين الحجاج أو توزيع المنتجات الإندونيسية ضمن رؤية السعودية 2030.',highlights:['مبني على خريطة 38 رمز نشاط سجل تجاري سعودي','دعم تراخيص MISA وهيكلة الشراكة المحلية','حوكمة متدرجة عبر مسار أفق للتوسع من 5 مراحل']}
+  }
+};
+
+const INVEST_FAQ_I18N={
+  invfaq_1:{
+    en:{q:'What is the first step if I am interested in investing or partnering?',a:'Select your preferred horizon or project and submit the interest form on the Investor page. Our Investment & Business Expansion PIC will conduct initial screening, schedule a discussion, and share the NDA and project brief before due diligence.'},
+    ar:{q:'ما الخطوة الأولى إذا كنت مهتماً بالاستثمار أو الشراكة؟',a:'اختر الأفق الاستثماري أو المشروع المناسب ثم أرسل نموذج الاهتمام في صفحة المستثمرين. سيقوم فريق الاستثمار والتوسع بالتقييم الأولي وجدولة جلسة نقاش ومشاركة اتفاقية عدم الإفصاح وملف المشروع قبل الدراسة النافية للجهالة.'}
+  },
+  invfaq_2:{
+    en:{q:'Do the offered partnership schemes guarantee a fixed return?',a:'No. All materials and simulations on this page are informational and illustrative. Profit-sharing or equity terms depend on actual project performance, agreed legal structure, and joint due diligence.'},
+    ar:{q:'هل تضمن نماذج الشراكة المعروضة عائداً ثابتاً؟',a:'لا. جميع المواد والمحاكاة في هذه الصفحة لأغراض معلوماتية واسترشادية فقط. تخضع آليات تقاسم الأرباح أو المساهمة للأداء الفعلي للمشروع والهيكل القانوني المتفق عليه ونتائج الدراسة المشتركة.'}
+  },
+  invfaq_3:{
+    en:{q:'Can Indonesian investors participate legally in Saudi Arabia?',a:'Yes, through structures matched to the business activity — ranging from operational/allotment cooperation and cross-border service contracts to establishing a MISA-licensed entity or Joint Venture with local partners per regulations.'},
+    ar:{q:'هل يمكن للمستثمرين من إندونيسيا المشاركة بشكل نظامي في السعودية؟',a:'نعم، عبر هياكل متوافقة مع نوع النشاط — بدءاً من التعاون التشغيلي وحصص الغرف وعقود الخدمات العابرة للحدود وصولاً إلى تأسيس كيان أو شركة مشتركة مرخصة من وزارة الاستثمار (MISA) مع شركاء محليين وفق الأنظمة.'}
+  },
+  invfaq_4:{
+    en:{q:'How do operational reporting and transparency work for partners/investors?',a:'Each operational area at Ufuq Almanasik has a dedicated PIC (Transport, Hotels, Packages, Finance, and Investment) with order logs, invoicing, and periodic reports supervised directly by Super Admin.'},
+    ar:{q:'كيف تعمل التقارير التشغيلية والشفافية للشركاء والمستثمرين؟',a:'لكل قطاع تشغيلي في أفق المناسك فريق مختص (النقل والفنادق والباقات والمالية والاستثمار) مع توثيق للطلبات والفواتير وتقارير دورية بإشراف مباشر من المشرف العام.'}
+  }
+};
+
+function invStatusLabel(st){
+  const s=String(st||'');
+  if(invLang()==='id')return s;
+  const low=s.toLowerCase();
+  if(low.includes('buka'))return invL(s,'Open','مفتوح');
+  if(low.includes('kurasi'))return invL(s,'In Curation','قيد الدراسة');
+  if(low.includes('batas'))return invL(s,'Limited','محدود');
+  if(low.includes('penuh'))return invL(s,'Filled','مكتمل');
+  if(low.includes('tutup'))return invL(s,'Closed','مغلق');
+  if(low.includes('segera'))return invL(s,'Coming Soon','قريباً');
+  return s;
+}
+function invHorizonLabel(h){
+  const s=String(h||'');
+  if(invLang()==='id')return s;
+  if(s==='Semua')return invL('Semua','All','الكل');
+  if(s==='Jangka Pendek')return invL(s,'Short-Term','قصير الأجل');
+  if(s==='Jangka Menengah')return invL(s,'Medium-Term','متوسط الأجل');
+  if(s==='Jangka Panjang')return invL(s,'Long-Term','طويل الأجل');
+  return s;
+}
+function invLocalizeCfg(cfg){
+  const L=invLang();
+  if(L==='id')return cfg;
+  const def=(typeof INVEST_CONFIG_DEFAULT!=='undefined')?INVEST_CONFIG_DEFAULT:{};
+  const out=Object.assign({},cfg);
+  if(!cfg.eyebrow||cfg.eyebrow===def.eyebrow)out.eyebrow=invL(cfg.eyebrow,'Investment · Partnership · Indonesia–Saudi Expansion','الاستثمار · الشراكة · التوسع الإندونيسي السعودي');
+  if(!cfg.heroTitle||cfg.heroTitle===def.heroTitle)out.heroTitle=invL(cfg.heroTitle,'Investment & Business Partnership Opportunities in Hajj, Umrah & Saudi Arabia','فرص الاستثمار والشراكة في منظومة الحج والعمرة والأعمال بالسعودية');
+  if(!cfg.heroDesc||cfg.heroDesc===def.heroDesc)out.heroDesc=invL(cfg.heroDesc,'Choose a structured, transparent short-, medium-, or long-term participation scheme guided directly by our Investment & Business Expansion PIC alongside official Indonesia–Saudi partners.','اختر نموذج الشراكة قصير أو متوسط أو طويل الأجل بإشراف مباشر من فريق أفق المناسك للاستثمار والتوسع بالتعاون مع شركائنا الرسميين بين إندونيسيا والمملكة العربية السعودية.');
+  if(!cfg.picName||cfg.picName===def.picName||cfg.picName===INVEST_PIC.name)out.picName=INVEST_PIC_I18N[L].name;
+  if(!cfg.picRole||cfg.picRole===def.picRole||cfg.picRole===INVEST_PIC.role)out.picRole=INVEST_PIC_I18N[L].role;
+  if(!cfg.picScope||cfg.picScope===def.picScope||cfg.picScope===INVEST_PIC.scope)out.picScope=INVEST_PIC_I18N[L].scope;
+  if(!cfg.disclaimer||cfg.disclaimer===def.disclaimer)out.disclaimer=invL(cfg.disclaimer,'Market figures are cited from official linked publications. Simulations are illustrative and do not constitute a promise or guarantee of returns. All partnerships and licensing follow legal/tax due diligence and written agreements.','تستند أرقام السوق إلى المنشورات الرسمية المرتبطة. المحاكاة استرشادية فقط وليست وعداً أو ضماناً للعوائد. تخضع كافة الشراكات والتراخيص للفحص القانوني والضريبي والاتفاقيات المكتوبة.');
+  return out;
+}
+function invLocalizeSector(s){
+  const L=invLang();
+  if(L==='id'||!INVEST_SECTORS_I18N[s.id]||!INVEST_SECTORS_I18N[s.id][L])return s;
+  return Object.assign({},s,INVEST_SECTORS_I18N[s.id][L]);
+}
+
+function invSourceLink(key){const s=INVEST_SOURCES[key];if(!s)return '';const ag=invPick(INVEST_SOURCES_I18N,key,'agency',s.agency);return `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(ag)}</a>`;}
+function invSourceList(keys){const seen=new Set();return (keys||[]).filter(k=>INVEST_SOURCES[k]&&!seen.has(k)&&seen.add(k)).map(k=>{const s=INVEST_SOURCES[k];const ag=invPick(INVEST_SOURCES_I18N,k,'agency',s.agency);const ti=invPick(INVEST_SOURCES_I18N,k,'title',s.title);return `<div class="invest-source"><b>${esc(ag)}</b><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(ti)}</a></div>`;}).join('');}
+function invMetric(m){return `<div class="invest-stat"><b>${esc(m[0])}</b><span>${esc(m[1])}</span>${invSourceLink(m[2])}</div>`;}
+function invIcon(id){const map={hospitality:'hotel',transport:'bus',logistics:'grid',retail:'star',manufacturing:'mosque'};return ICONS[map[id]]||ICONS.grid;}
+function invSectorCard(raw){
+  const s=invLocalizeSector(raw);
   return `<article class="invest-sector-card">
     <div class="invest-sector-top"><div><span class="potensi">${esc(s.potential)}</span><h3>${esc(s.name)}</h3></div><div class="invest-sector-icon">${invIcon(s.id)}</div></div>
     <p>${esc(s.summary)}</p>
     <div class="invest-codes">${s.codes.slice(0,7).map(c=>`<span class="invest-code-pill">${esc(c[0])}</span>`).join('')}${s.codes.length>7?`<span class="invest-code-pill">+${s.codes.length-7}</span>`:''}</div>
-    <div class="invest-sector-meta"><span>${s.codes.length} kode CR</span><span>data resmi 2024–2026</span></div>
-    <a class="btn btn-primary btn-sm" href="#/investor?sector=${encodeURIComponent(s.id)}">Buka halaman investor ${esc(s.short)}</a>
+    <div class="invest-sector-meta"><span>${esc(invL(s.codes.length+' kode CR',s.codes.length+' CR codes',s.codes.length+' رمز سجل تجاري'))}</span><span>${esc(invL('data resmi 2024–2026','official data 2024–2026','بيانات رسمية 2024–2026'))}</span></div>
+    <a class="btn btn-primary btn-sm" href="#/investor?sector=${encodeURIComponent(s.id)}">${esc(invL('Buka halaman investor '+s.short,'Open '+s.short+' investor page','افتح صفحة مستثمر '+s.short))}</a>
   </article>`;
 }
 function invTiersHtml(){
-  return `<div class="invest-stage-list">${INVEST_TIERS.map(t=>`<div class="invest-stage"><div class="num">${t.n}</div><div><b>${esc(t.name)}</b><small>${esc(t.time)} · ${esc(t.pic)}</small><p>${esc(t.desc)}</p><div class="out">Output: ${esc(t.out)}</div></div></div>`).join('')}</div>`;
+  const L=invLang();
+  const outLbl=invL('Output: ','Output: ','المخرجات: ');
+  return `<div class="invest-stage-list">${INVEST_TIERS.map(t=>{
+    const tr=(L!=='id'&&INVEST_TIERS_I18N[t.n]&&INVEST_TIERS_I18N[t.n][L])||t;
+    return `<div class="invest-stage"><div class="num">${t.n}</div><div><b>${esc(tr.name)}</b><small>${esc(tr.time)} · ${esc(tr.pic)}</small><p>${esc(tr.desc)}</p><div class="out">${esc(outLbl)}${esc(tr.out)}</div></div></div>`;
+  }).join('')}</div>`;
 }
 function getInvestCfg(){
   const def=(typeof INVEST_CONFIG_DEFAULT!=='undefined')?INVEST_CONFIG_DEFAULT:{
@@ -458,13 +785,20 @@ function safeUrl(u){
   return /^https?:\/\//i.test(s)?s:'';
 }
 function invPicHtml(){
+  const L=invLang();
   const site=(typeof CMS!=='undefined'&&CMS&&CMS.site)?CMS.site:{};
-  const cfg=getInvestCfg();
+  const cfg=invLocalizeCfg(getInvestCfg());
   const wa=String(cfg.picWhatsapp||site.whatsapp||'').replace(/\D/g,'');
   const email=cfg.picEmail||site.email||'';
   const meet=safeUrl(cfg.meetingUrl);
   const broc=safeUrl(cfg.brochureUrl);
-  return `<div class="invest-pic"><span class="invest-eyebrow">PIC khusus · ekspansi berjenjang</span><h3>${esc(cfg.picName||INVEST_PIC.name)}</h3><p>${esc(cfg.picScope||INVEST_PIC.scope)}</p><div class="who"><div class="avatar">${esc(INVEST_PIC.initials)}</div><div><b>${esc(cfg.picRole||INVEST_PIC.role)}</b><small>Kontak awal: ${email?`<a href="mailto:${esc(email)}">${esc(email)}</a>`:'email situs'}</small></div></div><div class="auth-actions" style="margin:8px 0 10px">${wa?`<a class="btn btn-primary btn-sm" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp PIC Investasi</a>`:''}${meet?`<a class="btn btn-ghost btn-sm" href="${esc(meet)}" target="_blank" rel="noopener">Jadwalkan Diskusi</a>`:''}${broc?`<a class="btn btn-ghost btn-sm" href="${esc(broc)}" target="_blank" rel="noopener">Unduh Pitch Deck</a>`:''}<a class="btn btn-ghost btn-sm" href="#/masuk">Login PIC</a></div><div class="invest-pic-tier">${INVEST_PIC.tiers.map(t=>`<div><span>${t.n}</span><div><b>${esc(t.name)}</b> — ${esc(t.desc)}</div></div>`).join('')}</div><p class="auth-note" style="margin-top:8px">Semua permintaan investor otomatis masuk ke antrean bidang <b>Investasi &amp; Ekspansi Usaha</b>. Pengaturan teks, proyek, dan tautan Pitch Deck dapat diubah kapan saja lewat <a href="#/kelola">Kelola Konten</a>.</p></div>`;
+  const tiers=(L!=='id'&&INVEST_PIC_I18N[L])?INVEST_PIC_I18N[L].tiers:INVEST_PIC.tiers;
+  const noteHtml=invL(
+    'Semua permintaan investor otomatis masuk ke antrean bidang <b>Investasi &amp; Ekspansi Usaha</b>. Pengaturan teks, proyek, dan tautan Pitch Deck dapat diubah kapan saja lewat <a href="#/kelola">Kelola Konten</a>.',
+    'All investor inquiries are routed automatically to the <b>Investment &amp; Business Expansion</b> queue. Page copy, projects, and Pitch Deck links can be updated anytime via <a href="#/kelola">Manage Content</a>.',
+    'تُحال جميع طلبات المستثمرين تلقائياً إلى قسم <b>الاستثمار وتوسيع الأعمال</b>. يمكن تعديل النصوص والمشاريع ورابط العرض الاستثماري في أي وقت عبر <a href="#/kelola">إدارة المحتوى</a>.'
+  );
+  return `<div class="invest-pic"><span class="invest-eyebrow">${esc(invL('PIC khusus · ekspansi berjenjang','Dedicated PIC · phased expansion','فريق متخصص · توسع متدرج'))}</span><h3>${esc(cfg.picName||INVEST_PIC.name)}</h3><p>${esc(cfg.picScope||INVEST_PIC.scope)}</p><div class="who"><div class="avatar">${esc(INVEST_PIC.initials)}</div><div><b>${esc(cfg.picRole||INVEST_PIC.role)}</b><small>${esc(invL('Kontak awal: ','Initial contact: ','التواصل الأولي: '))}${email?`<a href="mailto:${esc(email)}">${esc(email)}</a>`:esc(invL('email situs','site email','بريد الموقع'))}</small></div></div><div class="auth-actions" style="margin:8px 0 10px">${wa?`<a class="btn btn-primary btn-sm" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">${esc(invL('WhatsApp PIC Investasi','WhatsApp Investment PIC','واتساب فريق الاستثمار'))}</a>`:''}${meet?`<a class="btn btn-ghost btn-sm" href="${esc(meet)}" target="_blank" rel="noopener">${esc(invL('Jadwalkan Diskusi','Schedule Discussion','حجز موعد نقاش'))}</a>`:''}${broc?`<a class="btn btn-ghost btn-sm" href="${esc(broc)}" target="_blank" rel="noopener">${esc(invL('Unduh Pitch Deck','Download Pitch Deck','تحميل العرض الاستثماري'))}</a>`:''}<a class="btn btn-ghost btn-sm" href="#/masuk">${esc(invL('Login PIC','PIC Sign In','دخول الفريق'))}</a></div><div class="invest-pic-tier">${tiers.map(t=>`<div><span>${t.n}</span><div><b>${esc(t.name)}</b> — ${esc(t.desc)}</div></div>`).join('')}</div><p class="auth-note" style="margin-top:8px">${noteHtml}</p></div>`;
 }
 function invStatusCls(st){
   const s=String(st||'').toLowerCase();
@@ -810,85 +1144,112 @@ function renderInvestPitchKit(){
 }
 
 function invHorizonsHtml(onInvestorPage){
+  const L=invLang();
   const list=getInvestHorizons();
+  const defs=(typeof INVEST_HORIZONS_DEFAULT!=='undefined')?INVEST_HORIZONS_DEFAULT:[];
   return `<div class="inv-horizon-grid">${list.map(h=>{
-    const pts=Array.isArray(h.points)?h.points:[];
-    const shortLabel=String(h.tag||h.title||'Horizon').split('·')[0].trim();
+    const def=defs.find(d=>d.id===h.id)||{};
+    const tr=(L!=='id'&&!h._custom&&INVEST_HORIZONS_I18N[h.id]&&INVEST_HORIZONS_I18N[h.id][L])||null;
+    const tag=(tr&&(!h.tag||h.tag===def.tag))?tr.tag:(h.tag||h.title||'Horizon');
+    const title=(tr&&(!h.title||h.title===def.title))?tr.title:h.title;
+    const desc=(tr&&(!h.desc||h.desc===def.desc))?tr.desc:h.desc;
+    const minTicket=(tr&&h.minTicket===def.minTicket)?tr.minTicket:h.minTicket;
+    const tenor=(tr&&h.tenor===def.tenor)?tr.tenor:h.tenor;
+    const estReturn=(tr&&h.estReturn===def.estReturn)?tr.estReturn:h.estReturn;
+    const status=h.status?(tr&&h.status===def.status?tr.status:invStatusLabel(h.status)):'';
+    const rawPts=Array.isArray(h.points)?h.points:[];
+    const pts=(tr&&JSON.stringify(rawPts)===JSON.stringify(def.points||[]))?tr.points:rawPts;
+    const shortLabel=tr?tr.short:String(tag||'Horizon').split('·')[0].trim();
+    const rawShort=String(h.tag||h.title||'Horizon').split('·')[0].trim();
     return `<article class="inv-horizon-card ${esc(h.cls||'mid')}">
       <div>
         <div class="inv-card-top">
-          <span class="inv-horizon-tag">${esc(h.tag||shortLabel)}</span>
-          ${h.status?`<span class="inv-status-pill ${invStatusCls(h.status)}">${esc(h.status)}</span>`:''}
+          <span class="inv-horizon-tag">${esc(tag)}</span>
+          ${status?`<span class="inv-status-pill ${invStatusCls(h.status)}">${esc(status)}</span>`:''}
         </div>
-        <h3>${esc(h.title)}</h3>
-        <p>${esc(h.desc)}</p>
-        ${(h.minTicket||h.tenor||h.estReturn)?`<div class="inv-meta-box">
-          ${h.minTicket?`<div><span>Partisipasi minimal</span><b>${esc(h.minTicket)}</b></div>`:''}
-          ${h.tenor?`<div><span>Tenor indikatif</span><b>${esc(h.tenor)}</b></div>`:''}
-          ${h.estReturn?`<div class="wide"><span>Skema hasil</span><b>${esc(h.estReturn)}</b></div>`:''}
+        <h3>${esc(title)}</h3>
+        <p>${esc(desc)}</p>
+        ${(minTicket||tenor||estReturn)?`<div class="inv-meta-box">
+          ${minTicket?`<div><span>${esc(invL('Partisipasi minimal','Minimum participation','الحد الأدنى للمشاركة'))}</span><b>${esc(minTicket)}</b></div>`:''}
+          ${tenor?`<div><span>${esc(invL('Tenor indikatif','Indicative tenor','المدة الاسترشادية'))}</span><b>${esc(tenor)}</b></div>`:''}
+          ${estReturn?`<div class="wide"><span>${esc(invL('Skema hasil','Return structure','آلية العائد'))}</span><b>${esc(estReturn)}</b></div>`:''}
         </div>`:''}
         ${pts.length?`<ul>${pts.map(pt=>`<li>${esc(pt)}</li>`).join('')}</ul>`:''}
       </div>
       <div>
         ${onInvestorPage
-          ? `<button type="button" class="btn btn-primary btn-sm btn-block" data-pick-horizon="${esc(h.tag||shortLabel)}">Pilih ${esc(shortLabel)}</button>`
-          : `<a class="btn btn-primary btn-sm btn-block" href="#/investor?sector=hospitality&horizon=${encodeURIComponent(h.tag||shortLabel)}">Ajukan Minat ${esc(shortLabel)}</a>`}
+          ? `<button type="button" class="btn btn-primary btn-sm btn-block" data-pick-horizon="${esc(h.tag||rawShort)}">${esc(invL('Pilih '+shortLabel,'Select '+shortLabel,'اختر '+shortLabel))}</button>`
+          : `<a class="btn btn-primary btn-sm btn-block" href="#/investor?sector=hospitality&horizon=${encodeURIComponent(h.tag||rawShort)}">${esc(invL('Ajukan Minat '+shortLabel,'Apply for '+shortLabel,'تقديم اهتمام '+shortLabel))}</a>`}
       </div>
     </article>`;
   }).join('')}</div>`;
 }
 let invDealFilter='Semua';
 function invDealsSectionHtml(){
+  const L=invLang();
   const deals=getInvestDeals();
   if(!deals.length)return '';
+  const defs=(typeof INVEST_DEALS_DEFAULT!=='undefined')?INVEST_DEALS_DEFAULT:[];
   const filters=['Semua','Jangka Pendek','Jangka Menengah','Jangka Panjang'];
   const filtered=invDealFilter==='Semua'?deals:deals.filter(d=>String(d.horizon||'')===invDealFilter);
   const cards=filtered.length?filtered.map(d=>{
-    const hs=Array.isArray(d.highlights)?d.highlights:[];
+    const def=defs.find(x=>x.id===d.id)||{};
+    const tr=(L!=='id'&&!d._custom&&INVEST_DEALS_I18N[d.id]&&INVEST_DEALS_I18N[d.id][L])||null;
+    const title=(tr&&d.title===def.title)?tr.title:d.title;
+    const horizon=(tr&&d.horizon===def.horizon)?tr.horizon:invHorizonLabel(d.horizon||invL('Kemitraan','Partnership','شراكة'));
+    const status=(tr&&d.status===def.status)?tr.status:invStatusLabel(d.status||'Dibuka');
+    const loc=(tr&&d.location===def.location)?tr.location:(d.location||invL('Indonesia – Arab Saudi','Indonesia – Saudi Arabia','إندونيسيا – السعودية'));
+    const summary=(tr&&d.summary===def.summary)?tr.summary:d.summary;
+    const minCapital=(tr&&d.minCapital===def.minCapital)?tr.minCapital:d.minCapital;
+    const targetCapital=(tr&&d.targetCapital===def.targetCapital)?tr.targetCapital:d.targetCapital;
+    const model=(tr&&d.model===def.model)?tr.model:d.model;
+    const rawHs=Array.isArray(d.highlights)?d.highlights:[];
+    const hs=(tr&&JSON.stringify(rawHs)===JSON.stringify(def.highlights||[]))?tr.highlights:rawHs;
     const doc=safeUrl(d.docUrl);
-    const sec=INVEST_SECTORS.find(x=>x.id===d.sector);
+    const secRaw=INVEST_SECTORS.find(x=>x.id===d.sector);
+    const sec=secRaw?invLocalizeSector(secRaw):null;
     return `<article class="inv-deal-card">
       <div>
         <div class="inv-card-top">
-          <span class="inv-horizon-tag">${esc(d.horizon||'Kemitraan')}</span>
-          <span class="inv-status-pill ${invStatusCls(d.status)}">${esc(d.status||'Dibuka')}</span>
+          <span class="inv-horizon-tag">${esc(horizon)}</span>
+          <span class="inv-status-pill ${invStatusCls(d.status)}">${esc(status)}</span>
         </div>
-        <h3>${esc(d.title)}</h3>
-        <p class="inv-deal-loc">${esc(d.location||'Indonesia – Arab Saudi')}${sec?' · '+esc(sec.short):''}</p>
-        <p>${esc(d.summary)}</p>
+        <h3>${esc(title)}</h3>
+        <p class="inv-deal-loc">${esc(loc)}${sec?' · '+esc(sec.short):''}</p>
+        <p>${esc(summary)}</p>
         <div class="inv-meta-box">
-          ${d.minCapital?`<div><span>Minimal partisipasi</span><b>${esc(d.minCapital)}</b></div>`:''}
-          ${d.targetCapital?`<div><span>Target proyek</span><b>${esc(d.targetCapital)}</b></div>`:''}
-          ${d.model?`<div class="wide"><span>Model kerja sama</span><b>${esc(d.model)}</b></div>`:''}
+          ${minCapital?`<div><span>${esc(invL('Minimal partisipasi','Minimum participation','الحد الأدنى للمشاركة'))}</span><b>${esc(minCapital)}</b></div>`:''}
+          ${targetCapital?`<div><span>${esc(invL('Target proyek','Project target','الهدف التمويلي'))}</span><b>${esc(targetCapital)}</b></div>`:''}
+          ${model?`<div class="wide"><span>${esc(invL('Model kerja sama','Partnership model','نموذج الشراكة'))}</span><b>${esc(model)}</b></div>`:''}
         </div>
         ${hs.length?`<ul class="inv-deal-ul">${hs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
       </div>
       <div class="inv-deal-actions">
-        <a class="btn btn-primary btn-sm" href="#/investor?sector=${encodeURIComponent(d.sector||'hospitality')}&horizon=${encodeURIComponent(d.horizon||'')}&deal=${encodeURIComponent(d.title||'')}">Ajukan Minat Proyek Ini</a>
-        ${doc?`<a class="btn btn-ghost btn-sm" href="${esc(doc)}" target="_blank" rel="noopener">Lihat Teaser PDF</a>`:''}
+        <a class="btn btn-primary btn-sm" href="#/investor?sector=${encodeURIComponent(d.sector||'hospitality')}&horizon=${encodeURIComponent(d.horizon||'')}&deal=${encodeURIComponent(d.title||'')}">${esc(invL('Ajukan Minat Proyek Ini','Express Interest in This Project','تقديم اهتمام بهذا المشروع'))}</a>
+        ${doc?`<a class="btn btn-ghost btn-sm" href="${esc(doc)}" target="_blank" rel="noopener">${esc(invL('Lihat Teaser PDF','View Teaser PDF','عرض الملخص PDF'))}</a>`:''}
       </div>
     </article>`;
-  }).join(''):`<div class="invest-panel"><p style="margin:0;color:var(--muted)">Belum ada proyek pada kategori <b>${esc(invDealFilter)}</b>. Pilih kategori lain atau tambahkan melalui menu Kelola Konten.</p></div>`;
-  return `<div class="invest-section-head" id="investProyek"><div><h2>Katalog Proyek &amp; Kerja Sama Indonesia–Arab Saudi</h2><p>Daftar peluang yang sedang dibuka atau dalam tahap kurasi. Seluruh proyek dapat disesuaikan langsung dari panel Kelola Konten.</p></div></div>
-    <div class="inv-deal-filters" role="tablist" aria-label="Filter horizon proyek">${filters.map(f=>`<button type="button" class="inv-filter-btn${f===invDealFilter?' active':''}" data-inv-deal-filter="${esc(f)}">${esc(f)}</button>`).join('')}</div>
+  }).join(''):`<div class="invest-panel"><p style="margin:0;color:var(--muted)">${esc(invL('Belum ada proyek pada kategori ','No projects yet in category ','لا توجد مشاريع حالياً في فئة '))}<b>${esc(invHorizonLabel(invDealFilter))}</b>.</p></div>`;
+  return `<div class="invest-section-head" id="investProyek"><div><h2>${esc(invL('Katalog Proyek & Kerja Sama Indonesia–Arab Saudi','Indonesia–Saudi Projects & Partnerships Catalog','دليل المشاريع والشراكات الإندونيسية السعودية'))}</h2><p>${esc(invL('Daftar peluang yang sedang dibuka atau dalam tahap kurasi. Seluruh proyek dapat disesuaikan langsung dari panel Kelola Konten.','Open or curated partnership opportunities. All projects can be customized directly from Manage Content.','قائمة الفرص المفتوحة أو قيد الدراسة حالياً. يمكن تحديث كافة المشاريع مباشرة من لوحة إدارة المحتوى.'))}</p></div></div>
+    <div class="inv-deal-filters" role="tablist" aria-label="${esc(invL('Filter horizon proyek','Filter project horizon','تصفية أفق المشاريع'))}">${filters.map(f=>`<button type="button" class="inv-filter-btn${f===invDealFilter?' active':''}" data-inv-deal-filter="${esc(f)}">${esc(invHorizonLabel(f))}</button>`).join('')}</div>
     <div class="inv-deal-grid">${cards}</div>`;
 }
 function invSimulatorHtml(){
   const cfg=getInvestCfg();
   if(cfg.showSimulator===false)return '';
-  return `<div class="invest-section-head" id="investSim"><div><h2>Simulator Proyeksi Indikatif</h2><p>Alat bantu hitung cepat untuk memperkirakan skenario partisipasi sebelum berdiskusi dengan PIC Investasi.</p></div></div>
+  return `<div class="invest-section-head" id="investSim"><div><h2>${esc(invL('Simulator Proyeksi Indikatif','Indicative Projection Simulator','محاكي التوقعات الاسترشادي'))}</h2><p>${esc(invL('Alat bantu hitung cepat untuk memperkirakan skenario partisipasi sebelum berdiskusi dengan PIC Investasi.','Quick estimation tool to model participation scenarios before consulting with our Investment PIC.','أداة حساب سريعة لتقدير سيناريوهات المشاركة قبل النقاش مع فريق الاستثمار.'))}</p></div></div>
     <div class="inv-sim-card">
       <div class="inv-sim-grid">
-        <div class="field"><label for="invSimCurr">Mata uang</label><select id="invSimCurr"><option value="IDR">Rupiah (IDR)</option><option value="USD">Dolar AS (USD)</option><option value="SAR">Riyal Saudi (SAR)</option></select></div>
-        <div class="field"><label for="invSimAmount">Estimasi modal partisipasi</label><input id="invSimAmount" type="number" min="1" step="any" value="250000000"></div>
-        <div class="field"><label for="invSimHorizon">Horizon skema</label><select id="invSimHorizon"><option value="pendek">Jangka Pendek (3–12 Bulan)</option><option value="menengah" selected>Jangka Menengah (1–3 Tahun)</option><option value="panjang">Jangka Panjang (3–5+ Tahun)</option></select></div>
-        <div class="field"><label for="invSimMonths">Durasi simulasi (bulan)</label><input id="invSimMonths" type="number" min="3" max="72" value="18"></div>
-        <div class="field cms-wide"><label for="invSimRate">Asumsi proyeksi margin tahunan indikatif: <b id="invSimRateLbl">12% / tahun</b></label><input id="invSimRate" type="range" min="4" max="24" step="1" value="12"></div>
+        <div class="field"><label for="invSimCurr">${esc(invL('Mata uang','Currency','العملة'))}</label><select id="invSimCurr"><option value="IDR">${esc(invL('Rupiah (IDR)','Indonesian Rupiah (IDR)','الروبية الإندونيسية (IDR)'))}</option><option value="USD">${esc(invL('Dolar AS (USD)','US Dollar (USD)','الدولار الأمريكي (USD)'))}</option><option value="SAR">${esc(invL('Riyal Saudi (SAR)','Saudi Riyal (SAR)','الريال السعودي (SAR)'))}</option></select></div>
+        <div class="field"><label for="invSimAmount">${esc(invL('Estimasi modal partisipasi','Estimated participation capital','رأس المال التقديري للمشاركة'))}</label><input id="invSimAmount" type="number" min="1" step="any" value="250000000"></div>
+        <div class="field"><label for="invSimHorizon">${esc(invL('Horizon skema','Scheme horizon','أفق النموذج'))}</label><select id="invSimHorizon"><option value="pendek">${esc(invL('Jangka Pendek (3–12 Bulan)','Short-Term (3–12 Months)','قصير الأجل (3–12 شهراً)'))}</option><option value="menengah" selected>${esc(invL('Jangka Menengah (1–3 Tahun)','Medium-Term (1–3 Years)','متوسط الأجل (1–3 سنوات)'))}</option><option value="panjang">${esc(invL('Jangka Panjang (3–5+ Tahun)','Long-Term (3–5+ Years)','طويل الأجل (3–5+ سنوات)'))}</option></select></div>
+        <div class="field"><label for="invSimMonths">${esc(invL('Durasi simulasi (bulan)','Simulation duration (months)','مدة المحاكاة (بالأشهر)'))}</label><input id="invSimMonths" type="number" min="3" max="72" value="18"></div>
+        <div class="field cms-wide"><label for="invSimRate">${esc(invL('Asumsi proyeksi margin tahunan indikatif:','Indicative annual margin assumption:','افتراض هامش العائد السنوي الاسترشادي:'))} <b id="invSimRateLbl">${esc(invL('12% / tahun','12% / year','12% سنوياً'))}</b></label><input id="invSimRate" type="range" min="4" max="24" step="1" value="12"></div>
       </div>
       <div class="inv-sim-result" id="invSimResult"></div>
       <div class="inv-sim-foot">
-        <small><b>Catatan:</b> Perhitungan ini hanya simulasi ilustratif untuk bahan diskusi awal, bukan penawaran efek ataupun jaminan imbal hasil.</small>
-        <button type="button" class="btn btn-primary btn-sm" id="invSimSendBtn">Kirim Hasil Simulasi ke PIC Investasi</button>
+        <small><b>${esc(invL('Catatan:','Note:','ملاحظة:'))}</b> ${esc(invL('Perhitungan ini hanya simulasi ilustratif untuk bahan diskusi awal, bukan penawaran efek ataupun jaminan imbal hasil.','This calculation is an illustrative simulation for initial discussion only, not a securities offering or guaranteed return.','هذه الحسابات محاكاة استرشادية للنقاش الأولي فقط، وليست طرحاً مالياً ولا ضماناً للعوائد.'))}</small>
+        <button type="button" class="btn btn-primary btn-sm" id="invSimSendBtn">${esc(invL('Kirim Hasil Simulasi ke PIC Investasi','Send Simulation to Investment PIC','إرسال نتائج المحاكاة لفريق الاستثمار'))}</button>
       </div>
     </div>`;
 }
@@ -904,81 +1265,108 @@ function updateInvSim(){
   const amount=Math.max(0,parseFloat(($('#invSimAmount')&&$('#invSimAmount').value)||0)||0);
   const months=Math.max(1,Math.min(120,parseInt(($('#invSimMonths')&&$('#invSimMonths').value)||12,10)||12));
   const rate=Math.max(1,Math.min(50,parseFloat(($('#invSimRate')&&$('#invSimRate').value)||12)||12));
-  const lbl=$('#invSimRateLbl'); if(lbl)lbl.textContent=rate+'% / tahun';
+  const lbl=$('#invSimRateLbl'); if(lbl)lbl.textContent=invL(rate+'% / tahun',rate+'% / year',rate+'% سنوياً');
   const years=months/12;
+  const consPct=Math.max(2,Math.round(rate*0.7));
   const consGain=amount*(Math.max(2,rate*0.7)/100)*years;
   const modGain=amount*(rate/100)*years;
   out.innerHTML=`
-    <div class="inv-sim-kpi"><span>Modal awal</span><b>${esc(fmtSimMoney(amount,curr))}</b><small>Durasi ${months} bulan</small></div>
-    <div class="inv-sim-kpi"><span>Skenario konservatif (${Math.max(2,Math.round(rate*0.7))}%/thn)</span><b>${esc(fmtSimMoney(amount+consGain,curr))}</b><small>Estimasi hasil +${esc(fmtSimMoney(consGain,curr))}</small></div>
-    <div class="inv-sim-kpi accent"><span>Skenario moderat (${rate}%/thn)</span><b>${esc(fmtSimMoney(amount+modGain,curr))}</b><small>Estimasi hasil +${esc(fmtSimMoney(modGain,curr))}</small></div>`;
+    <div class="inv-sim-kpi"><span>${esc(invL('Modal awal','Initial capital','رأس المال الأولي'))}</span><b>${esc(fmtSimMoney(amount,curr))}</b><small>${esc(invL('Durasi '+months+' bulan','Duration '+months+' months','المدة '+months+' شهراً'))}</small></div>
+    <div class="inv-sim-kpi"><span>${esc(invL('Skenario konservatif ('+consPct+'%/thn)','Conservative scenario ('+consPct+'%/yr)','السيناريو المتحفظ ('+consPct+'% سنوياً)'))}</span><b>${esc(fmtSimMoney(amount+consGain,curr))}</b><small>${esc(invL('Estimasi hasil +','Estimated return +','العائد التقديري +'))}${esc(fmtSimMoney(consGain,curr))}</small></div>
+    <div class="inv-sim-kpi accent"><span>${esc(invL('Skenario moderat ('+rate+'%/thn)','Moderate scenario ('+rate+'%/yr)','السيناريو المعتدل ('+rate+'% سنوياً)'))}</span><b>${esc(fmtSimMoney(amount+modGain,curr))}</b><small>${esc(invL('Estimasi hasil +','Estimated return +','العائد التقديري +'))}${esc(fmtSimMoney(modGain,curr))}</small></div>`;
 }
 function invFaqSectionHtml(){
+  const L=invLang();
   const faqs=getInvestFaqs();
   if(!faqs.length)return '';
-  return `<div class="invest-section-head" id="investFaq"><div><h2>FAQ Investasi &amp; Kemitraan</h2><p>Jawaban singkat atas pertanyaan yang paling sering diajukan calon investor dan mitra.</p></div></div>
-    <div class="inv-faq-list">${faqs.map((f,i)=>`<details class="inv-faq-item"${i===0?' open':''}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>`;
+  const defs=(typeof INVEST_FAQ_DEFAULT!=='undefined')?INVEST_FAQ_DEFAULT:[];
+  return `<div class="invest-section-head" id="investFaq"><div><h2>${esc(invL('FAQ Investasi & Kemitraan','Investment & Partnership FAQ','الأسئلة الشائعة حول الاستثمار والشراكة'))}</h2><p>${esc(invL('Jawaban singkat atas pertanyaan yang paling sering diajukan calon investor dan mitra.','Concise answers to the most common questions from prospective investors and partners.','إجابات مختصرة عن أكثر الأسئلة شيوعاً من المستثمرين والشركاء المحتملين.'))}</p></div></div>
+    <div class="inv-faq-list">${faqs.map((f,i)=>{
+      const def=defs.find(x=>x.id===f.id)||{};
+      const tr=(L!=='id'&&!f._custom&&INVEST_FAQ_I18N[f.id]&&INVEST_FAQ_I18N[f.id][L])||null;
+      const q=(tr&&f.q===def.q)?tr.q:f.q;
+      const a=(tr&&f.a===def.a)?tr.a:f.a;
+      return `<details class="inv-faq-item"${i===0?' open':''}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`;
+    }).join('')}</div>`;
 }
 function invPublishedUpdatesHtml(){
   const approvedFromDrafts=(Array.isArray(drafts)?drafts:[]).filter(d=>d.status==='approved'&&d.targetPage==='investasi');
   const pub=approvedFromDrafts.length?approvedFromDrafts:(Array.isArray(window.__ufuqPublicUpdates)?window.__ufuqPublicUpdates:[]);
   if(!pub.length)return '';
-  return `<div class="invest-section-head"><div><h2>Update Kerja Sama Indonesia–Arab Saudi &amp; Materi PIC</h2><p>Materi perkembangan proyek dan peluang kerja sama yang dikoordinasikan antara PIC Investasi dan PIC Konten.</p></div></div>
-    <div class="inv-update-grid">${pub.map(u=>`<article class="inv-update-card"><span class="inv-horizon-tag">${esc(u.category||'Kerja Sama Indonesia–Saudi')}</span><h4>${esc(u.title)}</h4><p>${esc(u.body)}</p><small style="display:block;margin-top:8px;color:var(--muted)">${u.ts?esc(fmtDate(u.ts)):''}</small></article>`).join('')}</div>`;
+  return `<div class="invest-section-head"><div><h2>${esc(invL('Update Kerja Sama Indonesia–Arab Saudi & Materi PIC','Indonesia–Saudi Partnership Updates & PIC Briefs','تحديثات الشراكة الإندونيسية السعودية وملفات الفريق'))}</h2><p>${esc(invL('Materi perkembangan proyek dan peluang kerja sama yang dikoordinasikan antara PIC Investasi dan PIC Konten.','Project progress and partnership opportunities coordinated between Investment PIC and Content PIC.','مستجدات المشاريع وفرص الشراكة المنسّقة بين فريق الاستثمار وفريق المحتوى.'))}</p></div></div>
+    <div class="inv-update-grid">${pub.map(u=>`<article class="inv-update-card"><span class="inv-horizon-tag">${esc(u.category||invL('Kerja Sama Indonesia–Saudi','Indonesia–Saudi Partnership','الشراكة الإندونيسية السعودية'))}</span><h4>${esc(u.title)}</h4><p>${esc(u.body)}</p><small style="display:block;margin-top:8px;color:var(--muted)">${u.ts?esc(fmtDate(u.ts)):''}</small></article>`).join('')}</div>`;
 }
 function renderInvestasi(){
   const wrap=$('#investWrap');if(!wrap)return;
-  const cfg=getInvestCfg();
+  const cfg=invLocalizeCfg(getInvestCfg());
   const broc=safeUrl(cfg.brochureUrl), meet=safeUrl(cfg.meetingUrl);
-  const macro=[['100 jt','wisatawan 2024; target 150 jt 2030','spaTourism'],['19,5 jt','jamaah luar negeri 2025','pep'],['140,9 jt','penumpang bandara 2025','gastatAir'],['59','pusat logistik direncanakan','mot']];
+  const macro=[
+    [invL('100 jt','100M','100 مليون'),invL('wisatawan 2024; target 150 jt 2030','tourists in 2024; 150M target by 2030','سائح في 2024؛ والهدف 150 مليون بحلول 2030'),'spaTourism'],
+    [invL('19,5 jt','19.5M','19.5 مليون'),invL('jamaah luar negeri 2025','international pilgrims in 2025','حاج ومعتمر دولي في 2025'),'pep'],
+    [invL('140,9 jt','140.9M','140.9 مليون'),invL('penumpang bandara 2025','airport passengers in 2025','مسافر عبر المطارات في 2025'),'gastatAir'],
+    ['59',invL('pusat logistik direncanakan','planned logistics centers','مركزاً لوجستياً مخططاً'),'mot']
+  ];
   const allCodes=INVEST_SECTORS.reduce((a,s)=>a.concat(s.codes),[]);
   const allSources=Array.from(new Set([].concat(...INVEST_SECTORS.map(s=>s.sources)).concat(['misa','vision2030','datasaudiTransport'])));
-  const crHtml=cfg.showCrMap===false?'':`<div class="invest-panel" id="investorPeta"><h3>Peta 38 kode aktivitas CR</h3><p>Kode di bawah ini dipetakan dari daftar CR Activities resmi. CR adalah pintu masuk registrasi usaha; izin sektoral dan kepemilikan asing tetap mengikuti ketentuan instansi terkait.</p><details class="invest-code-details"><summary>Lihat ${allCodes.length} kode aktivitas (per bidang)</summary>${INVEST_SECTORS.map(s=>`<h4 style="font-size:12px;margin:12px 0 3px;color:var(--teal-800)">${esc(s.name)} (${s.codes.length})</h4><table class="invest-code-table"><thead><tr><th>Kode</th><th>Aktivitas (CR)</th></tr></thead><tbody>${s.codes.map(c=>`<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td></tr>`).join('')}</tbody></table>`).join('')}</details></div>`;
+  const crHtml=cfg.showCrMap===false?'':`<div class="invest-panel" id="investorPeta"><h3>${esc(invL('Peta 38 kode aktivitas CR','38 CR Activity Codes Map','خريطة 38 رمز نشاط سجل تجاري'))}</h3><p>${esc(invL('Kode di bawah ini dipetakan dari daftar CR Activities resmi. CR adalah pintu masuk registrasi usaha; izin sektoral dan kepemilikan asing tetap mengikuti ketentuan instansi terkait.','The codes below are mapped from the official Saudi CR Activities directory. CR is the entry step for commercial registration; sectoral permits and foreign ownership remain subject to relevant authorities.','الرموز أدناه مأخوذة من دليل أنشطة السجل التجاري السعودي الرسمي. السجل التجاري هو بوابة التسجيل؛ وتخضع التراخيص القطاعية والملكية الأجنبية للجهات المختصة.'))}</p><details class="invest-code-details"><summary>${esc(invL('Lihat '+allCodes.length+' kode aktivitas (per bidang)','View '+allCodes.length+' activity codes (by sector)','عرض '+allCodes.length+' رمز نشاط (حسب القطاع)'))}</summary>${INVEST_SECTORS.map(raw=>{const s=invLocalizeSector(raw);return `<h4 style="font-size:12px;margin:12px 0 3px;color:var(--teal-800)">${esc(s.name)} (${s.codes.length})</h4><table class="invest-code-table"><thead><tr><th>${esc(invL('Kode','Code','الرمز'))}</th><th>${esc(invL('Aktivitas (CR)','Activity (CR)','النشاط (السجل التجاري)'))}</th></tr></thead><tbody>${s.codes.map(c=>`<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td></tr>`).join('')}</tbody></table>`;}).join('')}</details></div>`;
   const isAdm=typeof isSuper==='function'&&isSuper();
-  wrap.innerHTML=`<div class="invest-hero"><span class="invest-eyebrow">${esc(cfg.eyebrow)}</span><h1>${esc(cfg.heroTitle)}</h1><p>${esc(cfg.heroDesc)}</p><div class="auth-actions" style="margin-top:14px"><a class="btn btn-primary" href="#/investor?sector=hospitality">Ajukan Minat Investor</a>${broc?`<a class="btn btn-ghost" href="${esc(broc)}" target="_blank" rel="noopener">Unduh Pitch Deck</a>`:''}${meet?`<a class="btn btn-ghost" href="${esc(meet)}" target="_blank" rel="noopener">Jadwalkan Diskusi</a>`:''}<button type="button" class="btn btn-ghost" data-invest-scroll="investProyek">Lihat Proyek Dibuka</button>${cfg.showCrMap!==false?`<button type="button" class="btn btn-ghost" data-invest-scroll="investorPeta">Peta 38 Kode CR</button>`:''}${isAdm?`<a class="btn btn-ghost" href="#/kelola">Sesuaikan Halaman (CMS)</a>`:''}</div></div>
+  wrap.innerHTML=`<div class="invest-hero"><span class="invest-eyebrow">${esc(cfg.eyebrow)}</span><h1>${esc(cfg.heroTitle)}</h1><p>${esc(cfg.heroDesc)}</p><div class="auth-actions" style="margin-top:14px"><a class="btn btn-primary" href="#/investor?sector=hospitality">${esc(invL('Ajukan Minat Investor','Submit Investor Interest','تقديم اهتمام مستثمر'))}</a>${broc?`<a class="btn btn-ghost" href="${esc(broc)}" target="_blank" rel="noopener">${esc(invL('Unduh Pitch Deck','Download Pitch Deck','تحميل العرض الاستثماري'))}</a>`:''}${meet?`<a class="btn btn-ghost" href="${esc(meet)}" target="_blank" rel="noopener">${esc(invL('Jadwalkan Diskusi','Schedule Discussion','حجز موعد نقاش'))}</a>`:''}<button type="button" class="btn btn-ghost" data-invest-scroll="investProyek">${esc(invL('Lihat Proyek Dibuka','View Open Projects','عرض المشاريع المفتوحة'))}</button>${cfg.showCrMap!==false?`<button type="button" class="btn btn-ghost" data-invest-scroll="investorPeta">${esc(invL('Peta 38 Kode CR','38 CR Codes Map','خريطة 38 رمز سجل تجاري'))}</button>`:''}${isAdm?`<a class="btn btn-ghost" href="#/kelola">${esc(invL('Sesuaikan Halaman (CMS)','Customize Page (CMS)','تخصيص الصفحة'))}</a>`:''}</div></div>
     <div class="invest-macro">${macro.map(m=>`<div class="invest-stat"><b>${esc(m[0])}</b><span>${esc(m[1])}</span>${invSourceLink(m[2])}</div>`).join('')}</div>
-    <p class="invest-macro-note">Data resmi dikutip dari SPA/Kementerian Pariwisata, Pilgrim Experience Program, GASTAT, dan Kementerian Transportasi &amp; Layanan Logistik. Kurun data 2024–2026; klik nama instansi untuk sumber. <b>Bukan nasihat investasi.</b></p>
-    <div class="invest-section-head" id="investHorizon"><div><h2>Penawaran Investasi: Jangka Pendek, Menengah &amp; Panjang</h2><p>Pilih horizon kerja sama yang sesuai dengan kesiapan modal dan target ekspansi Anda di ekosistem Indonesia–Arab Saudi.</p></div></div>
+    <p class="invest-macro-note">${esc(invL('Data resmi dikutip dari SPA/Kementerian Pariwisata, Pilgrim Experience Program, GASTAT, dan Kementerian Transportasi & Layanan Logistik. Kurun data 2024–2026; klik nama instansi untuk sumber. ','Official data cited from SPA/Ministry of Tourism, Pilgrim Experience Program, GASTAT, and Ministry of Transport & Logistic Services (2024–2026). Click any agency name for the source. ','بيانات رسمية من وكالة الأنباء السعودية/وزارة السياحة وبرنامج خدمة ضيوف الرحمن والهيئة العامة للإحصاء ووزارة النقل والخدمات اللوجستية (2024–2026). انقر على اسم الجهة للمصدر. '))}<b>${esc(invL('Bukan nasihat investasi.','Not investment advice.','ليست نصيحة استثمارية.'))}</b></p>
+    <div class="invest-section-head" id="investHorizon"><div><h2>${esc(invL('Penawaran Investasi: Jangka Pendek, Menengah & Panjang','Investment Horizons: Short, Medium & Long Term','عروض الاستثمار: قصيرة ومتوسطة وطويلة الأجل'))}</h2><p>${esc(invL('Pilih horizon kerja sama yang sesuai dengan kesiapan modal dan target ekspansi Anda di ekosistem Indonesia–Arab Saudi.','Select the partnership horizon that aligns with your capital readiness and expansion goals in the Indonesia–Saudi ecosystem.','اختر الأفق الاستثماري المناسب لجاهزية رأس المال وأهداف التوسع في المنظومة الإندونيسية السعودية.'))}</p></div></div>
     ${invHorizonsHtml(false)}
     ${invDealsSectionHtml()}
     ${invSimulatorHtml()}
     ${invPublishedUpdatesHtml()}
-    <div class="invest-section-head" id="investBidang"><div><h2>5 Bidang Usaha Strategis (Berbasis CR Arab Saudi)</h2><p>Pilih bidang untuk membuka analisis lengkap, peluang masuk, regulasi, dan formulir minat investor.</p></div></div>
+    <div class="invest-section-head" id="investBidang"><div><h2>${esc(invL('5 Bidang Usaha Strategis (Berbasis CR Arab Saudi)','5 Strategic Business Sectors (Saudi CR-Based)','5 قطاعات أعمال استراتيجية (وفق السجل التجاري السعودي)'))}</h2><p>${esc(invL('Pilih bidang untuk membuka analisis lengkap, peluang masuk, regulasi, dan formulir minat investor.','Select a sector to view detailed analysis, entry models, regulations, and the investor interest form.','اختر القطاع لاستعراض التحليل الكامل ونماذج الدخول واللوائح ونموذج اهتمام المستثمر.'))}</p></div></div>
     <div class="invest-sector-grid">${INVEST_SECTORS.map(invSectorCard).join('')}</div>
-    <div class="invest-section-head"><div><h2>Ekspansi Usaha Berjenjang</h2><p>Semua bidang memakai alur yang sama: dari validasi awal sampai entitas lokal dan multi-kota. PIC khusus mengawal tiap tahap.</p></div></div>
+    <div class="invest-section-head"><div><h2>${esc(invL('Ekspansi Usaha Berjenjang','Phased Business Expansion','مسار التوسع التدريجي للأعمال'))}</h2><p>${esc(invL('Semua bidang memakai alur yang sama: dari validasi awal sampai entitas lokal dan multi-kota. PIC khusus mengawal tiap tahap.','All sectors follow the same disciplined path: from initial discovery to local entity and multi-city expansion, guided by a dedicated PIC.','تتبع جميع القطاعات نفس المسار المنظم: من الدراسة الأولية حتى الكيان المحلي والتوسع في عدة مدن بإشراف فريق متخصص.'))}</p></div></div>
     <div class="invest-two-col"><div>${invTiersHtml()}</div><div>${invPicHtml()}</div></div>
     ${invFaqSectionHtml()}
     ${crHtml}
-    <div class="invest-panel"><h3>Sumber Lintas Kementerian &amp; Otoritas</h3><p>Daftar berikut adalah sumber data dan pintu perizinan yang relevan. Verifikasi selalu ke laman resmi terbaru sebelum keputusan investasi.</p><div class="invest-source-list">${invSourceList(allSources)}</div></div>
-    <div class="invest-disclaimer"><b>Catatan penting.</b> ${esc(cfg.disclaimer)}</div>`;
+    <div class="invest-panel"><h3>${esc(invL('Sumber Lintas Kementerian & Otoritas','Official Ministry & Authority Sources','المصادر الرسمية للوزارات والهيئات'))}</h3><p>${esc(invL('Daftar berikut adalah sumber data dan pintu perizinan yang relevan. Verifikasi selalu ke laman resmi terbaru sebelum keputusan investasi.','The list below includes relevant data sources and licensing portals. Always verify directly on official portals before making any investment decision.','تتضمن القائمة أدناه مصادر البيانات وبوابات التراخيص ذات الصلة. يرجى التحقق دائماً من البوابات الرسمية قبل اتخاذ أي قرار استثماري.'))}</p><div class="invest-source-list">${invSourceList(allSources)}</div></div>
+    <div class="invest-disclaimer"><b>${esc(invL('Catatan penting.','Important note.','ملاحظة مهمة.'))}</b> ${esc(cfg.disclaimer)}</div>`;
   updateInvSim();
   if(typeof window.ufuqAutoTranslatePage==='function')window.ufuqAutoTranslatePage();
 }
 function renderInvestor(sectorId,qs){
   const wrap=$('#investorWrap');if(!wrap)return;
-  const cfg=getInvestCfg();
-  let s=INVEST_SECTORS.find(x=>x.id===sectorId)||INVEST_SECTORS[0];
-  const opts=INVEST_SECTORS.map(x=>`<option value="${x.id}"${x.id===s.id?' selected':''}>${esc(x.name)}</option>`).join('');
+  const L=invLang();
+  const cfg=invLocalizeCfg(getInvestCfg());
+  const rawS=INVEST_SECTORS.find(x=>x.id===sectorId)||INVEST_SECTORS[0];
+  const s=invLocalizeSector(rawS);
+  const opts=INVEST_SECTORS.map(x=>{const lx=invLocalizeSector(x);return `<option value="${x.id}"${x.id===s.id?' selected':''}>${esc(lx.name)}</option>`;}).join('');
   const sourceKeys=Array.from(new Set(s.sources.concat(['misaManual','sbc'])));
   const horizons=getInvestHorizons();
-  const hOpts=horizons.length?horizons.map(h=>`<option value="${esc(h.tag||h.title)}">${esc(h.tag||h.title)}</option>`).join(''):'<option value="Jangka Pendek · 3–12 Bulan">Jangka Pendek (3–12 Bulan)</option><option value="Jangka Menengah · 1–3 Tahun">Jangka Menengah (1–3 Tahun)</option><option value="Jangka Panjang · 3–5+ Tahun">Jangka Panjang (3–5+ Tahun)</option>';
-  wrap.innerHTML=`<div class="auth-actions" style="margin:0 0 6px"><a class="btn btn-ghost btn-sm" href="#/investasi">← Kembali ke Halaman Investasi</a><button type="button" class="btn btn-ghost btn-sm" data-invest-scroll="investorFormWrap">Langsung ke Formulir Minat</button></div>
-    <div class="investor-select"><label for="investorSectorSelect">Pilih bidang investor:</label><select id="investorSectorSelect">${opts}</select><span class="auth-note">Isi halaman mengikuti bidang yang dipilih.</span></div>
-    <div class="investor-head"><span class="invest-eyebrow">Halaman khusus investor · ${esc(s.short)}</span><h1>${esc(s.name)}</h1><p>${esc(s.summary)}</p><div class="codes">${s.codes.map(c=>`<span class="invest-code-pill">${esc(c[0])}</span>`).join('')}</div></div>
+  const defs=(typeof INVEST_HORIZONS_DEFAULT!=='undefined')?INVEST_HORIZONS_DEFAULT:[];
+  const hOpts=horizons.length?horizons.map(h=>{
+    const def=defs.find(d=>d.id===h.id)||{};
+    const tr=(L!=='id'&&!h._custom&&INVEST_HORIZONS_I18N[h.id]&&INVEST_HORIZONS_I18N[h.id][L])||null;
+    const lbl=(tr&&(!h.tag||h.tag===def.tag))?tr.tag:(h.tag||h.title);
+    return `<option value="${esc(h.tag||h.title)}">${esc(lbl)}</option>`;
+  }).join(''):`<option value="Jangka Pendek · 3–12 Bulan">${esc(invL('Jangka Pendek (3–12 Bulan)','Short-Term (3–12 Months)','قصير الأجل (3–12 شهراً)'))}</option><option value="Jangka Menengah · 1–3 Tahun">${esc(invL('Jangka Menengah (1–3 Tahun)','Medium-Term (1–3 Years)','متوسط الأجل (1–3 سنوات)'))}</option><option value="Jangka Panjang · 3–5+ Tahun">${esc(invL('Jangka Panjang (3–5+ Tahun)','Long-Term (3–5+ Years)','طويل الأجل (3–5+ سنوات)'))}</option>`;
+  const formIntroHtml=invL(
+    'Data ini masuk ke antrean bidang <b>Investasi &amp; Ekspansi Usaha</b>. PIC akan melakukan screening awal; bukan penawaran final.',
+    'This inquiry goes to the <b>Investment &amp; Business Expansion</b> queue. Our PIC conducts initial screening; this is not a final offer.',
+    'يُحال هذا الطلب إلى قسم <b>الاستثمار وتوسيع الأعمال</b>. سيقوم الفريق بالتقييم الأولي؛ ولا يُعد هذا عرضاً نهائياً.'
+  );
+  wrap.innerHTML=`<div class="auth-actions" style="margin:0 0 6px"><a class="btn btn-ghost btn-sm" href="#/investasi">${esc(invL('← Kembali ke Halaman Investasi','← Back to Investment Page','← العودة إلى صفحة الاستثمار'))}</a><button type="button" class="btn btn-ghost btn-sm" data-invest-scroll="investorFormWrap">${esc(invL('Langsung ke Formulir Minat','Jump to Interest Form','الانتقال إلى نموذج الاهتمام'))}</button></div>
+    <div class="investor-select"><label for="investorSectorSelect">${esc(invL('Pilih bidang investor:','Select investor sector:','اختر قطاع الاستثمار:'))}</label><select id="investorSectorSelect">${opts}</select><span class="auth-note">${esc(invL('Isi halaman mengikuti bidang yang dipilih.','Page content adapts to the selected sector.','يتكيف محتوى الصفحة حسب القطاع المختار.'))}</span></div>
+    <div class="investor-head"><span class="invest-eyebrow">${esc(invL('Halaman khusus investor · '+s.short,'Dedicated investor page · '+s.short,'صفحة مخصصة للمستثمرين · '+s.short))}</span><h1>${esc(s.name)}</h1><p>${esc(s.summary)}</p><div class="codes">${s.codes.map(c=>`<span class="invest-code-pill">${esc(c[0])}</span>`).join('')}</div></div>
     <div class="invest-macro">${s.metrics.slice(0,4).map(invMetric).join('')}</div>
-    <div class="invest-panel"><h2>Potensi &amp; tesis investasi</h2><ul class="invest-list">${s.thesis.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="auth-note" style="margin-top:8px"><b>Potensi:</b> ${esc(s.potential)}</p></div>
-    <div class="invest-section-head"><div><h2>Peluang yang sesuai</h2><p>Produk, kanal, dan model kemitraan yang dekat dengan kode aktivitas di atas.</p></div></div>
+    <div class="invest-panel"><h2>${esc(invL('Potensi & tesis investasi','Potential & investment thesis','الإمكانات وأطروحة الاستثمار'))}</h2><ul class="invest-list">${s.thesis.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="auth-note" style="margin-top:8px"><b>${esc(invL('Potensi:','Potential:','الإمكانات:'))}</b> ${esc(s.potential)}</p></div>
+    <div class="invest-section-head"><div><h2>${esc(invL('Peluang yang sesuai','Relevant opportunities','الفرص المناسبة'))}</h2><p>${esc(invL('Produk, kanal, dan model kemitraan yang dekat dengan kode aktivitas di atas.','Products, channels, and partnership models aligned with the activity codes above.','المنتجات والقنوات ونماذج الشراكة المرتبطة برموز الأنشطة أعلاه.'))}</p></div></div>
     <div class="investor-opps">${s.opportunities.map(o=>`<article class="investor-opp"><h3>${esc(o.title)}</h3><p>${esc(o.desc)}</p><div class="codes">${o.codes.map(c=>`<span class="invest-code-pill">${esc(c)}</span>`).join('')}</div></article>`).join('')}</div>
-    <div class="invest-two-col" style="margin-top:14px"><div class="invest-panel"><h3>Model masuk yang lazim</h3><ul class="invest-list">${s.entryModels.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="invest-panel"><h3>Izin, mitra &amp; catatan sektoral</h3>${s.requirements.map(x=>`<div class="investor-requirement">${esc(x)}</div>`).join('')}</div></div>
-    <div class="invest-panel"><h3>Risiko yang perlu diuji</h3><ul class="invest-list">${s.risks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-    <div class="invest-section-head"><div><h2>Pilihan Horizon Investasi</h2><p>Klik salah satu horizon di bawah untuk langsung memilihnya pada formulir minat investor.</p></div></div>
+    <div class="invest-two-col" style="margin-top:14px"><div class="invest-panel"><h3>${esc(invL('Model masuk yang lazim','Common entry models','نماذج الدخول الشائعة'))}</h3><ul class="invest-list">${s.entryModels.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="invest-panel"><h3>${esc(invL('Izin, mitra & catatan sektoral','Licensing, partners & sectoral notes','التراخيص والشركاء والملاحظات القطاعية'))}</h3>${s.requirements.map(x=>`<div class="investor-requirement">${esc(x)}</div>`).join('')}</div></div>
+    <div class="invest-panel"><h3>${esc(invL('Risiko yang perlu diuji','Key risks to evaluate','المخاطر الواجب تقييمها'))}</h3><ul class="invest-list">${s.risks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="invest-section-head"><div><h2>${esc(invL('Pilihan Horizon Investasi','Investment Horizon Options','خيارات الأفق الاستثماري'))}</h2><p>${esc(invL('Klik salah satu horizon di bawah untuk langsung memilihnya pada formulir minat investor.','Click any horizon below to pre-select it in the investor interest form.','انقر على أحد الخيارات أدناه لتحديده مباشرة في نموذج اهتمام المستثمر.'))}</p></div></div>
     ${invHorizonsHtml(true)}
-    <div class="invest-section-head" id="investorTiers"><div><h2>Alur ekspansi berjenjang untuk bidang ini</h2><p>Bukan janji hasil — ini kerangka kerja PIC untuk menguji dan memperbesar peluang secara bertahap.</p></div></div>
+    <div class="invest-section-head" id="investorTiers"><div><h2>${esc(invL('Alur ekspansi berjenjang untuk bidang ini','Phased expansion roadmap for this sector','خارطة التوسع المتدرج لهذا القطاع'))}</h2><p>${esc(invL('Bukan janji hasil — ini kerangka kerja PIC untuk menguji dan memperbesar peluang secara bertahap.','Not a return guarantee — this is our PIC framework to validate and scale opportunities step by step.','ليس وعداً بعوائد — بل إطار عمل الفريق للتحقق من الفرص وتنميتها تدريجياً.'))}</p></div></div>
     ${invTiersHtml()}
     ${invPicHtml()}
-    <div class="invest-panel" id="investorFormWrap"><h3>Kirim minat investasi &amp; kerja sama — ${esc(s.short)}</h3><p>Data ini masuk ke antrean bidang <b>Investasi &amp; Ekspansi Usaha</b>. PIC akan melakukan screening awal; bukan penawaran final.</p><form class="investor-form" id="investorForm" novalidate><input type="hidden" name="sector" value="${esc(s.id)}"><div class="form-grid"><div class="field"><label for="invName">Nama lengkap *</label><input id="invName" name="name" autocomplete="name" required></div><div class="field"><label for="invCompany">Perusahaan / lembaga</label><input id="invCompany" name="company" autocomplete="organization"></div><div class="field"><label for="invEmail">Email *</label><input id="invEmail" name="email" type="email" autocomplete="email" required></div><div class="field"><label for="invPhone">WhatsApp *</label><input id="invPhone" name="phone" inputmode="tel" autocomplete="tel" required></div><div class="field"><label for="invCountry">Negara / kota</label><input id="invCountry" name="country" autocomplete="address-level2"></div><div class="field"><label for="invHorizon">Horizon investasi *</label><select id="invHorizon" name="horizon">${hOpts}</select></div><div class="field"><label for="invCapital">Kesiapan modal (indikatif)</label><select id="invCapital" name="capital"><option value="Belum ditentukan">Belum ditentukan</option><option value="< USD 100k">&lt; USD 100.000 / &lt; Rp 1,5 M</option><option value="USD 100k–500k">USD 100.000–500.000</option><option value="USD 500k–2m">USD 500.000–2 juta</option><option value="> USD 2m">&gt; USD 2 juta</option></select></div></div><div class="field"><label for="invMessage">Peluang yang diminati / model kemitraan *</label><textarea id="invMessage" name="message" required placeholder="Jelaskan proyek, kode aktivitas, model masuk, skala, dan waktu yang Anda bayangkan."></textarea></div><div class="auth-error" id="investorFormError"></div><div class="auth-actions"><button type="submit" class="btn btn-primary">Kirim minat ke PIC Investasi</button><span class="auth-note">Data Anda disimpan di database server Ufuq Almanasik.</span></div></form></div>
-    <div class="invest-panel"><h3>Sumber data bidang ${esc(s.short)}</h3><p>Metrik di atas berasal dari sumber berikut. Beberapa sumber mencakup beberapa bidang sekaligus.</p><div class="invest-source-list">${invSourceList(sourceKeys)}</div></div>
-    <div class="invest-disclaimer"><b>Disclaimer investasi.</b> ${esc(cfg.disclaimer)}</div>`;
+    <div class="invest-panel" id="investorFormWrap"><h3>${esc(invL('Kirim minat investasi & kerja sama — '+s.short,'Submit investment & partnership interest — '+s.short,'تقديم اهتمام بالاستثمار والشراكة — '+s.short))}</h3><p>${formIntroHtml}</p><form class="investor-form" id="investorForm" novalidate><input type="hidden" name="sector" value="${esc(s.id)}"><div class="form-grid"><div class="field"><label for="invName">${esc(invL('Nama lengkap *','Full name *','الاسم الكامل *'))}</label><input id="invName" name="name" autocomplete="name" required></div><div class="field"><label for="invCompany">${esc(invL('Perusahaan / lembaga','Company / institution','الشركة / المؤسسة'))}</label><input id="invCompany" name="company" autocomplete="organization"></div><div class="field"><label for="invEmail">${esc(invL('Email *','Email *','البريد الإلكتروني *'))}</label><input id="invEmail" name="email" type="email" autocomplete="email" required></div><div class="field"><label for="invPhone">${esc(invL('WhatsApp *','WhatsApp *','رقم واتساب *'))}</label><input id="invPhone" name="phone" inputmode="tel" autocomplete="tel" required></div><div class="field"><label for="invCountry">${esc(invL('Negara / kota','Country / city','الدولة / المدينة'))}</label><input id="invCountry" name="country" autocomplete="address-level2"></div><div class="field"><label for="invHorizon">${esc(invL('Horizon investasi *','Investment horizon *','أفق الاستثمار *'))}</label><select id="invHorizon" name="horizon">${hOpts}</select></div><div class="field"><label for="invCapital">${esc(invL('Kesiapan modal (indikatif)','Indicative capital readiness','جاهزية رأس المال (استرشادية)'))}</label><select id="invCapital" name="capital"><option value="Belum ditentukan">${esc(invL('Belum ditentukan','Not yet determined','لم يُحدد بعد'))}</option><option value="< USD 100k">&lt; USD 100.000 / &lt; Rp 1,5 M</option><option value="USD 100k–500k">USD 100.000–500.000</option><option value="USD 500k–2m">${esc(invL('USD 500.000–2 juta','USD 500,000–2 million','500 ألف – 2 مليون دولار'))}</option><option value="> USD 2m">${esc(invL('> USD 2 juta','> USD 2 million','أكثر من 2 مليون دولار'))}</option></select></div></div><div class="field"><label for="invMessage">${esc(invL('Peluang yang diminati / model kemitraan *','Preferred opportunity / partnership model *','الفرصة المطلوبة / نموذج الشراكة *'))}</label><textarea id="invMessage" name="message" required placeholder="${esc(invL('Jelaskan proyek, kode aktivitas, model masuk, skala, dan waktu yang Anda bayangkan.','Describe your preferred project, activity code, entry model, scale, and timeline.','اشرح المشروع أو رمز النشاط ونموذج الدخول والحجم والجدول الزمني المتوقع.'))}"></textarea></div><div class="auth-error" id="investorFormError"></div><div class="auth-actions"><button type="submit" class="btn btn-primary">${esc(invL('Kirim minat ke PIC Investasi','Submit Interest to Investment PIC','إرسال الاهتمام لفريق الاستثمار'))}</button><span class="auth-note">${esc(invL('Data Anda disimpan di database server Ufuq Almanasik.','Your submission is securely stored on Ufuq Almanasik servers.','بياناتك محفوظة بأمان في خادم أفق المناسك.'))}</span></div></form></div>
+    <div class="invest-panel"><h3>${esc(invL('Sumber data bidang '+s.short,'Data sources for '+s.short,'مصادر بيانات قطاع '+s.short))}</h3><p>${esc(invL('Metrik di atas berasal dari sumber berikut. Beberapa sumber mencakup beberapa bidang sekaligus.','The metrics above come from the following official sources. Some sources cover multiple sectors.','تستند المؤشرات أعلاه إلى المصادر الرسمية التالية، ويشمل بعضها أكثر من قطاع.'))}</p><div class="invest-source-list">${invSourceList(sourceKeys)}</div></div>
+    <div class="invest-disclaimer"><b>${esc(invL('Disclaimer investasi.','Investment disclaimer.','إخلاء مسؤولية استثماري.'))}</b> ${esc(cfg.disclaimer)}</div>`;
   if(qs){
     const qH=qs.get('horizon'), qDeal=qs.get('deal'), qSim=qs.get('sim');
     const selH=$('#invHorizon');
@@ -989,8 +1377,8 @@ function renderInvestor(sectorId,qs){
     const msgEl=$('#invMessage');
     if(msgEl&&(qDeal||qSim)){
       const parts=[];
-      if(qDeal)parts.push('Proyek yang diminati: '+qDeal);
-      if(qSim)parts.push('Ringkasan simulasi: '+qSim);
+      if(qDeal)parts.push(invL('Proyek yang diminati: ','Preferred project: ','المشروع المطلوب: ')+qDeal);
+      if(qSim)parts.push(invL('Ringkasan simulasi: ','Simulation summary: ','ملخص المحاكاة: ')+qSim);
       msgEl.value=parts.join('\n')+'\n';
       const fw=$('#investorFormWrap');
       if(fw)setTimeout(()=>fw.scrollIntoView({behavior:'smooth',block:'start'}),120);
@@ -1004,14 +1392,14 @@ async function handleInvestorForm(e){
   const sector=INVEST_SECTORS.find(x=>x.id===String(fd.get('sector')||''))||INVEST_SECTORS[0];
   const name=String(fd.get('name')||'').trim(),company=String(fd.get('company')||'').trim(),email=String(fd.get('email')||'').trim(),phone=String(fd.get('phone')||'').trim(),country=String(fd.get('country')||'').trim(),horizon=String(fd.get('horizon')||'Jangka Menengah · 1–3 Tahun'),capital=String(fd.get('capital')||'Belum ditentukan'),message=String(fd.get('message')||'').trim();
   const fail=m=>showBoxError('investorFormError',m);
-  if(!name||!email||!phone||!message){fail('Lengkapi nama, email, WhatsApp, dan peluang yang diminati.');return;}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){fail('Email tidak valid.');return;}
+  if(!name||!email||!phone||!message){fail(invL('Lengkapi nama, email, WhatsApp, dan peluang yang diminati.','Please fill in name, email, WhatsApp, and preferred opportunity.','يرجى تعبئة الاسم والبريد الإلكتروني ورقم واتساب والفرصة المطلوبة.'));return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){fail(invL('Email tidak valid.','Invalid email address.','البريد الإلكتروني غير صالح.'));return;}
   const order=newOrder({name,phone,email,company,country,capital,service:'Investasi & Kemitraan — '+sector.name,pkg:'Investor — '+horizon,kind:'grup',pax:1,date:'—',city:country||'—',note:'Horizon: '+horizon+'; Minat investasi: '+sector.name+'; kode: '+sector.codes.map(c=>c[0]).join(', ')+'; kesiapan modal: '+capital+'; perusahaan: '+(company||'—')+'; email: '+email+'; pesan: '+message,division:'investment',type:'investment',amount:0,items:[{label:'Konsultasi & asesmen awal investasi — '+sector.short,qty:1,unitPrice:0,total:0}],sectorId:sector.id});
   if(!await submitNewOrder(order))return;
   trackingPrefill={id:order.id,phone:order.phone};
   const wrap=$('#investorFormWrap');
-  if(wrap)wrap.innerHTML=`<div class="investor-success"><span class="invest-eyebrow">Minat terkirim</span><h3>Terima kasih, ${esc(name)}</h3><p>Nomor referensi Anda:</p><div class="ref">${esc(order.id)}</div><p>Permintaan ini masuk ke bidang <b>Investasi &amp; Ekspansi Usaha</b> dan dapat dipantau lewat halaman Lacak Pesanan. PIC khusus akan melakukan screening awal.</p><div class="auth-actions"><button type="button" class="btn btn-primary btn-sm" data-track-order="${esc(order.id)}" data-track-phone="${esc(order.phone)}">Lacak permintaan ini</button><a class="btn btn-ghost btn-sm" href="#/investasi">Kembali ke halaman investasi</a></div></div>`;
-  toast('Minat investasi terkirim ke PIC Investasi');
+  if(wrap)wrap.innerHTML=`<div class="investor-success"><span class="invest-eyebrow">${esc(invL('Minat terkirim','Interest submitted','تم إرسال الاهتمام'))}</span><h3>${esc(invL('Terima kasih, ','Thank you, ','شكراً لك، '))}${esc(name)}</h3><p>${esc(invL('Nomor referensi Anda:','Your reference number:','رقم المرجع الخاص بك:'))}</p><div class="ref">${esc(order.id)}</div><p>${invL('Permintaan ini masuk ke bidang <b>Investasi &amp; Ekspansi Usaha</b> dan dapat dipantau lewat halaman Lacak Pesanan. PIC khusus akan melakukan screening awal.','This inquiry has been routed to <b>Investment &amp; Business Expansion</b> and can be tracked via Track Order. Our dedicated PIC will conduct initial screening.','تم توجيه طلبك إلى قسم <b>الاستثمار وتوسيع الأعمال</b> ويمكنك متابعته عبر صفحة تتبع الطلب. سيقوم الفريق المختص بالتقييم الأولي.')}</p><div class="auth-actions"><button type="button" class="btn btn-primary btn-sm" data-track-order="${esc(order.id)}" data-track-phone="${esc(order.phone)}">${esc(invL('Lacak permintaan ini','Track this inquiry','تتبع هذا الطلب'))}</button><a class="btn btn-ghost btn-sm" href="#/investasi">${esc(invL('Kembali ke halaman investasi','Back to investment page','العودة إلى صفحة الاستثمار'))}</a></div></div>`;
+  toast(invL('Minat investasi terkirim ke PIC Investasi','Investor interest sent to Investment PIC','تم إرسال اهتمام المستثمر إلى فريق الاستثمار'));
 }
 document.addEventListener('submit',e=>{if(e.target.id==='investorForm')handleInvestorForm(e);});
 document.addEventListener('change',e=>{

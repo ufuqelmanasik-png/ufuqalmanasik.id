@@ -84,6 +84,13 @@ function ai_ensure_schema(PDO $pdo): void {
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL
         )");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ufuq_tr_cache (
+            hash_key TEXT PRIMARY KEY,
+            target_lang TEXT NOT NULL,
+            src_text TEXT NOT NULL,
+            tr_text TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )");
     } else {
         $pdo->exec("CREATE TABLE IF NOT EXISTS ufuq_agent_drafts (
             id VARCHAR(40) NOT NULL PRIMARY KEY,
@@ -663,17 +670,30 @@ function ai_action_translate_batch(): void {
     if (count($missing)) {
         $cfg = ai_config();
         $apiKey = trim((string)($cfg['gemini_api_key'] ?? ''));
-        $model = trim((string)($cfg['gemini_model'] ?? 'gemini-2.5-flash-lite'));
+        $primaryModel = trim((string)($cfg['gemini_model'] ?? 'gemini-2.5-flash-lite')) ?: 'gemini-2.5-flash-lite';
         if ($apiKey !== '') {
-            $gem = ai_call_gemini_translate($apiKey, $model, $target, $missing);
+            $models = array_values(array_unique([$primaryModel, 'gemini-2.5-flash-lite', 'gemini-2.0-flash']));
+            $gem = ['ok' => false];
+            foreach ($models as $m) {
+                $gem = ai_call_gemini_translate($apiKey, $m, $target, $missing);
+                if (!empty($gem['ok']) && is_array($gem['translations'])) break;
+            }
             if (!empty($gem['ok']) && is_array($gem['translations'])) {
-                $ins = $pdo->prepare('INSERT INTO ufuq_tr_cache (hash_key, target_lang, src_text, tr_text, updated_at) VALUES (?, ?, ?, ?, NOW()) ON DUPLICATE KEY UPDATE tr_text = VALUES(tr_text), updated_at = NOW()');
+                $isSqlite = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
+                $ins = $pdo->prepare($isSqlite
+                    ? 'INSERT OR REPLACE INTO ufuq_tr_cache (hash_key, target_lang, src_text, tr_text, updated_at) VALUES (?, ?, ?, ?, ?)'
+                    : 'INSERT INTO ufuq_tr_cache (hash_key, target_lang, src_text, tr_text, updated_at) VALUES (?, ?, ?, ?, NOW()) ON DUPLICATE KEY UPDATE tr_text = VALUES(tr_text), updated_at = NOW()');
+                $nowStr = ai_now();
                 foreach ($missing as $idx => $src) {
                     $tr = isset($gem['translations'][$idx]) ? ai_sanitize_branding(trim((string)$gem['translations'][$idx]), $target) : '';
                     if ($tr !== '') {
                         $result[$src] = $tr;
                         $translatedCount++;
-                        try { $ins->execute([$unique[$src], $target, $src, $tr]); } catch (Throwable $e) {}
+                        try {
+                            $isSqlite
+                                ? $ins->execute([$unique[$src], $target, $src, $tr, $nowStr])
+                                : $ins->execute([$unique[$src], $target, $src, $tr]);
+                        } catch (Throwable $e) {}
                     }
                 }
             }

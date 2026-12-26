@@ -135,6 +135,21 @@
       'Bagi Hasil Musiman (Mudharabah / Musyarakah)':'Seasonal Profit-Sharing (Mudharabah / Musyarakah)',
       'Bagi Hasil Operasional Armada / Kemitraan Aset':'Fleet Operational Profit-Sharing / Asset Partnership',
       'Joint Venture (JV) / Entitas CR Arab Saudi':'Joint Venture (JV) / Saudi CR Entity',
+      '3–12 Bulan':'3–12 Months','1–3 Tahun':'1–3 Years','3–5+ Tahun':'3–5+ Years',
+      'Mulai Rp 150 Juta / USD 10.000':'From IDR 150M / USD 10,000','Mulai Rp 500 Juta / USD 35.000':'From IDR 500M / USD 35,000','Mulai USD 100.000+':'From USD 100,000+',
+      'Rp 150 Juta / USD 10.000':'IDR 150M / USD 10,000','Rp 500 Juta / USD 35.000':'IDR 500M / USD 35,000','Rp 1,5 Miliar':'IDR 1.5 Billion','Rp 3 Miliar':'IDR 3 Billion',
+      'Skema bagi hasil per siklus (indikatif, non-garansi)':'Per-cycle profit sharing (indicative, non-guaranteed)',
+      'Bagi hasil berkala / kontrak aset (indikatif, non-garansi)':'Periodic profit sharing / asset contract (indicative, non-guaranteed)',
+      'Penyertaan ekuitas / Joint Venture (sesuai kesepakatan)':'Equity participation / Joint Venture (by agreement)',
+      'Dukungan modal kerja untuk pengamanan blok kamar hotel, katering, dan handling rombongan pada puncak musim Umroh & Ramadhan.':'Working capital support to secure hotel room blocks, catering, and group handling during peak Umrah & Ramadan seasons.',
+      'Penguatan unit transportasi darat ber-AC (GMC, Hiace, dan Bus) untuk layanan antar-jemput bandara, hotel, serta ziarah jemaah Indonesia.':'Expanding air-conditioned ground transport units (GMC, Hiace, and Coach Buses) for airport, hotel, and ziyarah transfers.',
+      'Kolaborasi strategis pendirian/pengembangan layanan akomodasi, katering jemaah, atau distribusi produk Indonesia di ekosistem Saudi Vision 2030.':'Strategic collaboration to establish or expand accommodation, pilgrim catering, or Indonesian product distribution within Saudi Vision 2030.',
+      'Bagaimana alur awal jika saya berminat berinvestasi atau bermitra?':'What is the first step if I am interested in investing or partnering?',
+      'Apakah skema kerja sama yang ditawarkan menjamin imbal hasil tetap?':'Do the offered partnership schemes guarantee a fixed return?',
+      'Apakah investor dari Indonesia dapat berpartisipasi secara legal di Arab Saudi?':'Can Indonesian investors participate legally in Saudi Arabia?',
+      'Bagaimana sistem pelaporan dan transparansi operasional untuk mitra/investor?':'How do operational reporting and transparency work for partners/investors?',
+      'Seluruh data pasar bersumber dari publikasi resmi. Informasi dan simulasi bersifat ilustratif, bukan penawaran efek ataupun jaminan imbal hasil. Seluruh kerja sama mengikuti uji tuntas hukum, pajak, dan kesepakatan tertulis.':'All market data comes from official publications. Information and simulations are illustrative, not a securities offering or guaranteed return. All partnerships follow legal/tax due diligence and written agreements.',
+      'Angka pasar bersumber dari publikasi resmi yang ditautkan. Simulasi bersifat ilustratif dan bukan janji atau jaminan imbal hasil. Seluruh kerja sama dan persyaratan perizinan mengikuti uji tuntas hukum, pajak, dan kesepakatan tertulis.':'Market figures come from official linked publications. Simulations are illustrative and do not guarantee returns. All partnerships and licensing follow legal/tax due diligence and written agreements.',
       'Simulator Proyeksi Indikatif':'Indicative Projection Simulator',
       'Alat bantu hitung cepat untuk memperkirakan skenario partisipasi sebelum berdiskusi dengan PIC Investasi.':'Quick estimation tool to model participation scenarios before consulting with our Investment PIC.',
       'Mata uang':'Currency','Rupiah (IDR)':'Indonesian Rupiah (IDR)','Dolar AS (USD)':'US Dollar (USD)','Riyal Saudi (SAR)':'Saudi Riyal (SAR)',
@@ -309,6 +324,21 @@
       'Bagi Hasil Musiman (Mudharabah / Musyarakah)':'تقاسم أرباح موسمي (مضاربة / مشاركة)',
       'Bagi Hasil Operasional Armada / Kemitraan Aset':'تقاسم أرباح تشغيل الأسطول / شراكة أصول',
       'Joint Venture (JV) / Entitas CR Arab Saudi':'شركة مشتركة (JV) / كيان سجل تجاري سعودي',
+      '3–12 Bulan':'3–12 شهراً','1–3 Tahun':'1–3 سنوات','3–5+ Tahun':'3–5+ سنوات',
+      'Mulai Rp 150 Juta / USD 10.000':'بدءاً من 150 مليون روبية / 10,000 دولار','Mulai Rp 500 Juta / USD 35.000':'بدءاً من 500 مليون روبية / 35,000 دولار','Mulai USD 100.000+':'بدءاً من 100,000+ دولار',
+      'Rp 150 Juta / USD 10.000':'150 مليون روبية / 10,000 دولار','Rp 500 Juta / USD 35.000':'500 مليون روبية / 35,000 دولار','Rp 1,5 Miliar':'1.5 مليار روبية','Rp 3 Miliar':'3 مليارات روبية',
+      'Skema bagi hasil per siklus (indikatif, non-garansi)':'تقاسم أرباح لكل دورة تشغيلية (استرشادي، غير مضمون)',
+      'Bagi hasil berkala / kontrak aset (indikatif, non-garansi)':'تقاسم أرباح دوري / عقد أصول (استرشادي، غير مضمون)',
+      'Penyertaan ekuitas / Joint Venture (sesuai kesepakatan)':'مساهمة رأسمالية / شركة مشتركة (وفق الاتفاق)',
+      'Dukungan modal kerja untuk pengamanan blok kamar hotel, katering, dan handling rombongan pada puncak musim Umroh & Ramadhan.':'دعم رأس المال التشغيلي لتأمين غرف الفنادق والتموين وخدمة المجموعات خلال ذروة مواسم العمرة ورمضان.',
+      'Penguatan unit transportasi darat ber-AC (GMC, Hiace, dan Bus) untuk layanan antar-jemput bandara, hotel, serta ziarah jemaah Indonesia.':'تعزيز وحدات النقل البري المكيفة (GMC وهايس وحافلات) لخدمات نقل المطار والفنادق والزيارات.',
+      'Kolaborasi strategis pendirian/pengembangan layanan akomodasi, katering jemaah, atau distribusi produk Indonesia di ekosistem Saudi Vision 2030.':'تعاون استراتيجي لتأسيس وتطوير خدمات الإيواء وتموين الحجاج أو توزيع المنتجات الإندونيسية ضمن رؤية السعودية 2030.',
+      'Bagaimana alur awal jika saya berminat berinvestasi atau bermitra?':'ما الخطوة الأولى إذا كنت مهتماً بالاستثمار أو الشراكة؟',
+      'Apakah skema kerja sama yang ditawarkan menjamin imbal hasil tetap?':'هل تضمن نماذج الشراكة المعروضة عائداً ثابتاً؟',
+      'Apakah investor dari Indonesia dapat berpartisipasi secara legal di Arab Saudi?':'هل يمكن للمستثمرين من إندونيسيا المشاركة بشكل نظامي في السعودية؟',
+      'Bagaimana sistem pelaporan dan transparansi operasional untuk mitra/investor?':'كيف تعمل التقارير التشغيلية والشفافية للشركاء والمستثمرين؟',
+      'Seluruh data pasar bersumber dari publikasi resmi. Informasi dan simulasi bersifat ilustratif, bukan penawaran efek ataupun jaminan imbal hasil. Seluruh kerja sama mengikuti uji tuntas hukum, pajak, dan kesepakatan tertulis.':'تستند جميع بيانات السوق إلى المنشورات الرسمية. المعلومات والمحاكاة استرشادية فقط وليست طرحاً مالياً أو ضماناً للعوائد. تخضع كافة الشراكات للفحص القانوني والضريبي والاتفاقيات المكتوبة.',
+      'Angka pasar bersumber dari publikasi resmi yang ditautkan. Simulasi bersifat ilustratif dan bukan janji atau jaminan imbal hasil. Seluruh kerja sama dan persyaratan perizinan mengikuti uji tuntas hukum, pajak, dan kesepakatan tertulis.':'تستند أرقام السوق إلى المنشورات الرسمية المرتبطة. المحاكاة استرشادية فقط وليست وعداً أو ضماناً للعوائد. تخضع كافة الشراكات والتراخيص للفحص القانوني والضريبي والاتفاقيات المكتوبة.',
       'Simulator Proyeksi Indikatif':'محاكي التوقعات الاسترشادي',
       'Alat bantu hitung cepat untuk memperkirakan skenario partisipasi sebelum berdiskusi dengan PIC Investasi.':'أداة حساب سريعة لتقدير سيناريوهات المشاركة قبل النقاش مع فريق الاستثمار.',
       'Mata uang':'العملة','Rupiah (IDR)':'الروبية الإندونيسية (IDR)','Dolar AS (USD)':'الدولار الأمريكي (USD)','Riyal Saudi (SAR)':'الريال السعودي (SAR)',
@@ -394,21 +424,22 @@
 
   /* Pattern-based instant translation for dynamic labels composed at runtime */
   function translateDynamicPattern(s,target){
+    const sub=v=>translateDynamicPattern(v,target)||(BUILTIN[target]&&BUILTIN[target][v])||v;
     let m;
     if((m=s.match(/^Minimal:\s*(.+)$/))){
-      return (target==='ar'?'الحد الأدنى: ':'Minimum: ')+translateDynamicPattern(m[1],target);
+      return (target==='ar'?'الحد الأدنى: ':'Minimum: ')+sub(m[1].trim());
     }
     if((m=s.match(/^Tenor:\s*(.+)$/))){
-      return (target==='ar'?'المدة: ':'Tenor: ')+translateDynamicPattern(m[1],target);
+      return (target==='ar'?'المدة: ':'Tenor: ')+sub(m[1].trim());
     }
     if((m=s.match(/^Skema:\s*(.+)$/))){
-      return (target==='ar'?'النموذج: ':'Structure: ')+m[1];
+      return (target==='ar'?'النموذج: ':'Structure: ')+sub(m[1].trim());
     }
     if((m=s.match(/^Lokasi:\s*(.+)$/))){
-      return (target==='ar'?'الموقع: ':'Location: ')+m[1];
+      return (target==='ar'?'الموقع: ':'Location: ')+sub(m[1].trim());
     }
     if((m=s.match(/^Model:\s*(.+)$/))){
-      return (target==='ar'?'نموذج الشراكة: ':'Model: ')+(BUILTIN[target][m[1]]||m[1]);
+      return (target==='ar'?'نموذج الشراكة: ':'Model: ')+sub(m[1].trim());
     }
     if((m=s.match(/^Durasi (\d+) bulan$/))){
       return target==='ar'?`المدة ${m[1]} شهراً`:`Duration ${m[1]} months`;
@@ -587,7 +618,7 @@
 
       const stillMissing=chunk.filter(s=>!out[s]);
       if(!ok&&stillMissing.length&&typeof myMemoryText==='function'){
-        for(const s of stillMissing.slice(0,12)){
+        for(const s of stillMissing.slice(0,35)){
           try{
             const tr=await myMemoryText(s,target);
             if(tr&&tr!==s){
