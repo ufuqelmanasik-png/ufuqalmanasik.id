@@ -431,6 +431,31 @@ function divisionForServiceName(name){
 }
 function roleLabel(role){return role==='super_admin'?'Super Admin':'PIC Bidang';}
 function statusLabel(status){return ({pending:'Menunggu',approved:'Disetujui',rejected:'Ditolak'})[status]||status;}
+const LEAD_STAGES=[
+  {id:'baru',label:'Baru'},
+  {id:'dihubungi',label:'Dihubungi'},
+  {id:'pitch_terkirim',label:'Pitch Dikirim'},
+  {id:'due_diligence',label:'Due Diligence'},
+  {id:'deal',label:'Deal'},
+  {id:'arsip',label:'Arsip'}
+];
+const LEAD_STAGE_LABEL=Object.fromEntries(LEAD_STAGES.map(s=>[s.id,s.label]));
+function leadStageOf(o){
+  const s=String((o&&o.leadStage)||'baru');
+  return LEAD_STAGE_LABEL[s]?s:'baru';
+}
+function leadStageLabel(o){
+  const id=typeof o==='string'?o:leadStageOf(o);
+  return LEAD_STAGE_LABEL[id]||'Baru';
+}
+function setLeadStage(o,stage,note){
+  if(!o||!LEAD_STAGE_LABEL[stage])return;
+  o.leadStage=stage;
+  if(stage==='deal'&&o.status==='pending')o.status='approved';
+  const msg=note||('Tahap prospek investor diubah menjadi '+leadStageLabel(stage)+'.');
+  addOrderEvent(o,'status',msg,authUser()?authUser().name:'Sistem');
+  saveOrders();
+}
 function invoiceStatusLabel(status){return ({draft:'Draft / Menunggu Penawaran',unpaid:'Belum Dibayar',partial:'Dibayar Sebagian',paid:'Lunas',cancelled:'Dibatalkan'})[status]||status;}
 function fmtDT(v){try{return new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});}catch(e){return String(v||'—');}}
 function fmtDate(v){try{return new Date(v).toLocaleDateString('id-ID',{dateStyle:'medium'});}catch(e){return String(v||'—');}}
@@ -522,6 +547,7 @@ function normalizeOrder(o){
   }else{
     o.division=o.division||divisionForServiceName(o.service);
   }
+  if(o.division==='investment')o.leadStage=leadStageOf(o);
   o.amount=Math.max(0,Number(o.amount)||0);
   o.invoice=normalizeInvoice(o);
   o.events=Array.isArray(o.events)?o.events:[];
@@ -676,20 +702,26 @@ function orderCardHtml(o){
   const dueVal=inv.due?String(inv.due).slice(0,10):'';
   const curLabel=inv.currency==='SAR'?'SAR':'Rp';
   const invOptions=[['draft','Draft / Menunggu Penawaran'],['unpaid','Belum Dibayar'],['partial','Dibayar Sebagian'],['paid','Lunas'],['cancelled','Dibatalkan']].map(([v,l])=>`<option value="${v}"${inv.status===v?' selected':''}>${l}</option>`).join('');
+  const isInvLead=o.division==='investment';
+  const u=authUser();
+  const canInvPitch=isInvLead&&!!u&&(u.role==='super_admin'||u.division==='investment');
+  const curStage=isInvLead?leadStageOf(o):'';
+  const stageOpts=canInvPitch?LEAD_STAGES.map(st=>`<option value="${st.id}"${curStage===st.id?' selected':''}>Tahap: ${esc(st.label)}</option>`).join(''):'';
+  const invLeadControls=canInvPitch?`<button type="button" class="btn btn-primary btn-sm" data-make-proposal="${esc(o.id)}">Buat Proposal untuk Investor Ini</button><select class="lead-stage-select" data-lead-stage="${esc(o.id)}" aria-label="Tahap prospek investor">${stageOpts}</select>`:'';
   return `<div class="card order-card" data-order-id="${esc(o.id)}">
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
-      <div><div class="ref" style="font-family:ui-monospace,monospace;font-weight:700;color:var(--teal-800)">${esc(o.id)}${o.contoh?' · <span class="badge">data contoh</span>':''}</div><b style="font-size:14px">${esc(o.name)}</b><div style="font-size:12px;color:var(--muted)">${esc(o.phone)} · ${esc(o.city||'—')}</div></div>
-      <div style="text-align:right"><span class="status ${o.status}">${esc(statusLabel(o.status))}</span><br><span class="division-badge" style="margin-top:5px">${esc(divisionLabel(o.division))}</span></div>
+      <div><div class="ref" style="font-family:ui-monospace,monospace;font-weight:700;color:var(--teal-800)">${esc(o.id)}${o.contoh?' · <span class="badge">data contoh</span>':''}</div><b style="font-size:14px">${esc(o.name)}${o.company?' · '+esc(o.company):''}</b><div style="font-size:12px;color:var(--muted)">${esc(o.phone)}${o.email?' · '+esc(o.email):''} · ${esc(o.city||'—')}</div></div>
+      <div style="text-align:right"><span class="status ${o.status}">${esc(statusLabel(o.status))}</span><br><span class="division-badge" style="margin-top:5px">${esc(divisionLabel(o.division))}</span>${isInvLead?`<br><span class="lead-stage-badge stage-${esc(curStage)}">Prospek: ${esc(leadStageLabel(curStage))}</span>`:''}</div>
     </div>
     <div class="order-meta">
       <div><b>Layanan</b>${esc(o.service)}</div>
       <div><b>Paket</b>${esc(o.pkg||'—')}</div>
-      <div><b>Jemaah</b>${o.kind==='grup'?'Grup':'Individu'} · ${o.pax} ${esc(paxUnit(o.pax))}</div>
+      <div><b>${isInvLead?'Kesiapan Modal':'Jemaah'}</b>${isInvLead?esc(o.capital||'Belum ditentukan'):((o.kind==='grup'?'Grup':'Individu')+' · '+o.pax+' '+esc(paxUnit(o.pax)))}</div>
       <div><b>Target</b>${esc(o.date||'—')}</div>
     </div>
     <div class="inv-summary"><div><span>Invoice</span><b>${esc(inv.no)}</b></div><div><span>Status</span><b>${esc(invoiceStatusLabel(inv.status))}</b></div><div><span>Total</span><b>${fmtMoney(inv.total,inv.currency)}</b></div><div><span>Dibayar</span><b>${fmtMoney(inv.paid,inv.currency)}</b></div><div><span>Sisa</span><b>${fmtMoney(Math.max(0,inv.total-inv.paid),inv.currency)}</b></div><div><span>Jatuh tempo</span><b>${inv.due?esc(fmtDate(inv.due)):'—'}</b></div></div>
-    <p style="font-size:12.5px;color:var(--muted);margin-top:8px"><b>Catatan jemaah:</b> ${esc(o.note||'—')}</p>
-    <div class="order-actions">${canStatus?(o.status==='pending'?`<button type="button" class="btn btn-primary btn-sm" data-set="${esc(o.id)}" data-st="approved">Setujui</button><button type="button" class="btn btn-ghost btn-sm" data-set="${esc(o.id)}" data-st="rejected" style="color:var(--red)">Tolak</button>`:`<button type="button" class="btn btn-ghost btn-sm" data-set="${esc(o.id)}" data-st="pending">Kembalikan ke Menunggu</button>`):''}</div>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:8px"><b>${isInvLead?'Ringkasan minat investor':'Catatan jemaah'}:</b> ${esc(o.note||'—')}</p>
+    <div class="order-actions">${invLeadControls}${canStatus?(o.status==='pending'?`<button type="button" class="btn btn-primary btn-sm" data-set="${esc(o.id)}" data-st="approved">Setujui</button><button type="button" class="btn btn-ghost btn-sm" data-set="${esc(o.id)}" data-st="rejected" style="color:var(--red)">Tolak</button>`:`<button type="button" class="btn btn-ghost btn-sm" data-set="${esc(o.id)}" data-st="pending">Kembalikan ke Menunggu</button>`):''}</div>
     <details class="order-tools"><summary>Kelola order, update &amp; invoice</summary><div class="tools-body">
       ${superAdmin?`<div class="field" style="margin:0"><label>Bidang PIC</label><select data-order-division="${esc(o.id)}">${DIVISIONS.map(d=>`<option value="${d.id}"${o.division===d.id?' selected':''}>${esc(d.label)}</option>`).join('')}</select></div>`:''}
       ${canUpdate?`<div class="tool-block"><h3>Kirim update ke customer</h3><div class="field" style="margin:0"><label for="note-${esc(o.id)}">Update</label><textarea id="note-${esc(o.id)}" data-note-text="${esc(o.id)}" placeholder="Contoh: Dokumen visa sudah diterima, menunggu jadwal biometric."></textarea></div><label style="display:flex;align-items:center;gap:6px;font-size:11.5px;margin:6px 0"><input type="checkbox" data-note-visible="${esc(o.id)}" checked> Tampilkan di halaman Lacak Pesanan</label><button type="button" class="btn btn-primary btn-sm" data-add-note="${esc(o.id)}">Kirim update</button></div>`:''}
@@ -748,11 +780,22 @@ $('#orderList').addEventListener('click',e=>{
   }
 });
 $('#orderList').addEventListener('change',e=>{
+  const leadSel=e.target.closest('[data-lead-stage]');
+  if(leadSel){
+    const o=orders.find(x=>x.id===leadSel.dataset.leadStage);
+    const u=authUser();
+    if(!o||!u||(u.role!=='super_admin'&&u.division!=='investment')){toast('Akses khusus Super Admin & PIC Investasi.');return;}
+    setLeadStage(o,leadSel.value);
+    renderAdmin();
+    toast('Tahap prospek investor: '+leadStageLabel(o));
+    return;
+  }
   const sel=e.target.closest('[data-order-division]');
   if(sel){
     if(!isSuper())return;
     const o=orders.find(x=>x.id===sel.dataset.orderDivision);if(!o)return;
     o.division=sel.value;
+    if(o.division==='investment'&&!o.leadStage)o.leadStage='baru';
     addOrderEvent(o,'update','Bidang PIC diubah ke '+divisionLabel(o.division)+'.',authUser().name);
     o.events[o.events.length-1].visible=false;
     saveOrders();renderAdmin();toast('Bidang order diperbarui');

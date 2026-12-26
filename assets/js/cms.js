@@ -766,7 +766,10 @@ function cmsList(){
       <button type="button" class="btn btn-ghost btn-sm cms-danger" data-cms-del="${i}">Hapus</button>
     </div>
   </div>`).join('');
-  return `<div class="cms-head"><div><h2>${esc(label)}</h2><p>${esc(help)}</p></div><button type="button" class="btn btn-primary btn-sm" data-cms-add>+ ${esc(addLbl)}</button></div>
+  const isInvTab=['inv_horizon','inv_deal','inv_faq'].includes(cmsTab);
+  const invPreviewBtn=isInvTab?'<a class="btn btn-ghost btn-sm" href="#/investasi">Pratinjau Halaman Investasi</a>':'';
+  const invSyncHint=isInvTab?'<p class="cms-help" style="margin:-4px 0 12px">Perubahan langsung tersimpan ke database dan diterjemahkan otomatis ke EN &amp; AR.</p>':'';
+  return `<div class="cms-head"><div><h2>${esc(label)}</h2><p>${esc(help)}</p></div><div class="auth-actions" style="margin:0">${invPreviewBtn}<button type="button" class="btn btn-primary btn-sm" data-cms-add>+ ${esc(addLbl)}</button></div></div>${invSyncHint}
     <div class="cms-list">${items||`<div class="cms-empty">${esc(emptyLbl)}</div>`}</div>`;
 }
 function cmsField(f,val){
@@ -856,7 +859,7 @@ function cmsInvestConfigForm(){
         <div class="field"><label for="invCfgCr">Tampilkan Peta 38 Kode CR Arab Saudi?</label><select id="invCfgCr" name="showCrMap"><option value="1"${c.showCrMap!==false?' selected':''}>Ya, tampilkan</option><option value="0"${c.showCrMap===false?' selected':''}>Sembunyikan</option></select></div>
         <div class="field cms-wide"><label for="invCfgDisc">Catatan Hukum / Disclaimer Investasi</label><textarea id="invCfgDisc" name="disclaimer" rows="3">${esc(c.disclaimer||'')}</textarea></div>
       </div>
-      <div class="cms-form-actions"><button type="submit" class="btn btn-primary">Simpan Pengaturan Investasi</button><a class="btn btn-ghost" href="#/investasi">Lihat Halaman Investasi</a></div>
+      <div class="cms-form-actions"><button type="submit" class="btn btn-primary">Simpan Pengaturan Investasi</button><a class="btn btn-ghost" href="#/investasi">Pratinjau Halaman Investasi</a></div>
     </form>`;
 }
 function cmsHandleInvestConfig(e){
@@ -1301,7 +1304,10 @@ function applyLang(){
   else if(hv==='lacak')renderTracking();
   else if(hv==='pengguna')renderUsers();
   else if(hv==='investasi')renderInvestasi();
-  else if(hv==='investor')renderInvestor(new URLSearchParams((location.hash||'').split('?')[1]||'').get('sector'));
+  else if(hv==='investor'){
+    const iqs=new URLSearchParams((location.hash||'').split('?')[1]||'');
+    renderInvestor(iqs.get('sector'),iqs);
+  }
   if(typeof tReviewDraft!=='undefined'&&tReviewDraft&&!$('#tReview').hidden)$('#tReview').innerHTML=renderTransportReview(tReviewDraft);
   if(typeof window.ufuqAutoTranslatePage==='function')window.ufuqAutoTranslatePage();
 }

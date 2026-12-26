@@ -372,9 +372,65 @@ body.print-invoice .track-card{border:0;box-shadow:none;padding:0;background:#ff
 .inv-clue-seg{font-size:11.5px;font-weight:600;color:#136942}
 .inv-clue-card p{margin:2px 0 6px;font-size:12.5px;color:#475569;line-height:1.45}
 .inv-clue-lock{font-size:11px;font-weight:600;color:#64748b;background:#f1f5f9;border-radius:8px;padding:6px 8px}
+.inv-clue-card .btn{margin-top:4px}
 .inv-clue-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:14px 16px}
 .inv-clue-cta b{display:block;font-size:14px;color:#fff;margin-bottom:2px}
 .inv-clue-cta span{display:block;font-size:12px;color:rgba(255,255,255,.82)}
+.inv-prefill-banner{background:#eef8f2;border:1px solid rgba(19,105,66,.26);border-radius:14px;padding:12px 14px;margin:10px 0 14px;font-size:12.5px;color:#0f3d28;line-height:1.55}
+.inv-prefill-banner b{color:#0d4e31}
+.inv-prefill-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.inv-prefill-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid rgba(19,105,66,.22);font-size:11.5px;font-weight:600;color:#136942}
+
+/* === RTL Arabic Investment & Operational Layout Polish === */
+html[dir=rtl] .invest-hero:after{right:auto;left:-100px}
+html[dir=rtl] .invest-hero,
+html[dir=rtl] .invest-stat,
+html[dir=rtl] .invest-macro-note,
+html[dir=rtl] .invest-section-head,
+html[dir=rtl] .invest-sector-card,
+html[dir=rtl] .invest-panel,
+html[dir=rtl] .invest-stage,
+html[dir=rtl] .invest-pic,
+html[dir=rtl] .invest-source,
+html[dir=rtl] .invest-disclaimer,
+html[dir=rtl] .inv-horizon-card,
+html[dir=rtl] .inv-meta-box,
+html[dir=rtl] .inv-deal-card,
+html[dir=rtl] .inv-sim-card,
+html[dir=rtl] .inv-sim-kpi,
+html[dir=rtl] .inv-sim-foot,
+html[dir=rtl] .inv-faq-item,
+html[dir=rtl] .inv-clue-band,
+html[dir=rtl] .inv-clue-head,
+html[dir=rtl] .inv-clue-kpi,
+html[dir=rtl] .inv-clue-card,
+html[dir=rtl] .inv-clue-lock,
+html[dir=rtl] .inv-clue-cta,
+html[dir=rtl] .inv-update-card,
+html[dir=rtl] .inv-prefill-banner,
+html[dir=rtl] .investor-head,
+html[dir=rtl] .investor-opp{text-align:right;direction:rtl}
+html[dir=rtl] .invest-stat b,
+html[dir=rtl] .inv-clue-kpi b,
+html[dir=rtl] .inv-sim-kpi b{unicode-bidi:isolate}
+html[dir=rtl] .inv-horizon-card ul,
+html[dir=rtl] .inv-deal-ul,
+html[dir=rtl] .invest-list,
+html[dir=rtl] .pic-sop-box ol,
+html[dir=rtl] .pic-sop-box ul{padding-left:0;padding-right:18px}
+html[dir=rtl] .inv-horizon-tag,
+html[dir=rtl] .inv-status-pill,
+html[dir=rtl] .inv-clue-badge,
+html[dir=rtl] .invest-eyebrow{letter-spacing:0;text-transform:none}
+html[dir=rtl] .ai-q-card.high{border-left:1px solid #DCE7E1;border-right:4px solid #C62828}
+html[dir=rtl] .ai-flag{margin-right:0;margin-left:6px}
+html[dir=rtl] .inv-sim-grid input[type="range"]{direction:ltr}
+.lead-stage-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#eef8f2;color:#136942;border:1px solid rgba(19,105,66,.24);margin-top:5px}
+.lead-stage-badge.stage-pitch_terkirim{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.lead-stage-badge.stage-due_diligence{background:#fefce8;color:#a16207;border-color:#fde047}
+.lead-stage-badge.stage-deal{background:#136942;color:#fff;border-color:#136942}
+.lead-stage-badge.stage-arsip{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.lead-stage-select{padding:5px 9px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:600;color:#0f172a}
 .pitch-kit-card{background:#fff;border:1px solid rgba(19,105,66,.2);border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
 .pitch-kit-head h3{margin:6px 0 6px;font-size:17px;color:var(--ink)}
 .pitch-kit-head p{margin:0;font-size:13px;color:var(--muted);line-height:1.5}

@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
   <script>(function(){try{var s=localStorage.getItem('ufuk_lang');if(s==='id'||s==='en'||s==='ar'){document.documentElement.lang=s;document.documentElement.dir=s==='ar'?'rtl':'ltr';}}catch(e){}})();</script>
-  <link rel="stylesheet" href="/assets/pages.css?v=20261226c">
+  <link rel="stylesheet" href="/assets/pages.css?v=20261226d">
   <style>
     .grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:16px 0 22px}
     .mini-card{border:1px solid rgba(19,105,66,.16);border-radius:16px;padding:18px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
@@ -60,9 +60,12 @@
     .clue-kpi b{display:block;color:#fde68a;font-size:1.05rem}
     .clue-kpi span{font-size:.8rem;color:rgba(255,255,255,.86)}
     .clue-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 14px}
-    .clue-pill{background:#fff;color:#0f172a;border-radius:12px;padding:12px;font-size:.84rem}
+    .clue-pill{background:#fff;color:#0f172a;border-radius:12px;padding:12px;font-size:.84rem;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
     .clue-pill strong{display:block;color:#136942;margin-bottom:2px}
     .clue-pill small{display:block;color:#64748b;margin-top:4px;font-size:.76rem}
+    .clue-pill .btn{padding:6px 10px;font-size:.78rem;margin-top:4px}
+    [dir="rtl"] .card,[dir="rtl"] .mini-card,[dir="rtl"] .clue-band,[dir="rtl"] .clue-kpi,[dir="rtl"] .clue-pill,[dir="rtl"] .meta-box,[dir="rtl"] .feed-item,[dir="rtl"] .faq-item,[dir="rtl"] .disclaimer-box{text-align:right;direction:rtl}
+    [dir="rtl"] .clue-kpi b,[dir="rtl"] .status-pill,[dir="rtl"] .badge{unicode-bidi:isolate}
   </style>
   <script type="application/ld+json">
 {
@@ -121,13 +124,13 @@
           <div class="clue-kpi"><b>Mulai SAR 500 Rb</b><span>Bisa masuk per pilar maupun kolaborasi konsorsium</span></div>
         </div>
         <div class="clue-pills">
-          <div class="clue-pill"><strong>01. Penukaran Uang</strong>Jemaah Umroh &amp; Haji, Travel, PMI<small>🔒 Detail proyeksi 12 bln via PIC</small></div>
-          <div class="clue-pill"><strong>02. Provider Visa Umroh</strong>Jemaah Umroh &amp; Biro Travel<small>🔒 Detail proyeksi 12 bln via PIC</small></div>
-          <div class="clue-pill"><strong>03. Sewa Hotel</strong>Jemaah Umroh &amp; Haji, Travel<small>🔒 Detail proyeksi 12 bln via PIC</small></div>
-          <div class="clue-pill"><strong>04. Restoran &amp; Dapur</strong>Jemaah Umroh &amp; Haji, Travel, PMI<small>🔒 Detail proyeksi 12 bln via PIC</small></div>
-          <div class="clue-pill"><strong>05. Booking Seat Pesawat</strong>Jemaah Umroh &amp; Biro Travel<small>🔒 Detail proyeksi 12 bln via PIC</small></div>
+          <div class="clue-pill"><div><strong>01. Penukaran Uang</strong>Jemaah Umroh &amp; Haji, Travel, PMI<small>🔒 Detail proyeksi 12 bln via PIC</small></div><a class="btn btn-outline" href="/#/investor?sector=retail&amp;horizon=Jangka%20Pendek&amp;deal=Penukaran%20Uang%20(Money%20Exchange)">Ajukan Minat</a></div>
+          <div class="clue-pill"><div><strong>02. Provider Visa Umroh</strong>Jemaah Umroh &amp; Biro Travel<small>🔒 Detail proyeksi 12 bln via PIC</small></div><a class="btn btn-outline" href="/#/investor?sector=hospitality&amp;horizon=Jangka%20Pendek&amp;deal=Provider%20Visa%20Umroh">Ajukan Minat</a></div>
+          <div class="clue-pill"><div><strong>03. Sewa Hotel</strong>Jemaah Umroh &amp; Haji, Travel<small>🔒 Detail proyeksi 12 bln via PIC</small></div><a class="btn btn-outline" href="/#/investor?sector=hospitality&amp;horizon=Jangka%20Menengah&amp;deal=Sewa%20%26%20Pengelolaan%20Hotel%20Jemaah">Ajukan Minat</a></div>
+          <div class="clue-pill"><div><strong>04. Restoran &amp; Dapur</strong>Jemaah Umroh &amp; Haji, Travel, PMI<small>🔒 Detail proyeksi 12 bln via PIC</small></div><a class="btn btn-outline" href="/#/investor?sector=retail&amp;horizon=Jangka%20Pendek&amp;deal=Restoran%20%26%20Dapur%20Katering%20Jemaah">Ajukan Minat</a></div>
+          <div class="clue-pill"><div><strong>05. Booking Seat Pesawat</strong>Jemaah Umroh &amp; Biro Travel<small>🔒 Detail proyeksi 12 bln via PIC</small></div><a class="btn btn-outline" href="/#/investor?sector=transport&amp;horizon=Jangka%20Menengah&amp;deal=Booking%20Seat%20Pesawat%20(Block%20Seat%20Charter)">Ajukan Minat</a></div>
         </div>
-        <a class="btn btn-primary" href="/#/investor?sector=hospitality&horizon=Jangka%20Menengah&deal=Proposal%205%20Pilar%20Peluang%20Bisnis%20Arab%20Saudi%202026-2027">Minta Proposal Lengkap ke PIC Investasi</a>
+        <a class="btn btn-primary" href="/#/investor?sector=hospitality&amp;horizon=Jangka%20Menengah&amp;deal=Proposal%205%20Pilar%20Peluang%20Bisnis%20Arab%20Saudi%202026-2027">Minta Proposal Lengkap ke PIC Investasi</a>
       </section>
 
       <h2>Penawaran Investasi: Jangka Pendek, Menengah &amp; Panjang</h2>
@@ -359,6 +362,6 @@
         .catch(function(){});
     })();
   </script>
-  <script src="/assets/js/auto-i18n.js?v=20261226c" defer></script>
+  <script src="/assets/js/auto-i18n.js?v=20261226d" defer></script>
 </body>
 </html>
