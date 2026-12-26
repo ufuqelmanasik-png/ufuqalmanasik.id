@@ -88,10 +88,10 @@
 <!-- Font CSS dimuat tanpa memblokir render; display=swap membuat teks langsung tampil dengan font cadangan. -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Amiri:wght@400;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Amiri:wght@400;700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/assets/css/base.css?v=20261225f">
+<link rel="stylesheet" href="/assets/css/base.css?v=20261226a">
 
 <link rel="manifest" href="/manifest.json">
-<link id="ufuq-app-theme" rel="stylesheet" href="/assets/css/theme.css?v=20261225f">
+<link id="ufuq-app-theme" rel="stylesheet" href="/assets/css/theme.css?v=20261226a">
 
 </head>
 <body>
@@ -106,7 +106,7 @@
       </div>
       <div>
         <div class="brand-name">UFUQ ALMANASIK</div>
-        <div class="brand-sub">Haji &amp; Umroh</div>
+        <div class="brand-sub" data-i18n="brand.sub">Haji &amp; Umroh</div>
       </div>
     </a>
     <div class="topbar-right">
@@ -116,7 +116,7 @@
         <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false">ع</button>
       </div>
       <button type="button" class="pill ai-status-pill" id="aiLivePill" data-open-chat aria-live="polite" title="Status layanan PIC Al Ufuq"><span class="dot" id="aiLiveDot"></span><span id="aiLiveText">PIC Al Ufuq Siaga</span></button>
-      <a class="btn btn-ghost btn-sm topbar-login" id="topbarLogin" href="#/masuk">Masuk</a>
+      <a class="btn btn-ghost btn-sm topbar-login" id="topbarLogin" href="#/masuk" data-i18n="nav.login">Masuk</a>
       <button type="button" class="icon-btn" id="adminEntry" aria-label="Portal Agen/PIC — Masuk atau akun" title="Portal Agen/PIC">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
       </button>
@@ -143,17 +143,17 @@
         <div><b>Ufuq Almanasik</b><span class="ar">شركة افق المناسك للخدمات التجارية</span></div>
       </div>
       <h1 class="hero-title" data-i18n-html="hero.titleHtml">Layanan Haji &amp; Umroh <em>lengkap</em>, dari pemesanan hingga pendampingan di Tanah Suci</h1>
-      <p class="hero-desc" data-i18n-html="hero.descHtml">Transportasi, handling, hotel, visa, dan layanan pendukung untuk jemaah <b>individu</b> maupun <b>rombongan grup</b>. Sistem <b>multi-agent Hermes</b> meneruskan setiap kebutuhan ke PIC agent khusus (paket, transport, hotel, visa, ziarah, edukasi); harga, konten, dan pemesanan final tetap melalui persetujuan Admin.</p>
+      <p class="hero-desc" data-i18n-html="hero.descHtml">Transportasi, handling, hotel, visa, dan layanan pendukung untuk jemaah <b>individu</b> maupun <b>rombongan grup</b>. Tim <b>PIC Al Ufuq</b> meneruskan setiap kebutuhan ke PIC bidang khusus (paket, transport, hotel, visa, ziarah, edukasi); harga, konten, dan pemesanan final tetap melalui persetujuan Admin.</p>
       <div class="hero-cta">
         <button type="button" class="btn btn-primary" data-open-chat data-i18n="hero.ctaPrimary">Tanya PIC Al Ufuq</button>
         <button type="button" class="btn btn-ghost" data-goto="#/paket" data-i18n="hero.ctaGhost">Lihat Paket</button>
-        <a class="btn btn-ghost" href="#/lacak">Lacak Pesanan</a>
-        <a class="btn btn-ghost" href="#/investasi">Investasi &amp; Kemitraan</a>
+        <a class="btn btn-ghost" href="#/lacak" data-i18n="hero.track">Lacak Pesanan</a>
+        <a class="btn btn-ghost" href="#/investasi" data-i18n="hero.invest">Investasi &amp; Kemitraan</a>
       </div>
       <div class="trust">
         <span class="chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg><span data-i18n="chip1">Berizin &amp; Terpercaya</span></span>
         <span class="chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="chip2">Pendampingan 24/7</span></span>
-        <span class="chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Makkah · Madinah</span>
+        <span class="chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i18n="chip3">Makkah · Madinah</span></span>
       </div>
     </div>
   </div>
@@ -174,10 +174,10 @@
   </div>
 
   <div class="section">
-    <div class="section-head"><h2 data-i18n="agents.title">Tim AI &amp; 9 Bidang PIC</h2></div>
-    <p class="section-sub" data-i18n="agents.sub">Koordinator AI Ufuq membagi tugas ke 9 bidang PIC khusus sesuai struktur operasional. Setiap jawaban, rincian biaya, dan draf konten diserahkan ke Admin sebelum dipublikasikan atau disetujui.</p>
+    <div class="section-head"><h2 data-i18n="agents.title">Tim PIC Al Ufuq</h2></div>
+    <p class="section-sub" data-i18n="agents.sub">Koordinator PIC Al Ufuq membagi tugas ke 9 bidang layanan khusus sesuai struktur operasional. Setiap jawaban, rincian biaya, dan draf konten diserahkan ke Admin sebelum dipublikasikan atau disetujui.</p>
     <div class="grid cols-2" id="agentList"></div>
-    <p style="font-size:11.5px;color:var(--muted);margin-top:10px" data-i18n="agents.note">Demo multi-agent berbasis aturan lokal di peramban; pada produksi dapat dihubungkan ke model AI dan kanal WhatsApp resmi. Keputusan bisnis tidak pernah diambil oleh agent.</p>
+    <p style="font-size:11.5px;color:var(--muted);margin-top:10px" data-i18n="agents.note">Layanan konsultasi awal PIC Al Ufuq terhubung ke tim operasional dan kanal WhatsApp resmi. Keputusan bisnis, harga, dan kuota final selalu disahkan oleh Admin.</p>
   </div>
 
   <div class="section">
@@ -203,16 +203,16 @@
   </div>
 
   <div class="section">
-    <div class="invest-cta-band"><div><span class="invest-eyebrow">Ekspansi usaha berjenjang</span><h2>Investasi &amp; kemitraan di Arab Saudi</h2><p>38 kode aktivitas CR, 5 bidang, data resmi lintas kementerian, dan halaman investor per bidang.</p></div><a class="btn btn-primary" href="#/investasi">Buka halaman investor</a></div>
+    <div class="invest-cta-band"><div><span class="invest-eyebrow" data-i18n="homeInv.eyebrow">Ekspansi usaha berjenjang</span><h2 data-i18n="homeInv.title">Investasi &amp; kemitraan di Arab Saudi</h2><p data-i18n="homeInv.desc">38 kode aktivitas CR, 5 bidang, data resmi lintas kementerian, dan halaman investor per bidang.</p></div><a class="btn btn-primary" href="#/investasi" data-i18n="homeInv.btn">Buka halaman investor</a></div>
   </div>
 
   <div class="section">
     <div class="section-head"><h2 data-i18n="flow.title">Alur Pemesanan</h2></div>
     <p class="section-sub" data-i18n="flow.sub">PIC Al Ufuq membantu di tahap awal; setiap penawaran dan konfirmasi resmi menunggu persetujuan Admin Ufuq Almanasik.</p>
     <ol class="timeline">
-      <li class="t-item"><div class="t-node">1</div><div class="t-body"><h3 data-i18n="flow.s1.h">Konsultasi dengan PIC Al Ufuq</h3><p data-i18n="flow.s1.p">Tanyakan layanan, estimasi paket, dan persyaratan. Hermes merangkum kebutuhan Anda dalam bentuk pengajuan.</p></div></li>
+      <li class="t-item"><div class="t-node">1</div><div class="t-body"><h3 data-i18n="flow.s1.h">Konsultasi dengan PIC Al Ufuq</h3><p data-i18n="flow.s1.p">Tanyakan layanan, estimasi paket, dan persyaratan. PIC Al Ufuq merangkum kebutuhan Anda dalam bentuk pengajuan.</p></div></li>
       <li class="t-item"><div class="t-node">2</div><div class="t-body"><h3 data-i18n="flow.s2.h">Pengajuan Penawaran</h3><p data-i18n="flow.s2.p">Isi formulir: identitas, kontak, layanan/paket, jumlah jemaah, dan tanggal keberangkatan yang diharapkan.</p></div></li>
-      <li class="t-item"><div class="t-node">3</div><div class="t-body"><h3 data-i18n="flow.s3.h">Verifikasi &amp; Persetujuan Admin</h3><p data-i18n="flow.s3.p">Admin memeriksa kuota, ketersediaan hotel, proses visa, dan harga final. Status pengajuan berubah dari “Menunggu” menjadi Disetujui/Ditolak.</p><span class="t-note"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span data-i18n="flow.note">Keputusan akhir oleh Admin — bukan oleh Hermes</span></span></div></li>
+      <li class="t-item"><div class="t-node">3</div><div class="t-body"><h3 data-i18n="flow.s3.h">Verifikasi &amp; Persetujuan Admin</h3><p data-i18n="flow.s3.p">Admin memeriksa kuota, ketersediaan hotel, proses visa, dan harga final. Status pengajuan berubah dari “Menunggu” menjadi Disetujui/Ditolak.</p><span class="t-note"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span data-i18n="flow.note">Keputusan akhir oleh Admin Ufuq Almanasik</span></span></div></li>
       <li class="t-item"><div class="t-node">4</div><div class="t-body"><h3 data-i18n="flow.s4.h">Konfirmasi &amp; Pemberangkatan</h3><p data-i18n="flow.s4.p">Bukti pengajuan disetujui, jadwal manasik diatur, pelunasan, hingga pendampingan handling di Tanah Suci.</p></div></li>
     </ol>
   </div>
@@ -295,7 +295,7 @@
 <section class="view" data-view="edukasi">
   <div class="section" style="padding-top:18px">
     <div class="section-head"><h1 data-i18n="eduView.title">Konten Edukasi</h1></div>
-    <p class="section-sub" data-i18n="eduView.sub">Materi persiapan haji dan umroh yang dirangkum tim Ufuq Almanasik. Punya pertanyaan? Tanyakan langsung ke Hermes.</p>
+    <p class="section-sub" data-i18n="eduView.sub">Materi persiapan haji dan umroh yang dirangkum tim Ufuq Almanasik. Punya pertanyaan? Tanyakan langsung ke PIC Al Ufuq.</p>
     <div id="articleList"></div>
 
     <div class="section-head" style="margin-top:22px"><h2 data-i18n="faq.title">Tanya Jawab Umum</h2></div>
@@ -437,8 +437,8 @@
 <!-- ===== View: Lacak Pesanan ===== -->
 <section class="view" data-view="lacak">
   <div class="section auth-section" style="padding-top:18px">
-    <div class="section-head"><h1>Lacak Pesanan</h1><a class="more" href="#/masuk">Portal Agen/PIC</a></div>
-    <p class="section-sub">Masukkan nomor pengajuan dan nomor WhatsApp yang dipakai saat memesan untuk melihat status, invoice, dan update terbaru.</p>
+    <div class="section-head"><h1 data-i18n="track.title">Lacak Pesanan</h1><a class="more" href="#/masuk" data-i18n="nav.portal">Portal Agen/PIC</a></div>
+    <p class="section-sub" data-i18n="track.sub">Masukkan nomor pengajuan dan nomor WhatsApp yang dipakai saat memesan untuk melihat status, invoice, dan update terbaru.</p>
     <div id="trackWrap"></div>
   </div>
 </section>
@@ -555,14 +555,14 @@
   </button>
 </nav>
 
-<!-- ===== Hermes FAB & chat ===== -->
+<!-- ===== PIC Al Ufuq FAB & chat ===== -->
 <button type="button" class="fab" id="fabChat" aria-label="Buka layanan PIC Al Ufuq" aria-expanded="false" aria-controls="chatPanel">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1L3 20l1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
-  <span class="fab-label">PIC Al Ufuq</span>
+  <span class="fab-label" data-i18n="fab.label">PIC Al Ufuq</span>
 </button>
 <div class="chat-panel" id="chatPanel" role="dialog" aria-labelledby="chatAgentName">
   <div class="chat-head">
-    <div class="avatar" id="chatAvatar">H</div>
+    <div class="avatar" id="chatAvatar">U</div>
     <div style="min-width:0"><b id="chatAgentName">PIC Al Ufuq</b><span class="chat-agent-tag" id="chatAgentRole"><span style="width:7px;height:7px;border-radius:50%;background:#4ADE80;display:inline-block"></span>Koordinator · merutekan ke PIC khusus · finalisasi Admin</span></div>
     <button type="button" class="close" id="chatClose" aria-label="Tutup chat">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -571,12 +571,12 @@
   <div class="chat-body" id="chatBody" role="log" aria-live="polite" aria-label="Percakapan" tabindex="0"></div>
   <div class="chip-row" id="chatChips"></div>
   <div class="chat-input">
-    <input type="text" id="chatInput" data-i18n-ph="chat.placeholder" placeholder="Tanya layanan, paket, atau syarat…" aria-label="Pesan untuk Hermes" autocomplete="off" enterkeyhint="send" spellcheck="false">
+    <input type="text" id="chatInput" data-i18n-ph="chat.placeholder" placeholder="Tanya layanan, paket, atau syarat…" aria-label="Pesan untuk PIC Al Ufuq" autocomplete="off" enterkeyhint="send" spellcheck="false">
     <button type="button" id="chatSend" aria-label="Kirim pesan">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
     </button>
   </div>
-  <div class="chat-foot" id="chatFootNote">Menghubungkan ke sistem AI Ufuq Almanasik; harga, kuota, dan keputusan final tetap menunggu persetujuan Admin.</div>
+  <div class="chat-foot" id="chatFootNote">Layanan PIC Al Ufuq; harga, kuota, dan keputusan final tetap menunggu persetujuan Admin.</div>
 </div>
 
 <!-- ===== Booking modal ===== -->
@@ -640,27 +640,27 @@
         <li><a href="#/paket" data-goto="#/paket" data-i18n="nav.paket">Paket ibadah</a></li>
         <li><a href="#/promo" data-goto="#/promo" data-i18n="nav.promo">Promosi</a></li>
         <li><a href="#/edukasi" data-goto="#/edukasi" data-i18n="nav.edu">Edukasi jemaah</a></li>
-        <li><a href="#/investasi">Investasi &amp; Kemitraan</a></li>
-        <li><a href="#/lacak">Lacak Pesanan</a></li>
-        <li><a href="#/masuk" id="footerPortalLink">Portal Agen/PIC</a></li>
+        <li><a href="#/investasi" data-i18n="hero.invest">Investasi &amp; Kemitraan</a></li>
+        <li><a href="#/lacak" data-i18n="hero.track">Lacak Pesanan</a></li>
+        <li><a href="#/masuk" id="footerPortalLink" data-i18n="nav.portal">Portal Agen/PIC</a></li>
       </ul>
     </div>
   </div>
 </footer>
 
-<script src="/assets/js/seed-data.js?v=20261225f" defer></script>
-<script src="/assets/js/core-i18n.js?v=20261225f" defer></script>
-<script src="/assets/js/cms.js?v=20261225f" defer></script>
-<script src="/assets/js/portal-admin.js?v=20261225f" defer></script>
-<script src="/assets/js/invest-auth.js?v=20261225f" defer></script>
-<script src="/assets/js/chat-tools.js?v=20261225f" defer></script>
-<script src="/assets/js/auto-i18n.js?v=20261225f" defer></script>
+<script src="/assets/js/seed-data.js?v=20261226a" defer></script>
+<script src="/assets/js/core-i18n.js?v=20261226a" defer></script>
+<script src="/assets/js/cms.js?v=20261226a" defer></script>
+<script src="/assets/js/portal-admin.js?v=20261226a" defer></script>
+<script src="/assets/js/invest-auth.js?v=20261226a" defer></script>
+<script src="/assets/js/chat-tools.js?v=20261226a" defer></script>
+<script src="/assets/js/auto-i18n.js?v=20261226a" defer></script>
 <nav aria-label="Informasi bisnis" class="agent-trust-links">
-  <a href="/about.html">Tentang Kami</a>
-  <a href="/contact.html">Kontak</a>
-  <a href="/terms.html">Syarat dan Ketentuan</a>
-  <a href="/privacy.html">Kebijakan Privasi</a>
+  <a href="/about.html" data-i18n="footer.aboutUs">Tentang Kami</a>
+  <a href="/contact.html" data-i18n="footer.contact">Kontak</a>
+  <a href="/terms.html" data-i18n="footer.terms">Syarat dan Ketentuan</a>
+  <a href="/privacy.html" data-i18n="footer.privacy">Kebijakan Privasi</a>
 </nav>
-<script src="/assets/js/webmcp-sw.js?v=20261225f" defer></script>
+<script src="/assets/js/webmcp-sw.js?v=20261226a" defer></script>
 </body>
 </html>

@@ -66,7 +66,7 @@ function renderAgents(){
     </div>
     <div class="agent-scope">${scope.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
     <p class="agent-duty">${esc(duty)}</p>
-    <button type="button" class="btn btn-ghost btn-sm btn-block" data-agent="${a.id}">${a.gold?(t('btn.hermesWho')||'Tanya Hermes Orchestrator'):(t('btn.startConsult')||'Mulai Konsultasi')}</button>
+    <button type="button" class="btn btn-ghost btn-sm btn-block" data-agent="${a.id}">${a.gold?(t('btn.picCoord')||'Tanya PIC Al Ufuq'):(t('btn.startConsult')||'Mulai Konsultasi')}</button>
   </div>`;
   }).join('');
 }
@@ -111,7 +111,7 @@ function renderPromos(){
       <p style="font-size:13px">${esc(tr.note||p.note)}</p>
       <div style="margin:10px 0"><span class="promo-code">${t('promo.code')||'Kode: '}${esc(p.code)}</span></div>
       <div class="promo-period">${ICONS.clock}${t('promo.valid')||'Berlaku'} ${esc(tr.period||p.period)}</div>
-      <button type="button" class="btn btn-gold btn-sm btn-block" data-open-chat style="margin-top:12px">${t('btn.askHermes')||'Tanyakan ke Hermes'}</button>
+      <button type="button" class="btn btn-gold btn-sm btn-block" data-open-chat style="margin-top:12px">${t('btn.askPic')||'Tanyakan ke PIC Al Ufuq'}</button>
     </div>`;}).join('');
   $('#homePromos').innerHTML=PROMOS.slice(0,2).map((p,i)=>{
     const tr=Object.assign({},p._custom?{}:((TR_PROMO_MAP[p.id]||{})[lang]||{}),(p._i18n&&p._i18n[lang])||{});
@@ -315,7 +315,7 @@ const PIC_SOP={
     workflow:[
       'Kumpulkan pertanyaan jemaah yang paling sering muncul dari Antrean Review PIC & CS.',
       'Susun artikel manasik, tips kesehatan/lansia, etika masjid, FAQ baru, dan materi promosi musiman.',
-      'Ajukan draf konten/promo ke Super Admin melalui antrean Draf Konten Agent untuk persetujuan tayang.',
+      'Ajukan draf konten/promo ke Super Admin melalui antrean Draf Konten PIC untuk persetujuan tayang.',
       'Setelah disetujui, pastikan konten tampil rapi dalam 3 bahasa (ID / EN / AR) di website.'
     ],
     sop:[
@@ -384,7 +384,7 @@ function renderPicSopCard(divId, superAdmin){
   if(superAdmin&&!divId){
     el.innerHTML=`<div class="pic-sop-card">
       <div class="pic-sop-head">
-        <div><h3>Ringkasan 9 Bidang PIC Al Ufuq</h3><small style="color:var(--muted)">Pilih salah satu bidang di bawah (atau lewat filter <b>Bidang</b>) untuk memeriksa SOP, alur kerja, modul web terkait, serta panduan penempatan SDM vs Agentic AI.</small></div>
+        <div><h3>Ringkasan 9 Bidang PIC Al Ufuq</h3><small style="color:var(--muted)">Pilih salah satu bidang di bawah (atau lewat filter <b>Bidang</b>) untuk memeriksa SOP, alur kerja, modul web terkait, serta pembagian tugas tim lapangan &amp; dukungan otomasi PIC Al Ufuq.</small></div>
         <span class="pic-sop-badge">9 Bidang Sinkron</span>
       </div>
       <div class="pic-sop-links">${DIVISIONS.map(d=>`<button type="button" class="btn btn-ghost btn-sm" data-pick-div="${esc(d.id)}">${esc(d.label)}</button>`).join('')}</div>
@@ -401,7 +401,7 @@ function renderPicSopCard(divId, superAdmin){
     <div class="pic-sop-grid">
       <div class="pic-sop-box"><b>Alur Kerja (1 → 4)</b><ol>${s.workflow.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
       <div class="pic-sop-box"><b>SOP &amp; Guardrail Wajib</b><ul>${s.sop.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-      <div class="pic-sop-box"><b>Peran &amp; Standar Layanan PIC Al Ufuq</b><ul><li><b>Profil SDM / PIC Manusia:</b> ${esc(s.human)}</li><li><b>Peran Agentic AI (Otomatis):</b> ${esc(s.ai)}</li></ul></div>
+      <div class="pic-sop-box"><b>Peran &amp; Standar Layanan PIC Al Ufuq</b><ul><li><b>Profil SDM / PIC Manusia:</b> ${esc(s.human)}</li><li><b>Dukungan Otomasi PIC Al Ufuq:</b> ${esc(s.ai)}</li></ul></div>
     </div>
     <div class="pic-sop-links">
       ${s.modules.map(m=>`<a class="btn btn-ghost btn-sm" href="${esc(m.href)}">Buka ${esc(m.label)} &rarr;</a>`).join('')}
@@ -460,10 +460,14 @@ function updateAuthUI(){
   const u=authUser(), b=$('#adminEntry');
   if(!b)return;
   b.classList.toggle('auth-on',!!u);
-  b.setAttribute('aria-label',u?('Akun '+u.name+' — buka portal'):'Portal Agen/PIC — masuk');
-  b.setAttribute('title',u?('Masuk sebagai '+u.name):'Portal Agen/PIC');
+  const portalLabel=t('nav.portal')||'Portal Agen/PIC';
+  b.setAttribute('aria-label',u?((t('nav.account')||'Akun')+' '+u.name):portalLabel);
+  b.setAttribute('title',u?((t('nav.account')||'Akun')+': '+u.name):portalLabel);
   const tl=$('#topbarLogin');
-  if(tl)tl.textContent=u?'Akun':'Masuk';
+  if(tl){
+    tl.dataset.i18n=u?'nav.account':'nav.login';
+    tl.textContent=u?(t('nav.account')||'Akun'):(t('nav.login')||'Masuk');
+  }
 }
 async function createUser({name,email,password,role,division,active=true}){
   const r=await apiCall('user_create',{name,email,password,role,division,active});
@@ -599,7 +603,7 @@ $('#bookingForm').addEventListener('submit',async e=>{
     </div>
     <p style="font-size:13px;color:var(--muted);margin-bottom:12px">${t('modal.doneNote')||'Pengajuan Anda telah dicatat. Admin Ufuq Almanasik akan memverifikasi kuota, hotel, visa, dan harga final sebelum menyetujui. Pantau status dan invoice melalui halaman Lacak Pesanan atau konfirmasi WhatsApp dari Admin.'}</p>
     <div style="display:grid;gap:8px">
-      <button type="button" class="btn btn-primary btn-block" data-track-order="${esc(order.id)}" data-track-phone="${esc(order.phone)}">Lacak Pesanan &amp; Lihat Invoice</button>
+      <button type="button" class="btn btn-primary btn-block" data-track-order="${esc(order.id)}" data-track-phone="${esc(order.phone)}">${esc(t('trans.successTrack')||'Lacak Pesanan & Lihat Invoice')}</button>
       <button type="button" class="btn btn-ghost btn-block" data-close-booking>${t('modal.doneBtn')||'Selesai'}</button>
     </div>`;
   e.target.reset();

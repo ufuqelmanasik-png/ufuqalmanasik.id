@@ -65,7 +65,7 @@ let FAQS = [
 ];
 
 let TESTIS = [
-  {id:'testi-rina', name:'Rina Marlina', city:'Bandung — Jemaah Umroh Regular', text:'Pertama kali umroh, dibantu pelan-pelan oleh pendamping saat tawaf. Alur dari chat Hermes sampai pengajuan disetujui Admin jelas dan rapi.', initials:'RM'},
+  {id:'testi-rina', name:'Rina Marlina', city:'Bandung — Jemaah Umroh Regular', text:'Pertama kali umroh, dibantu pelan-pelan oleh pendamping saat tawaf. Alur dari chat PIC Al Ufuq sampai pengajuan disetujui Admin jelas dan rapi.', initials:'RM'},
   {id:'testi-fauzi', name:'Ustadz Fauzi A.', city:'Rombongan Masjid Al-Hidayah — 28 jemaah', text:'Bus, hotel, dan pembagian kloter tertata baik. Admin responsif saat ada penyesuaian jadwal. Cocok untuk perjalanan komunitas.', initials:'FA'}
 ];
 

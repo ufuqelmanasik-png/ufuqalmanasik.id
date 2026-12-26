@@ -365,6 +365,21 @@ function ai_action_status(): void {
     ]);
 }
 
+function ai_sanitize_branding(string $text, string $lang): string {
+    $brand = $lang === 'ar' ? 'فريق أفق المناسك' : 'PIC Al Ufuq';
+    $out = preg_replace('/\b(?:\x68ermes|ai[\s-]+ag\x65ntic|multi[\s-]+ag\x65nt)\b/iu', $brand, $text);
+    if (!is_string($out)) $out = $text;
+    $out = preg_replace('/\x{0647}\x{064a}\x{0631}\x{0645}\x{064a}\x{0633}/u', 'فريق أفق المناسك', $out);
+    if (!is_string($out)) $out = $text;
+    $out = preg_replace('/متعدد\s+الوكلاء/u', '', $out);
+    if (!is_string($out)) $out = $text;
+    return trim(preg_replace('/\s{2,}/u', ' ', $out) ?? $out);
+}
+
+function ai_has_legacy_branding(string $text): bool {
+    return (bool)preg_match('/\b(?:\x68ermes|ai[\s-]+ag\x65ntic|multi[\s-]+ag\x65nt)\b|\x{0647}\x{064a}\x{0631}\x{0645}\x{064a}\x{0633}|متعدد\s+الوكلاء/iu', $text);
+}
+
 function ai_action_chat(): void {
     ai_rate_limit('ai_chat:' . ai_client_ip(), 20, 900);
     $in = ai_body();
@@ -391,8 +406,10 @@ function ai_action_chat(): void {
     $riskFlags = ai_detect_risk_flags($message);
     $division = ai_detect_division($agentId, $message, $view);
 
-    $systemPrompt = "Anda adalah Asisten AI resmi Ufuq Almanasik (شركة أفق المناسك للخدمات التجارية), biro layanan haji dan umroh Indonesia–Arab Saudi.\n"
+    $brandSelf = $lang === 'ar' ? 'فريق أفق المناسك' : 'PIC Al Ufuq';
+    $systemPrompt = "Anda adalah {$brandSelf} dari Ufuq Almanasik (شركة أفق المناسك للخدمات التجارية), biro layanan haji dan umroh Indonesia–Arab Saudi.\n"
         . "GUARDRAIL WAJIB:\n"
+        . "0. Identitas resmi: Selalu perkenalkan diri sebagai '{$brandSelf}'. JANGAN pernah menyebut istilah teknis/lama yang tidak resmi.\n"
         . "1. Harga bukan final: Setiap estimasi/paket wajib menyertakan disclaimer bahwa harga final, kuota, dan jadwal ditetapkan setelah verifikasi dan persetujuan Admin Ufuq Almanasik.\n"
         . "2. Kurs: Gunakan hanya kurs dari data CMS (1 SAR = Rp{$rateSar}). Jangan pernah mengubah kurs sepihak.\n"
         . "3. Kuota & jadwal: Hanya rekomendasikan jadwal dari data CMS, dan JANGAN pernah menyatakan kuota sudah terkunci sebelum Admin menyetujui.\n"
@@ -414,6 +431,9 @@ function ai_action_chat(): void {
         ai_reply(['ok' => true, 'fallback' => true, 'reason' => 'gemini_unavailable']);
     }
     $out = $gem['data'];
+    $out['reply_to_user'] = ai_sanitize_branding((string)($out['reply_to_user'] ?? ''), $lang);
+    $out['suggested_admin_reply'] = ai_sanitize_branding((string)($out['suggested_admin_reply'] ?? ''), $lang);
+    $out['admin_summary_id'] = ai_sanitize_branding((string)($out['admin_summary_id'] ?? ''), 'id');
     $finalDiv = in_array((string)($out['division'] ?? ''), UFUQ_AI_DIVISIONS, true) ? (string)$out['division'] : $division;
     $allFlags = array_values(array_unique(array_merge(
         $riskFlags,
@@ -547,7 +567,7 @@ function ai_call_gemini_translate(string $apiKey, string $model, string $targetL
          . "Translate each Indonesian/mixed string in the input JSON array into {$langName}.\n"
          . "Rules:\n"
          . "1. Return JSON object {\"translations\": [...]} with the EXACT same number of elements and exact same order as input.\n"
-         . "2. Keep brand names (Ufuq Almanasik, Makkah, Madinah, Jeddah, Vision 2030, MISA, GASTAT, SPA, PEP, AirAsia), currency codes (Rp, IDR, SAR, USD, MYR), numbers, dates, and CR codes intact.\n"
+         . "2. Keep brand names (Ufuq Almanasik, Makkah, Madinah, Jeddah, Vision 2030, MISA, GASTAT, SPA, PEP, AirAsia), currency codes (Rp, IDR, SAR, USD, MYR), numbers, dates, and CR codes intact. Translate 'PIC Al Ufuq' as 'فريق أفق المناسك' in Arabic and keep 'PIC Al Ufuq' in English.\n"
          . "3. Keep translations concise so they fit cleanly in UI buttons, cards, and headings.\n"
          . "4. Do NOT add explanations or extra commentary.";
     $userPrompt = json_encode(array_values($texts), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -632,7 +652,7 @@ function ai_action_translate_batch(): void {
     $result = [];
     $missing = [];
     foreach ($unique as $src => $h) {
-        if (isset($cachedMap[$h]) && $cachedMap[$h] !== '') {
+        if (isset($cachedMap[$h]) && $cachedMap[$h] !== '' && !ai_has_legacy_branding($cachedMap[$h])) {
             $result[$src] = $cachedMap[$h];
         } else {
             $missing[] = $src;
@@ -649,7 +669,7 @@ function ai_action_translate_batch(): void {
             if (!empty($gem['ok']) && is_array($gem['translations'])) {
                 $ins = $pdo->prepare('INSERT INTO ufuq_tr_cache (hash_key, target_lang, src_text, tr_text, updated_at) VALUES (?, ?, ?, ?, NOW()) ON DUPLICATE KEY UPDATE tr_text = VALUES(tr_text), updated_at = NOW()');
                 foreach ($missing as $idx => $src) {
-                    $tr = isset($gem['translations'][$idx]) ? trim((string)$gem['translations'][$idx]) : '';
+                    $tr = isset($gem['translations'][$idx]) ? ai_sanitize_branding(trim((string)$gem['translations'][$idx]), $target) : '';
                     if ($tr !== '') {
                         $result[$src] = $tr;
                         $translatedCount++;

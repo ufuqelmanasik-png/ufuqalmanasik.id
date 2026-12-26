@@ -327,3 +327,36 @@ body {
   .hero-banner { padding: 24px 20px; }
   .card { padding: 20px; }
 }
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.lang-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.lang-btn.active {
+  background: var(--brand);
+  color: #fff;
+}
+
+[dir="rtl"] .card ul,
+[dir="rtl"] .mini-card ul {
+  padding-left: 0;
+  padding-right: 20px;
+}

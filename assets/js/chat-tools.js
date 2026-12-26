@@ -1,19 +1,19 @@
-/* ================= HERMES CHAT ================= */
+/* ================= PIC AL UFUQ CHAT ================= */
 const chatPanel=$('#chatPanel'), chatBody=$('#chatBody'), chatInput=$('#chatInput'), chatChips=$('#chatChips');
 function msg(text,who,tiny){
   const d=document.createElement('div'); d.className='msg '+who;
   d.innerHTML=text+(tiny?`<span class="tiny">${tiny}</span>`:'');
   chatBody.appendChild(d); chatBody.scrollTop=chatBody.scrollHeight; return d;
 }
-const adminNote=()=>t('chat.adminNote')||'Untuk harga final, kuota, dan konfirmasi pemesanan, pengajuan Anda diteruskan ke Admin Ufuq Almanasik untuk persetujuan — agent tidak memutuskan secara final.';
+const adminNote=()=>t('chat.adminNote')||'Untuk harga final, kuota, dan konfirmasi pemesanan, pengajuan Anda diteruskan ke Admin Ufuq Almanasik untuk persetujuan — PIC tidak memutuskan secara final.';
 
-/* ================= MULTI-AGENT DATA ================= */
+/* ================= PIC AL UFUQ DIVISIONS ================= */
 const PIC_MAP={transportasi:'transport',handling:'customer_service',hotel:'hotel',visa:'visa',ziarah:'ziarah',lainnya:'customer_service'};
 const AGENTS=[
- {id:'hermes',name:'PIC Al Ufuq',init:'U',gold:true,role:'Koordinator 9 Bidang Layanan Ufuq Almanasik',
+ {id:'pic_ufuq',name:'PIC Al Ufuq',init:'U',gold:true,role:'Koordinator 9 Bidang Layanan Ufuq Almanasik',
   scope:['Koordinasi','Routing ke PIC','Ringkasan pengajuan','Pengingat DP'],
   duty:'Pintu masuk tunggal: mengenali kebutuhan jemaah, meneruskan ke PIC bidang yang tepat, merangkum pengajuan, dan memastikan semua angka final disetujui Admin.',
-  keys:['hermes','koordinator','siapa','agent','tim','hubungi','tanya'],
+  keys:['ufuq','pic','koordinator','siapa','layanan','tim','hubungi','tanya'],
   chips:[
    {label:'Harga paket mulai dari?',text:'Berapa harga paket umroh?'},
    {label:'Bedanya paket individu & grup?',text:'Apa beda paket individu dan grup?'},
@@ -22,7 +22,7 @@ const AGENTS=[
    {label:'Ada promo apa sekarang?',text:'Ada promo apa sekarang?'}
   ],
   replies:[
-   {keys:['cara','pesan','daftar','booking','alur','langkah','mengajukan','pendaftaran'],ans:'Alur kami: 1) konsultasi lewat agent terkait, 2) isi formulir pengajuan, 3) verifikasi dan persetujuan Admin, 4) konfirmasi, manasik, dan keberangkatan. Saya merangkum hasil percakapan ini ke dalam pengajuan.',go:'#/paket'},
+   {keys:['cara','pesan','daftar','booking','alur','langkah','mengajukan','pendaftaran'],ans:'Alur kami: 1) konsultasi lewat PIC bidang terkait, 2) isi formulir pengajuan, 3) verifikasi dan persetujuan Admin, 4) konfirmasi, manasik, dan keberangkatan. Saya merangkum hasil percakapan ini ke dalam pengajuan.',go:'#/paket'},
    {keys:['promo','diskon','kupon','potongan','bonus'],ans:'Saya teruskan ke PIC Edukasi & Konten yang menyusun materi promosi.',go:'#/edukasi'}
   ]},
  {id:'paket',name:'PIC Paket & Harga',init:'P',role:'PIC paket ibadah & estimasi biaya',
@@ -83,7 +83,7 @@ const AGENTS=[
    {keys:['lama','proses','hari','berapa lama','status'],ans:'Proses visa umumnya 5–15 hari kerja setelah berkas lengkap, tergantung ketentuan yang berlaku. Admin memantau status dan menyampaikan perkembangan ke jemaah.'},
    {keys:['paspor','expired','kadaluarsa','halaman kosong','masa berlaku'],ans:'Pastikan paspor masih berlaku minimal 6 bulan setelah tanggal kepulangan dan memiliki minimal 2 halaman kosong. Jika kurang, urus perpanjangan lebih awal agar tidak menunda jadwal.'}
   ]},
- {id:'ziarah',name:'Agent Ziarah & Ziyadah',init:'Z',role:'PIC program ziarah dan kota tambahan',
+ {id:'ziarah',name:'PIC Ziarah & Ziyadah',init:'Z',role:'PIC program ziarah dan kota tambahan',
   scope:['Situs Makkah','Situs Madinah','City tour','Itinerary ziyadah'],
   duty:'Menyusun pilihan kunjungan bersejarah (Quba, Uhud, Qiblatain, Jabal Magnet, Taif, Al Ula) dan menyesuaikan itinerary dengan paket yang disetujui Admin.',
   keys:['ziarah','ziyadah','quba','uhud','qiblatain','magnet','taif','al ula','hudaibiyah','jeddah','situs','sejarah','kunjungan','tur'],
@@ -134,11 +134,11 @@ function addDraft(kind){
 }
 
 /* ================= CHAT: state & routing ================= */
-let currentAgent='hermes';
+let currentAgent='pic_ufuq';
 let introAgent='';
 let lastChatTrigger=null;
 function setChatAgent(id){
-  const a=agentById(id)||agentById('hermes');
+  const a=agentById(id)||agentById('pic_ufuq')||AGENTS[0];
   currentAgent=a.id;
   $('#chatAgentName').textContent=tv(TR_AGENT,a.id,'name',a.name);
   if(a.gold){
@@ -171,7 +171,8 @@ function openChat(agentId){
   if(introAgent!==currentAgent){
     introAgent=currentAgent;
     const a=agentById(currentAgent);
-    msg(`Assalamu’alaikum 🌙 <b>${tv(TR_AGENT,a.id,'name',a.name)}</b> — ${tv(TR_AGENT,a.id,'role',a.role)}. ${tv(TR_AGENT,a.id,'duty',a.duty)}`,'bot',adminNote());
+    const greet=lang==='ar'?'السلام عليكم':'Assalamu’alaikum';
+    msg(`${greet} 🌙 <b>${tv(TR_AGENT,a.id,'name',a.name)}</b> — ${tv(TR_AGENT,a.id,'role',a.role)}. ${tv(TR_AGENT,a.id,'duty',a.duty)}`,'bot',adminNote());
     if(chatBody.children.length===1)chatBody.scrollTop=0;
   }
 }
@@ -292,7 +293,7 @@ $('#fabChat').addEventListener('click',()=>{chatPanel.classList.contains('open')
 $('#chatClose').addEventListener('click',closeChat);
 chatChips.addEventListener('click',e=>{
   const b=e.target.closest('[data-chip]'); if(!b)return;
-  if(b.dataset.cmd==='draft:promo'){addDraft('promo');msg(t('toast.draftPromo')||'Saya susun draf promo grup dan kirim ke antrean Admin. Silakan periksa di tab Admin → Draf Konten Agent.','bot',adminNote());return;}
+  if(b.dataset.cmd==='draft:promo'){addDraft('promo');msg(t('toast.draftPromo')||'Saya susun draf promo grup dan kirim ke antrean Admin. Silakan periksa di tab Admin → Draf Konten PIC.','bot',adminNote());return;}
   if(b.dataset.cmd==='draft:artikel'){addDraft('artikel');msg(t('toast.draftArt')||'Draf artikel edukasi telah masuk antrean Admin. Buka tab Admin untuk meninjau.','bot',adminNote());return;}
   sendChat(b.dataset.chip);
 });

@@ -952,6 +952,7 @@ function renderInvestasi(){
     <div class="invest-panel"><h3>Sumber Lintas Kementerian &amp; Otoritas</h3><p>Daftar berikut adalah sumber data dan pintu perizinan yang relevan. Verifikasi selalu ke laman resmi terbaru sebelum keputusan investasi.</p><div class="invest-source-list">${invSourceList(allSources)}</div></div>
     <div class="invest-disclaimer"><b>Catatan penting.</b> ${esc(cfg.disclaimer)}</div>`;
   updateInvSim();
+  if(typeof window.ufuqAutoTranslatePage==='function')window.ufuqAutoTranslatePage();
 }
 function renderInvestor(sectorId,qs){
   const wrap=$('#investorWrap');if(!wrap)return;
@@ -995,6 +996,7 @@ function renderInvestor(sectorId,qs){
       if(fw)setTimeout(()=>fw.scrollIntoView({behavior:'smooth',block:'start'}),120);
     }
   }
+  if(typeof window.ufuqAutoTranslatePage==='function')window.ufuqAutoTranslatePage();
 }
 async function handleInvestorForm(e){
   e.preventDefault();

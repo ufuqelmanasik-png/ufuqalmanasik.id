@@ -25,7 +25,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/pages.css">
+  <script>(function(){try{var s=localStorage.getItem('ufuk_lang');if(s==='id'||s==='en'||s==='ar'){document.documentElement.lang=s;document.documentElement.dir=s==='ar'?'rtl':'ltr';}}catch(e){}})();</script>
+  <link rel="stylesheet" href="/assets/pages.css?v=20261226a">
   <style>
     .grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:18px 0}
     .mini-card{border:1px solid rgba(19,105,66,.16);border-radius:16px;padding:18px;background:#fff}
@@ -62,6 +63,11 @@
         <a href="/about.html">Tentang</a>
         <a href="/contact.html">Kontak</a>
         <a class="cta-pill" href="/#/kalkulator">Kalkulator</a>
+        <div class="lang-switch" role="group" aria-label="Bahasa / Language / اللغة">
+          <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">ID</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false">ع</button>
+        </div>
       </nav>
     </div>
   </header>
@@ -121,8 +127,11 @@
       fetch('/api/index.php?action=bootstrap', { credentials: 'same-origin' })
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(data){
-          if (!data || !data.cms || !Array.isArray(data.cms.packages)) return;
-          var pkgs = data.cms.packages.filter(function(p){ return p && p.published !== false && p.active !== false; }).slice(0, 6);
+          if (!data || !data.cms) return;
+          var rawPkgs = Array.isArray(data.cms.packages)
+            ? data.cms.packages
+            : [].concat(Array.isArray(data.cms.individu) ? data.cms.individu : [], Array.isArray(data.cms.grup) ? data.cms.grup : []);
+          var pkgs = rawPkgs.filter(function(p){ return p && p.published !== false && p.active !== false; }).slice(0, 6);
           if (!pkgs.length) return;
           var wrap = document.getElementById('livePkgList');
           if (!wrap) return;
@@ -132,14 +141,14 @@
             card.className = 'mini-card';
             var badge = document.createElement('span');
             badge.className = 'badge';
-            badge.textContent = p.tier || p.category || p.type || 'Paket Ibadah';
+            badge.textContent = p.badge || p.tier || p.category || p.type || 'Paket Ibadah';
             var h3 = document.createElement('h3');
             h3.textContent = p.name || p.title || 'Paket Ufuq Almanasik';
             var pr = document.createElement('div');
             pr.className = 'price';
-            pr.textContent = p.priceText || p.price || 'Hubungi untuk harga terbaru';
+            pr.textContent = p.priceText || (typeof p.price === 'number' && p.price > 0 ? ('Rp ' + Math.round(p.price).toLocaleString('id-ID')) : 'Hubungi untuk harga terbaru');
             var desc = document.createElement('p');
-            desc.textContent = p.summary || p.desc || 'Fasilitas lengkap sesuai kebutuhan perjalanan ibadah Anda.';
+            desc.textContent = p.summary || p.desc || [p.days, p.pax].filter(Boolean).join(' · ') || 'Fasilitas lengkap sesuai kebutuhan perjalanan ibadah Anda.';
             var link = document.createElement('a');
             link.className = 'btn btn-outline';
             link.href = '/#/paket';
@@ -151,9 +160,11 @@
             card.appendChild(link);
             wrap.appendChild(card);
           });
+          if (window.ufuqAutoTranslatePage) window.ufuqAutoTranslatePage();
         })
         .catch(function(){});
     })();
   </script>
+  <script src="/assets/js/auto-i18n.js?v=20261226a" defer></script>
 </body>
 </html>
