@@ -1149,16 +1149,17 @@ function invHorizonsHtml(onInvestorPage){
   const defs=(typeof INVEST_HORIZONS_DEFAULT!=='undefined')?INVEST_HORIZONS_DEFAULT:[];
   return `<div class="inv-horizon-grid">${list.map(h=>{
     const def=defs.find(d=>d.id===h.id)||{};
+    const ci=(L!=='id'&&h._i18n&&h._i18n[L])||null;
     const tr=(L!=='id'&&!h._custom&&INVEST_HORIZONS_I18N[h.id]&&INVEST_HORIZONS_I18N[h.id][L])||null;
-    const tag=(tr&&(!h.tag||h.tag===def.tag))?tr.tag:(h.tag||h.title||'Horizon');
-    const title=(tr&&(!h.title||h.title===def.title))?tr.title:h.title;
-    const desc=(tr&&(!h.desc||h.desc===def.desc))?tr.desc:h.desc;
-    const minTicket=(tr&&h.minTicket===def.minTicket)?tr.minTicket:h.minTicket;
-    const tenor=(tr&&h.tenor===def.tenor)?tr.tenor:h.tenor;
-    const estReturn=(tr&&h.estReturn===def.estReturn)?tr.estReturn:h.estReturn;
-    const status=h.status?(tr&&h.status===def.status?tr.status:invStatusLabel(h.status)):'';
+    const tag=(ci&&ci.tag)||(tr&&(!h.tag||h.tag===def.tag)?tr.tag:(h.tag||h.title||'Horizon'));
+    const title=(ci&&ci.title)||(tr&&(!h.title||h.title===def.title)?tr.title:h.title);
+    const desc=(ci&&ci.desc)||(tr&&(!h.desc||h.desc===def.desc)?tr.desc:h.desc);
+    const minTicket=(ci&&ci.minTicket)||(tr&&h.minTicket===def.minTicket?tr.minTicket:h.minTicket);
+    const tenor=(ci&&ci.tenor)||(tr&&h.tenor===def.tenor?tr.tenor:h.tenor);
+    const estReturn=(ci&&ci.estReturn)||(tr&&h.estReturn===def.estReturn?tr.estReturn:h.estReturn);
+    const status=h.status?((ci&&ci.status)||(tr&&h.status===def.status?tr.status:invStatusLabel(h.status))):'';
     const rawPts=Array.isArray(h.points)?h.points:[];
-    const pts=(tr&&JSON.stringify(rawPts)===JSON.stringify(def.points||[]))?tr.points:rawPts;
+    const pts=(ci&&Array.isArray(ci.points)&&ci.points.length)?ci.points:((tr&&JSON.stringify(rawPts)===JSON.stringify(def.points||[]))?tr.points:rawPts);
     const shortLabel=tr?tr.short:String(tag||'Horizon').split('·')[0].trim();
     const rawShort=String(h.tag||h.title||'Horizon').split('·')[0].trim();
     return `<article class="inv-horizon-card ${esc(h.cls||'mid')}">
@@ -1194,17 +1195,18 @@ function invDealsSectionHtml(){
   const filtered=invDealFilter==='Semua'?deals:deals.filter(d=>String(d.horizon||'')===invDealFilter);
   const cards=filtered.length?filtered.map(d=>{
     const def=defs.find(x=>x.id===d.id)||{};
+    const ci=(L!=='id'&&d._i18n&&d._i18n[L])||null;
     const tr=(L!=='id'&&!d._custom&&INVEST_DEALS_I18N[d.id]&&INVEST_DEALS_I18N[d.id][L])||null;
-    const title=(tr&&d.title===def.title)?tr.title:d.title;
-    const horizon=(tr&&d.horizon===def.horizon)?tr.horizon:invHorizonLabel(d.horizon||invL('Kemitraan','Partnership','شراكة'));
-    const status=(tr&&d.status===def.status)?tr.status:invStatusLabel(d.status||'Dibuka');
-    const loc=(tr&&d.location===def.location)?tr.location:(d.location||invL('Indonesia – Arab Saudi','Indonesia – Saudi Arabia','إندونيسيا – السعودية'));
-    const summary=(tr&&d.summary===def.summary)?tr.summary:d.summary;
-    const minCapital=(tr&&d.minCapital===def.minCapital)?tr.minCapital:d.minCapital;
-    const targetCapital=(tr&&d.targetCapital===def.targetCapital)?tr.targetCapital:d.targetCapital;
-    const model=(tr&&d.model===def.model)?tr.model:d.model;
+    const title=(ci&&ci.title)||(tr&&d.title===def.title?tr.title:d.title);
+    const horizon=(ci&&ci.horizon)||(tr&&d.horizon===def.horizon?tr.horizon:invHorizonLabel(d.horizon||invL('Kemitraan','Partnership','شراكة')));
+    const status=(ci&&ci.status)||(tr&&d.status===def.status?tr.status:invStatusLabel(d.status||'Dibuka'));
+    const loc=(ci&&ci.location)||(tr&&d.location===def.location?tr.location:(d.location||invL('Indonesia – Arab Saudi','Indonesia – Saudi Arabia','إندونيسيا – السعودية')));
+    const summary=(ci&&ci.summary)||(tr&&d.summary===def.summary?tr.summary:d.summary);
+    const minCapital=(ci&&ci.minCapital)||(tr&&d.minCapital===def.minCapital?tr.minCapital:d.minCapital);
+    const targetCapital=(ci&&ci.targetCapital)||(tr&&d.targetCapital===def.targetCapital?tr.targetCapital:d.targetCapital);
+    const model=(ci&&ci.model)||(tr&&d.model===def.model?tr.model:d.model);
     const rawHs=Array.isArray(d.highlights)?d.highlights:[];
-    const hs=(tr&&JSON.stringify(rawHs)===JSON.stringify(def.highlights||[]))?tr.highlights:rawHs;
+    const hs=(ci&&Array.isArray(ci.highlights)&&ci.highlights.length)?ci.highlights:((tr&&JSON.stringify(rawHs)===JSON.stringify(def.highlights||[]))?tr.highlights:rawHs);
     const doc=safeUrl(d.docUrl);
     const secRaw=INVEST_SECTORS.find(x=>x.id===d.sector);
     const sec=secRaw?invLocalizeSector(secRaw):null;
@@ -1283,9 +1285,10 @@ function invFaqSectionHtml(){
   return `<div class="invest-section-head" id="investFaq"><div><h2>${esc(invL('FAQ Investasi & Kemitraan','Investment & Partnership FAQ','الأسئلة الشائعة حول الاستثمار والشراكة'))}</h2><p>${esc(invL('Jawaban singkat atas pertanyaan yang paling sering diajukan calon investor dan mitra.','Concise answers to the most common questions from prospective investors and partners.','إجابات مختصرة عن أكثر الأسئلة شيوعاً من المستثمرين والشركاء المحتملين.'))}</p></div></div>
     <div class="inv-faq-list">${faqs.map((f,i)=>{
       const def=defs.find(x=>x.id===f.id)||{};
+      const ci=(L!=='id'&&f._i18n&&f._i18n[L])||null;
       const tr=(L!=='id'&&!f._custom&&INVEST_FAQ_I18N[f.id]&&INVEST_FAQ_I18N[f.id][L])||null;
-      const q=(tr&&f.q===def.q)?tr.q:f.q;
-      const a=(tr&&f.a===def.a)?tr.a:f.a;
+      const q=(ci&&ci.q)||(tr&&f.q===def.q?tr.q:f.q);
+      const a=(ci&&ci.a)||(tr&&f.a===def.a?tr.a:f.a);
       return `<details class="inv-faq-item"${i===0?' open':''}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`;
     }).join('')}</div>`;
 }

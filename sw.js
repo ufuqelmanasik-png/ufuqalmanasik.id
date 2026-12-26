@@ -1,11 +1,11 @@
 /* Ufuq Almanasik Service Worker — Network-First HTML, Stale-While-Revalidate Modular Assets, bypass /api/ */
-const CACHE_NAME = 'ufuq-static-v9';
+const CACHE_NAME = 'ufuq-static-v10';
 const PRECACHE_URLS = [
   '/offline.html',
   '/manifest.json',
-  '/assets/pages.css?v=20261226b',
-  '/assets/css/base.css?v=20261226b',
-  '/assets/css/theme.css?v=20261226b',
+  '/assets/pages.css?v=20261226c',
+  '/assets/css/base.css?v=20261226c',
+  '/assets/css/theme.css?v=20261226c',
   '/assets/img/brand-logo.webp',
   '/assets/icon-192.png',
   '/assets/logo.png'

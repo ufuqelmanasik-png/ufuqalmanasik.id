@@ -548,11 +548,12 @@ const CMS_DEFS={
     ]
   },
   inv_horizon:{
-    singular:'Horizon Investasi',
-    desc:'Atur penawaran investasi jangka pendek, menengah, dan panjang yang tampil di halaman Investasi & Investor.',
+    label:'Horizon Investasi', singular:'Horizon Investasi', add:'Tambah horizon',
+    help:'Atur penawaran investasi jangka pendek, menengah, dan panjang yang tampil di halaman Investasi & Investor.',
+    empty:'Belum ada horizon investasi.',
     blank:()=>({id:uid('invh'),cls:'mid',tag:'Jangka Menengah · 1–3 Tahun',status:'Dibuka',title:'',minTicket:'',tenor:'',estReturn:'',desc:'',points:[]}),
     title:x=>x.title||'Horizon Investasi',
-    meta:x=>[x.tag,x.status,x.minTicket].filter(Boolean).join(' · '),
+    sub:x=>[x.tag,x.status,x.minTicket].filter(Boolean).join(' · '),
     fields:[
       {k:'title', l:'Judul skema horizon', t:'text', req:true},
       {k:'tag', l:'Label jangka waktu (mis. Jangka Pendek · 3–12 Bulan)', t:'text', req:true},
@@ -566,11 +567,12 @@ const CMS_DEFS={
     ]
   },
   inv_deal:{
-    singular:'Proyek & Kemitraan',
-    desc:'Kelola daftar proyek investasi dan peluang kerja sama Indonesia–Arab Saudi yang tampil pada katalog Investasi.',
+    label:'Proyek & Kemitraan', singular:'Proyek & Kemitraan', add:'Tambah proyek',
+    help:'Kelola daftar proyek investasi dan peluang kerja sama Indonesia–Arab Saudi yang tampil pada katalog Investasi.',
+    empty:'Belum ada proyek investasi.',
     blank:()=>({id:uid('deal'),title:'',horizon:'Jangka Pendek',sector:'hospitality',status:'Dibuka',location:'Makkah & Madinah',minCapital:'',targetCapital:'',model:'',summary:'',highlights:[],docUrl:''}),
     title:x=>x.title||'Proyek Baru',
-    meta:x=>[x.horizon,x.status,x.location,x.minCapital].filter(Boolean).join(' · '),
+    sub:x=>[x.horizon,x.status,x.location,x.minCapital].filter(Boolean).join(' · '),
     fields:[
       {k:'title', l:'Nama proyek / peluang kerja sama', t:'text', req:true, wide:true},
       {k:'horizon', l:'Kategori horizon', t:'select', opts:[['Jangka Pendek','Jangka Pendek'],['Jangka Menengah','Jangka Menengah'],['Jangka Panjang','Jangka Panjang']]},
@@ -586,11 +588,12 @@ const CMS_DEFS={
     ]
   },
   inv_faq:{
-    singular:'FAQ Investasi',
-    desc:'Pertanyaan dan jawaban seputar legalitas, skema kerja sama, dan alur investasi yang tampil di halaman Investasi.',
+    label:'FAQ Investasi', singular:'FAQ Investasi', add:'Tambah FAQ',
+    help:'Pertanyaan dan jawaban seputar legalitas, skema kerja sama, dan alur investasi yang tampil di halaman Investasi.',
+    empty:'Belum ada FAQ investasi.',
     blank:()=>({id:uid('invfaq'),q:'',a:''}),
     title:x=>x.q||'Pertanyaan Baru',
-    meta:x=>(x.a||'').slice(0,90),
+    sub:x=>x.a?String(x.a).slice(0,90)+(String(x.a).length>90?'…':''):'',
     fields:[
       {k:'q', l:'Pertanyaan calon investor', t:'text', req:true, wide:true},
       {k:'a', l:'Jawaban resmi', t:'textarea', rows:4, req:true, wide:true}
@@ -745,10 +748,16 @@ function cmsDashboard(){
 }
 function cmsList(){
   const def=CMS_DEFS[cmsTab], arr=cmsCollection(cmsTab);
+  if(!def)return '<div class="cms-empty">Tab CMS tidak ditemukan.</div>';
+  const getSub=item=>typeof def.sub==='function'?def.sub(item):(typeof def.meta==='function'?def.meta(item):'');
+  const label=def.label||def.singular||cmsTab;
+  const help=def.help||def.desc||'';
+  const addLbl=def.add||('Tambah '+(def.singular||'item'));
+  const emptyLbl=def.empty||'Belum ada data.';
   const items=arr.map((item,i)=>`<div class="cms-item">
     <div class="cms-item-main">
       <div class="cms-item-title">${esc(def.title(item))}${item._custom?' <span class="cms-badge">Kustom</span>':''}</div>
-      <div class="cms-item-sub">${esc(def.sub(item))}</div>
+      <div class="cms-item-sub">${esc(getSub(item))}</div>
     </div>
     <div class="cms-item-actions">
       <button type="button" class="cms-icon-btn" data-cms-up="${i}" aria-label="Naikkan" ${i===0?'disabled':''}>↑</button>
@@ -757,8 +766,8 @@ function cmsList(){
       <button type="button" class="btn btn-ghost btn-sm cms-danger" data-cms-del="${i}">Hapus</button>
     </div>
   </div>`).join('');
-  return `<div class="cms-head"><div><h2>${def.label}</h2><p>${esc(def.help)}</p></div><button type="button" class="btn btn-primary btn-sm" data-cms-add>+ ${def.add}</button></div>
-    <div class="cms-list">${items||`<div class="cms-empty">${def.empty}</div>`}</div>`;
+  return `<div class="cms-head"><div><h2>${esc(label)}</h2><p>${esc(help)}</p></div><button type="button" class="btn btn-primary btn-sm" data-cms-add>+ ${esc(addLbl)}</button></div>
+    <div class="cms-list">${items||`<div class="cms-empty">${esc(emptyLbl)}</div>`}</div>`;
 }
 function cmsField(f,val){
   const id='cms-'+f.k, req=f.req?' required':'';
@@ -779,7 +788,7 @@ function cmsField(f,val){
 }
 function cmsForm(){
   const def=CMS_DEFS[cmsTab], draft=cmsEdit.draft;
-  return `<div class="cms-head"><div><h2>${cmsEdit.mode==='new'?'Tambah':'Edit'} ${esc(def.singular)}</h2><p>${esc(def.help)}</p></div></div>
+  return `<div class="cms-head"><div><h2>${cmsEdit.mode==='new'?'Tambah':'Edit'} ${esc(def.singular||def.label||cmsTab)}</h2><p>${esc(def.help||def.desc||'')}</p></div></div>
     <form id="cmsForm" class="cms-form" novalidate>
       <div class="form-grid">${def.fields.map(f=>cmsField(f,draft[f.k])).join('')}</div>
       <div class="cms-form-actions"><button type="submit" class="btn btn-primary">Simpan &amp; Terapkan</button><button type="button" class="btn btn-ghost" data-cms-cancel>Batal</button></div>
