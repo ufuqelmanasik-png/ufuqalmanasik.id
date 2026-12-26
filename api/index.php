@@ -439,6 +439,100 @@ function ufuq_action_save_state(): void {
     ufuq_reply(['ok' => true, 'version' => $version]);
 }
 
+function ufuq_action_save_transport_catalog(): void {
+    $u = ufuq_require_user();
+    if ($u['role'] !== 'super_admin' && (string)($u['division'] ?? '') !== 'transport') {
+        ufuq_fail('Hanya Super Admin atau PIC Transportasi yang dapat memperbarui katalog & tarif transportasi.', 403, 'forbidden');
+    }
+    $in = ufuq_body();
+    $rawVehicles = $in['vehicles'] ?? null;
+    $rawRoutes = $in['routes'] ?? null;
+    $rawPrices = $in['transportPrices'] ?? null;
+    $rawMeta = $in['transportMeta'] ?? null;
+    if (!is_array($rawVehicles) || !is_array($rawRoutes) || !is_array($rawPrices)) {
+        ufuq_fail('Data kendaraan, rute, dan tarif transportasi wajib disertakan.', 400, 'bad_input');
+    }
+    $vehicles = [];
+    foreach ($rawVehicles as $v) {
+        if (!is_array($v)) continue;
+        $vid = strtoupper(trim((string)($v['id'] ?? '')));
+        $vname = trim((string)($v['name'] ?? ''));
+        $vpax = max(1, min(100, (int)($v['pax'] ?? 4)));
+        if ($vid === '' || !preg_match('/^[A-Z0-9-]{2,24}$/', $vid) || $vname === '') continue;
+        $item = ['id' => $vid, 'name' => mb_substr($vname, 0, 120), 'pax' => $vpax];
+        if (!empty($v['_custom'])) $item['_custom'] = true;
+        if (isset($v['_i18n']) && is_array($v['_i18n'])) $item['_i18n'] = $v['_i18n'];
+        $vehicles[] = $item;
+    }
+    $routes = [];
+    foreach ($rawRoutes as $r) {
+        if (!is_array($r)) continue;
+        $rid = strtoupper(trim((string)($r['id'] ?? '')));
+        $rname = trim((string)($r['name'] ?? ''));
+        if ($rid === '' || !preg_match('/^[A-Z0-9-]{2,24}$/', $rid) || $rname === '') continue;
+        $item = ['id' => $rid, 'name' => mb_substr($rname, 0, 180)];
+        if (!empty($r['_custom'])) $item['_custom'] = true;
+        if (isset($r['_i18n']) && is_array($r['_i18n'])) $item['_i18n'] = $r['_i18n'];
+        $routes[] = $item;
+    }
+    $prices = [];
+    foreach ($rawPrices as $k => $val) {
+        $ks = trim((string)$k);
+        $n = (int)$val;
+        if ($ks !== '' && preg_match('/^[A-Z0-9-]{2,24}-[A-Z0-9-]{2,24}$/i', $ks) && $n > 0) {
+            $prices[$ks] = $n;
+        }
+    }
+    $meta = [];
+    if (is_array($rawMeta)) {
+        foreach (['seasonLabel', 'validUntil', 'inclusions', 'priceListNote', 'quoteTerms'] as $mk) {
+            if (isset($rawMeta[$mk]) && is_string($rawMeta[$mk])) {
+                $meta[$mk] = mb_substr(trim($rawMeta[$mk]), 0, 1200);
+            }
+        }
+    }
+    $meta['updatedBy'] = (string)$u['name'];
+    $meta['updatedAt'] = ufuq_now();
+
+    $pdo = ufuq_pdo();
+    $pdo->beginTransaction();
+    try {
+        $lock = ufuq_is_sqlite() ? '' : ' FOR UPDATE';
+        $st = $pdo->prepare('SELECT state_json, version FROM ufuq_state WHERE state_key = ?' . $lock);
+        $st->execute(['cms']);
+        $row = $st->fetch();
+        $cms = $row ? json_decode((string)$row['state_json'], true) : null;
+        if (!is_array($cms)) {
+            $seedFile = __DIR__ . '/cms_seed.json';
+            $cms = is_file($seedFile) ? (json_decode((string)file_get_contents($seedFile), true) ?: []) : [];
+        }
+        $cms['vehicles'] = $vehicles;
+        $cms['routes'] = $routes;
+        $cms['transportPrices'] = $prices;
+        $cms['transportMeta'] = $meta;
+        $cms['updatedAt'] = ufuq_now();
+        $json = json_encode($cms, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($json === false || strlen($json) > UFUQ_MAX_STATE) {
+            $pdo->rollBack();
+            ufuq_fail('Data katalog transportasi terlalu besar.', 413, 'too_large');
+        }
+        if ($row) {
+            $ver = (int)$row['version'] + 1;
+            $pdo->prepare('UPDATE ufuq_state SET state_json = ?, version = ?, updated_at = ? WHERE state_key = ?')
+                ->execute([$json, $ver, ufuq_now(), 'cms']);
+        } else {
+            $ver = 1;
+            $pdo->prepare('INSERT INTO ufuq_state (state_key, state_json, version, updated_at) VALUES (?, ?, ?, ?)')
+                ->execute(['cms', $json, $ver, ufuq_now()]);
+        }
+        $pdo->commit();
+        ufuq_reply(['ok' => true, 'version' => $ver, 'transport' => ['vehicles' => $vehicles, 'routes' => $routes, 'transportPrices' => $prices, 'transportMeta' => $meta]]);
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $e;
+    }
+}
+
 function ufuq_action_create_order(): void {
     $in = ufuq_body();
     $order = $in['order'] ?? null;
@@ -700,6 +794,7 @@ try {
         case 'save_cms':
         case 'save_orders':
         case 'save_drafts': ufuq_action_save_state(); break;
+        case 'save_transport_catalog': ufuq_action_save_transport_catalog(); break;
         case 'create_order': ufuq_action_create_order(); break;
         case 'track': ufuq_action_track(); break;
         case 'user_create':

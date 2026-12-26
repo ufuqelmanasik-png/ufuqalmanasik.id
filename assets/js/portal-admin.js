@@ -173,7 +173,10 @@ function openBooking(pre={}){
     amountPerPax:Math.max(0,Number(pre.amountPerPax)||0),
     items:Array.isArray(pre.items)?pre.items:[],
     division:pre.division||(pre.pkg?'package':(pre.service?divisionForService(pre.service):'')),
-    currency:pre.currency||'IDR'
+    currency:pre.currency||'IDR',
+    source:pre.source||'',
+    linkedDivisions:Array.isArray(pre.linkedDivisions)?pre.linkedDivisions.slice():[],
+    transportBrief:pre.transportBrief||null
   };
   lastBookingFocus=document.activeElement;
   if(pre.service)$('#fService').value=pre.service;
@@ -226,12 +229,12 @@ const DIV_LABEL=Object.fromEntries(DIVISIONS.map(d=>[d.id,d.label]));
 const PIC_SOP={
   transport:{
     title:'PIC Transportasi Tanah Suci',
-    modules:[{label:'Form Transportasi',href:'#/transport'},{label:'Daftar Layanan',href:'#/layanan'}],
+    modules:[{label:'Form Transportasi',href:'#/transport'},{label:'Kalkulator Biaya',href:'#/kalkulator'},{label:'Daftar Layanan',href:'#/layanan'}],
     workflow:[
-      'Terima pengajuan/draf AI berisi jumlah jemaah, rute, tanggal & jam jemput, nomor penerbangan, dan lokasi hotel.',
-      'Validasi kapasitas kendaraan (Camry/GMC/Staria/Hiace/Coaster/Bus) serta kecocokan jadwal di Arab Saudi.',
-      'Konfirmasi ketersediaan armada & tarif final vendor/supir lapangan (tarif web bersifat estimasi).',
-      'Ubah status ke Disetujui, catat nomor supir/armada di update order, lalu koordinasikan invoice dengan PIC Finance.'
+      'Terima pengajuan langsung dari Form Transportasi maupun pesanan lintas PIC dari Kalkulator & Paket Ibadah di tab Order Lintas PIC.',
+      'Kelola tarif armada & rute di tab Atur Harga & Price List, lalu cetak atau kirim Price List resmi (ID/EN/AR) ke mitra/jemaah.',
+      'Buat Surat Penawaran Transportasi resmi 1-klik dari order, lalu kunci ketersediaan armada & tarif vendor di panel Koordinasi Lintas PIC.',
+      'Status armada & catatan koordinasi langsung sinkron ke PIC Paket, PIC City Tour, PIC Finance, dan Super Admin.'
     ],
     sop:[
       'Wajib cek ulang nomor penerbangan & terminal kedatangan (Jeddah/Madinah) H-2.',
@@ -536,6 +539,62 @@ function normalizeInvoice(o){
   if(inv.status!=='cancelled'&&inv.status!=='draft'){if(inv.paid>=inv.total&&inv.total>0)inv.status='paid';else if(inv.paid>0)inv.status='partial';else inv.status='unpaid';}
   return inv;
 }
+const TRANSPORT_HANDOFF_STATES={
+  menunggu_cek:'Menunggu Cek Armada',
+  tersedia:'Armada Tersedia',
+  terkunci:'Armada & Supir Terkunci',
+  perlu_upgrade:'Perlu Upgrade / Revisi'
+};
+function transportHandoffLabel(st){return TRANSPORT_HANDOFF_STATES[st]||'Menunggu Cek Armada';}
+function orderSourceLabel(o){
+  const src=String((o&&o.source)||'');
+  if(src==='kalkulator')return 'Kalkulator Biaya';
+  if(src==='paket')return 'Paket Ibadah';
+  if(src==='transport_form')return 'Form Transportasi';
+  if(src==='investor')return 'Form Investor';
+  const s=String((o&&o.service)||'').toLowerCase();
+  if(/kalkulator/.test(s))return 'Kalkulator Biaya';
+  if(o&&o.division==='package')return 'Paket Ibadah';
+  if(o&&o.division==='transport')return 'Form Transportasi';
+  if(o&&o.division==='tour')return 'City Tour & Ziarah';
+  return 'Pengajuan Layanan';
+}
+function orderLinkedDivisions(o){
+  if(!o)return [];
+  const valid=new Set(DIVISIONS.map(d=>d.id));
+  let list=Array.isArray(o.linkedDivisions)?o.linkedDivisions.filter(d=>valid.has(d)&&d!==o.division):[];
+  if(!list.length){
+    const hay=(String(o.service||'')+' '+String(o.pkg||'')+' '+String(o.note||'')).toLowerCase();
+    if(o.division==='package'||/kalkulator/.test(hay)){
+      list=['transport','hotel','visa','finance'];
+      if(/city tour|ziarah|taif|al ula|magnet|jeddah city/.test(hay))list.push('tour');
+    }else if(o.division==='tour'){
+      list=['transport','finance'];
+    }else if(o.division==='transport'){
+      list=['finance'];
+    }
+  }
+  return [...new Set(list.filter(d=>valid.has(d)&&d!==o.division))];
+}
+function isOrderLinkedTo(o,divId){
+  return !!divId&&!!o&&o.division!==divId&&orderLinkedDivisions(o).includes(divId);
+}
+function linkedOrdersFor(u){
+  if(!u)return [];
+  if(u.role==='super_admin'){
+    const base=orders.filter(o=>orderLinkedDivisions(o).length>0);
+    return adminDivFilter?base.filter(o=>o.division===adminDivFilter||orderLinkedDivisions(o).includes(adminDivFilter)):base;
+  }
+  return orders.filter(o=>isOrderLinkedTo(o,u.division));
+}
+function canCoordinateTransport(o){
+  const u=authUser();
+  return !!u&&!!o&&(u.role==='super_admin'||u.division==='transport')&&(o.division==='transport'||orderLinkedDivisions(o).includes('transport'));
+}
+function canPostCrossPicNote(o){
+  const u=authUser();
+  return !!u&&!!o&&(u.role==='super_admin'||u.division==='finance'||o.division===u.division||isOrderLinkedTo(o,u.division));
+}
 function normalizeOrder(o){
   o.status=['pending','approved','rejected'].includes(o.status)?o.status:'pending';
   const _svcHay=(String(o.service||'')+' '+String(o.pkg||'')).toLowerCase();
@@ -548,6 +607,8 @@ function normalizeOrder(o){
     o.division=o.division||divisionForServiceName(o.service);
   }
   if(o.division==='investment')o.leadStage=leadStageOf(o);
+  if(Array.isArray(o.linkedDivisions))o.linkedDivisions=[...new Set(o.linkedDivisions.filter(d=>d&&d!==o.division))];
+  if(!o.handoffs||typeof o.handoffs!=='object')o.handoffs={};
   o.amount=Math.max(0,Number(o.amount)||0);
   o.invoice=normalizeInvoice(o);
   o.events=Array.isArray(o.events)?o.events:[];
@@ -560,7 +621,7 @@ function addOrderEvent(o,type,text,by){
 }
 
 /* ================= BOOKING CONTEXT ================= */
-let bookingDraft={amount:0,amountPerPax:0,items:[],division:'',currency:'IDR'};
+let bookingDraft={amount:0,amountPerPax:0,items:[],division:'',currency:'IDR',source:'',linkedDivisions:[],transportBrief:null};
 
 /* ================= ORDERS (database-backed) ================= */
 const KEY='ufuk_orders_v1';
@@ -602,6 +663,14 @@ $('#bookingForm').addEventListener('submit',async e=>{
   }
   if(!items.length)items=[{label:(svc?trObj(TR_SVC,svc,'name',svc.name):(bookingServiceText||t('order.standalone')||'Layanan satuan')),qty:1,unitPrice:amount,total:amount}];
   const division=bookingDraft.division||(pkg?'package':(svc?divisionForService(svc.id):'customer_service'));
+  const source=bookingDraft.source||(pkg?'paket':(svc?'layanan':'manual'));
+  let linkedDivisions=Array.isArray(bookingDraft.linkedDivisions)?bookingDraft.linkedDivisions.slice():[];
+  if(!linkedDivisions.length){
+    if(division==='package')linkedDivisions=['transport','hotel','visa','finance'];
+    else if(division==='tour')linkedDivisions=['transport','finance'];
+    else if(division==='transport')linkedDivisions=['finance'];
+  }
+  linkedDivisions=[...new Set(linkedDivisions.filter(d=>d&&d!==division))];
   const order=newOrder({
     name, phone,
     service:svc?(trObj(TR_SVC,svc,'name',svc.name)):(bookingServiceText||t('order.standalone')||'Layanan satuan / sesuai diskusi'),
@@ -609,6 +678,7 @@ $('#bookingForm').addEventListener('submit',async e=>{
     pax, date:$('#fDate').value||(t('order.dateTbd')||'Belum ditentukan'),
     city:$('#fCity').value.trim()||'—', note:$('#fNote').value.trim()||(t('order.noNote')||'Tidak ada catatan khusus'),
     serviceId:svc?svc.id:null, packageId:pkg?pkg.id:null,
+    source, linkedDivisions, transportBrief:bookingDraft.transportBrief||null, handoffs:{},
     amount, items, division, currency:bookingDraft.currency||'IDR'
   });
   if(!await submitNewOrder(order))return;
@@ -633,7 +703,7 @@ $('#bookingForm').addEventListener('submit',async e=>{
       <button type="button" class="btn btn-ghost btn-block" data-close-booking>${t('modal.doneBtn')||'Selesai'}</button>
     </div>`;
   e.target.reset();
-  bookingDraft={amount:0,amountPerPax:0,items:[],division:'',currency:'IDR'};
+  bookingDraft={amount:0,amountPerPax:0,items:[],division:'',currency:'IDR',source:'',linkedDivisions:[],transportBrief:null};
   toast(t('toast.submitted')||'Pengajuan terkirim — menunggu persetujuan Admin');
 });
 
@@ -650,10 +720,26 @@ function canChangeOrder(o){
 function canAddOrderUpdate(o){
   const u=authUser(); return !!u&&(u.role==='super_admin'||u.division==='finance'||o.division===u.division);
 }
+function renderLinkedOrders(){
+  const u=authUser(); if(!u)return;
+  const wrap=$('#orderList');
+  const list=linkedOrdersFor(u);
+  const superAdmin=u.role==='super_admin';
+  const intro=`<div class="pic-coord-card xpic-intro">
+    <h3>Koneksi Pesanan Antar-PIC (Kalkulator &amp; Paket Lainnya)</h3>
+    <p style="margin:0;font-size:13px;color:var(--muted)">${superAdmin?'Menampilkan seluruh pesanan lintas bidang yang menghubungkan PIC Paket/Kalkulator, PIC Transportasi, PIC Hotel, PIC Visa, PIC City Tour, dan PIC Finance agar koordinasi armada &amp; tarif berjalan sinkron.':`Pesanan dari bidang lain (seperti <b>Kalkulator Biaya</b>, <b>Paket Ibadah</b>, atau <b>City Tour</b>) yang membutuhkan dukungan <b>PIC ${esc(divisionLabel(u.division))}</b>. Anda dapat memperbarui kesiapan armada, membuat Surat Penawaran, dan mengirim catatan koordinasi tanpa mengubah status persetujuan utama PIC pengirim.`}</p>
+  </div>`;
+  if(!list.length){
+    wrap.innerHTML=intro+`<div class="empty">Belum ada pesanan lintas PIC yang terhubung dengan ${superAdmin?'filter ini':('bidang '+esc(divisionLabel(u.division)))}. Pesanan baru dari Kalkulator atau Paket Ibadah akan otomatis muncul di sini.</div>`;
+    return;
+  }
+  wrap.innerHTML=intro+list.map(o=>orderCardHtml(o,{linkedMode:true})).join('');
+}
 function renderAdmin(){
   const u=authUser();
   if(!u){location.hash='#/masuk';return;}
   const superAdmin=u.role==='super_admin';
+  const isTrans=superAdmin||u.division==='transport';
   const all=visibleOrders();
   const base=superAdmin&&adminDivFilter?all.filter(o=>o.division===adminDivFilter):all;
   const p=base.filter(o=>o.status==='pending').length,a=base.filter(o=>o.status==='approved').length,r=base.filter(o=>o.status==='rejected').length;
@@ -661,9 +747,9 @@ function renderAdmin(){
   const bar=$('#adminUserBar');
   if(bar)bar.innerHTML=`<div class="who"><span class="role-badge ${superAdmin?'super':'pic'}">${esc(roleLabel(u.role))}</span><div><b>${esc(u.name)}</b><small>${esc(u.email)}${u.division?' · '+esc(divisionLabel(u.division)):''}</small></div></div><div class="mini-actions"><a class="btn btn-ghost btn-sm" href="#/lacak">Lacak</a><button type="button" class="btn btn-ghost btn-sm" data-logout>Keluar</button></div>`;
   const scope=$('#adminScope');
-  if(scope)scope.textContent=superAdmin?'Super Admin — kontrol seluruh konten, pengguna, order, invoice, dan status.':u.division==='finance'?'PIC Invoice & Pembayaran — dapat melihat invoice semua bidang; perubahan status order tetap oleh PIC bidang/Super Admin.':`PIC ${divisionLabel(u.division)} — hanya order pada bidang ini yang tampil.`;
+  if(scope)scope.textContent=superAdmin?'Super Admin — kontrol seluruh konten, pengguna, order, invoice, dan status.':u.division==='finance'?'PIC Invoice & Pembayaran — dapat melihat invoice semua bidang; perubahan status order tetap oleh PIC bidang/Super Admin.':u.division==='transport'?'PIC Transportasi — kelola order transportasi, koordinasi order lintas PIC (Kalkulator & Paket), atur harga, Price List, serta Surat Penawaran.':`PIC ${divisionLabel(u.division)} — order bidang ini dan koordinasi lintas PIC yang terhubung tampil di portal Anda.`;
   const banner=$('#adminBanner');
-  if(banner)banner.innerHTML=superAdmin?'<b>Kontrol penuh.</b> Semua order, invoice, pengguna, konten, dan status dapat dikelola dari portal ini.':u.division==='finance'?'<b>Fokus invoice.</b> Anda dapat melihat semua order dan memperbarui total, pembayaran, jatuh tempo, serta catatan invoice.':'<b>Akses bidang.</b> Anda hanya dapat melihat dan memperbarui order pada bidang yang ditugaskan.';
+  if(banner)banner.innerHTML=superAdmin?'<b>Kontrol penuh.</b> Semua order, invoice, pengguna, konten, dan status dapat dikelola dari portal ini.':u.division==='finance'?'<b>Fokus invoice.</b> Anda dapat melihat semua order dan memperbarui total, pembayaran, jatuh tempo, serta catatan invoice.':u.division==='transport'?'<b>Operasional &amp; Tarif Transportasi.</b> Kelola order armada, pantau pesanan lintas PIC dari Kalkulator/Paket, perbarui tarif resmi, serta cetak Price List &amp; Surat Penawaran.':'<b>Akses bidang.</b> Anda hanya dapat melihat dan memperbarui order pada bidang yang ditugaskan serta berkoordinasi pada order lintas PIC.';
   renderPicSopCard(superAdmin?adminDivFilter:u.division,superAdmin);
   const df=$('#adminDivisionFilter');
   if(df){
@@ -674,10 +760,25 @@ function renderAdmin(){
   if(cmsLink)cmsLink.style.display=superAdmin?'':'none';
   if(usersLink)usersLink.style.display=superAdmin?'':'none';
   if(draftTab)draftTab.style.display='';
+  const linkedTab=$('#adminLinkedTab');
+  const linkedList=linkedOrdersFor(u);
+  if(linkedTab){
+    linkedTab.style.display='';
+    linkedTab.textContent='Order Lintas PIC'+(linkedList.length?' ('+linkedList.length+')':'');
+  }
+  const tpTab=$('#adminTransportPriceTab'), tqTab=$('#adminTransportQuoteTab');
+  if(tpTab)tpTab.style.display=isTrans?'':'none';
+  if(tqTab)tqTab.style.display=isTrans?'':'none';
   const pitchTab=$('#adminPitchTab');
   if(pitchTab)pitchTab.style.display=(superAdmin||u.division==='investment')?'':'none';
   if(demo)demo.style.display=superAdmin?'':'none';
+  if((atab==='transport_pricing'||atab==='transport_quote')&&!isTrans)atab='pending';
+  if(atab==='invest_pitch'&&!(superAdmin||u.division==='investment'))atab='pending';
+  $$('.admin-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.atab===atab));
   
+  if(atab==='linked'){renderLinkedOrders();return;}
+  if(atab==='transport_pricing'){if(typeof renderTransportPricingHub==='function')renderTransportPricingHub();return;}
+  if(atab==='transport_quote'){if(typeof renderTransportQuoteHub==='function')renderTransportQuoteHub();return;}
   if(atab==='drafts'){renderDrafts();return;}
   if(atab==='ai_queue'){renderAiQueue();return;}
   if(atab==='invest_pitch'){if(typeof renderInvestPitchKit==='function')renderInvestPitchKit();return;}
@@ -690,15 +791,18 @@ function renderAdmin(){
   const groups=DIVISIONS.map(d=>({id:d.id,label:d.label,items:list.filter(o=>o.division===d.id)})).filter(g=>g.items.length);
   const other=list.filter(o=>!DIVISIONS.some(d=>d.id===o.division));
   if(other.length)groups.push({id:'other',label:'Lainnya',items:other});
-  wrap.innerHTML=groups.map(g=>`<div class="order-group-title"><span>${esc(g.label)}</span><span>${g.items.length} order</span></div>${g.items.map(orderCardHtml).join('')}`).join('');
+  wrap.innerHTML=groups.map(g=>`<div class="order-group-title"><span>${esc(g.label)}</span><span>${g.items.length} order</span></div>${g.items.map(o=>orderCardHtml(o)).join('')}`).join('');
 }
-function orderCardHtml(o){
+function orderCardHtml(o,opts={}){
   const inv=normalizeInvoice(o);
   const superAdmin=isSuper();
   const canStatus=canChangeOrder(o);
   const canInv=canEditInvoice(o);
   const canUpdate=canAddOrderUpdate(o);
+  const canTransCoord=canCoordinateTransport(o);
+  const canCrossNote=canPostCrossPicNote(o);
   const updates=(o.events||[]).filter(e=>e.visible!==false).slice(-3).reverse();
+  const coordEvents=(o.events||[]).filter(e=>e.type==='coord').slice(-4).reverse();
   const dueVal=inv.due?String(inv.due).slice(0,10):'';
   const curLabel=inv.currency==='SAR'?'SAR':'Rp';
   const invOptions=[['draft','Draft / Menunggu Penawaran'],['unpaid','Belum Dibayar'],['partial','Dibayar Sebagian'],['paid','Lunas'],['cancelled','Dibatalkan']].map(([v,l])=>`<option value="${v}"${inv.status===v?' selected':''}>${l}</option>`).join('');
@@ -708,11 +812,46 @@ function orderCardHtml(o){
   const curStage=isInvLead?leadStageOf(o):'';
   const stageOpts=canInvPitch?LEAD_STAGES.map(st=>`<option value="${st.id}"${curStage===st.id?' selected':''}>Tahap: ${esc(st.label)}</option>`).join(''):'';
   const invLeadControls=canInvPitch?`<button type="button" class="btn btn-primary btn-sm" data-make-proposal="${esc(o.id)}">Buat Proposal untuk Investor Ini</button><select class="lead-stage-select" data-lead-stage="${esc(o.id)}" aria-label="Tahap prospek investor">${stageOpts}</select>`:'';
-  return `<div class="card order-card" data-order-id="${esc(o.id)}">
+  const transQuoteBtn=canTransCoord?`<button type="button" class="btn btn-gold btn-sm" data-make-transport-quote="${esc(o.id)}">Buat Surat Penawaran</button>`:'';
+  const linkedDivs=orderLinkedDivisions(o);
+  const th=(o.handoffs&&o.handoffs.transport)||null;
+  const tb=o.transportBrief||null;
+  const hasXpic=linkedDivs.length>0||o.source==='kalkulator'||!!th||!!tb;
+  const xpicStrip=hasXpic?`<div class="xpic-strip">
+    <div class="xpic-pills">
+      <span class="xpic-pill src">Sumber: ${esc(orderSourceLabel(o))}</span>
+      <span class="xpic-pill main">PIC Utama: ${esc(divisionLabel(o.division))}</span>
+      ${linkedDivs.map(d=>`<span class="xpic-pill linked${u&&u.division===d?' me':''}">Terhubung: ${esc(divisionLabel(d))}</span>`).join('')}
+    </div>
+    ${tb?`<div class="xpic-brief">${tb.days?`<span>Durasi: <b>${esc(String(tb.days))} hari</b> (Makkah ${esc(String(tb.makkahNights||0))}M · Madinah ${esc(String(tb.madinahNights||0))}M)</span>`:''}${tb.budgetSar?`<span>Est. Transport: <b>${fmtSAR(tb.budgetSar)}</b></span>`:''}${tb.routeName?`<span>Rute: <b>${esc(tb.routeName)}</b></span>`:''}${tb.hotels?`<span>Hotel: <b>${esc(tb.hotels)}</b></span>`:''}${Array.isArray(tb.tours)&&tb.tours.length?`<span>City Tour: <b>${esc(tb.tours.join(', '))}</b></span>`:''}</div>`:''}
+    ${th?`<div class="xpic-handoff st-${esc(th.status||'menunggu_cek')}"><div><b>Status PIC Transportasi: ${esc(transportHandoffLabel(th.status))}</b>${th.vehicleName?' · Armada: '+esc(th.vehicleName):''}${th.vendorSar?' · Tarif Final: '+fmtSAR(th.vendorSar):''}${th.driverInfo?' · Supir/Armada: '+esc(th.driverInfo):''}${th.quoteNo?' · Penawaran: '+esc(th.quoteNo)+(th.quoteTotalSar?' ('+fmtSAR(th.quoteTotalSar)+')':''):''}</div>${th.note?`<div class="xpic-handoff-note">Catatan Transportasi: ${esc(th.note)}</div>`:''}<small>Diperbarui ${th.updatedAt?esc(fmtDT(th.updatedAt)):'—'}${th.updatedBy?' oleh '+esc(th.updatedBy):''}</small></div>`:''}
+  </div>`:'';
+  const vehOpts=`<option value="">— Pilih rekomendasi armada —</option>`+(VEHICLES||[]).map(v=>`<option value="${esc(v.id)}"${th&&th.vehicleId===v.id?' selected':''}>${esc(v.name)} (${v.pax} kursi)</option>`).join('');
+  const thStateOpts=Object.entries(TRANSPORT_HANDOFF_STATES).map(([k,l])=>`<option value="${k}"${(th&&th.status===k)?' selected':''}>${esc(l)}</option>`).join('');
+  const transCoordBlock=canTransCoord?`<div class="tool-block xpic-coord-box">
+    <h3>Koordinasi Armada &amp; Tarif Transportasi (Sinkron Antar-PIC)</h3>
+    <p class="auth-note" style="margin:0 0 8px">Perubahan di sini langsung terlihat oleh PIC Utama (${esc(divisionLabel(o.division))}), PIC Finance, dan Super Admin tanpa mengubah status persetujuan utama paket.</p>
+    <div class="form-grid">
+      <div class="field"><label>Status Kesiapan Armada</label><select data-th-status="${esc(o.id)}">${thStateOpts}</select></div>
+      <div class="field"><label>Rekomendasi / Armada Dipilih</label><select data-th-vehicle="${esc(o.id)}">${vehOpts}</select></div>
+      <div class="field"><label>Tarif Final Vendor (SAR)</label><input type="number" min="0" inputmode="numeric" data-th-sar="${esc(o.id)}" value="${th&&th.vendorSar?th.vendorSar:(tb&&tb.budgetSar?tb.budgetSar:'')}" placeholder="Mis. 3500"></div>
+      <div class="field"><label>Info Supir / Plat / Vendor (opsional)</label><input data-th-driver="${esc(o.id)}" value="${esc((th&&th.driverInfo)||'')}" placeholder="Mis. Abu Ahmad · +966 5x · Hiace 2025"></div>
+    </div>
+    <div class="field"><label>Catatan Koordinasi untuk PIC Paket / Finance</label><textarea data-th-note="${esc(o.id)}" placeholder="Mis. Unit Hiace 10 seat siap untuk 8 pax + koper; estimasi vendor 3.200 SAR fulltrip Jeddah–Makkah–Madinah.">${esc((th&&th.note)||'')}</textarea></div>
+    <button type="button" class="btn btn-primary btn-sm" data-th-save="${esc(o.id)}">Simpan Koordinasi Transportasi</button>
+  </div>`:'';
+  const crossPicNoteBlock=canCrossNote?`<div class="tool-block">
+    <h3>Catatan Koordinasi Antar-PIC (Internal)</h3>
+    <div class="field" style="margin:0"><label for="coord-${esc(o.id)}">Kirim pesan internal ke PIC terhubung</label><textarea id="coord-${esc(o.id)}" data-coord-text="${esc(o.id)}" placeholder="Mis. @PIC Transportasi mohon cek unit bus 49 seat untuk tanggal keberangkatan ini, atau @PIC Paket tarif vendor sudah dikonfirmasi."></textarea></div>
+    <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" data-coord-save="${esc(o.id)}">Kirim Catatan Antar-PIC</button>
+    ${coordEvents.length?`<div class="xpic-log">${coordEvents.map(e=>`<div class="xpic-log-row"><b>${esc(e.by||'PIC')}</b> · <span>${esc(fmtDT(e.at))}</span><br>${esc(e.text||'')}</div>`).join('')}</div>`:'<p class="auth-note" style="margin-top:6px">Belum ada catatan koordinasi antar-PIC.</p>'}
+  </div>`:'';
+  return `<div class="card order-card${opts.linkedMode?' is-linked-card':''}" data-order-id="${esc(o.id)}">
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
-      <div><div class="ref" style="font-family:ui-monospace,monospace;font-weight:700;color:var(--teal-800)">${esc(o.id)}${o.contoh?' · <span class="badge">data contoh</span>':''}</div><b style="font-size:14px">${esc(o.name)}${o.company?' · '+esc(o.company):''}</b><div style="font-size:12px;color:var(--muted)">${esc(o.phone)}${o.email?' · '+esc(o.email):''} · ${esc(o.city||'—')}</div></div>
+      <div><div class="ref" style="font-family:ui-monospace,monospace;font-weight:700;color:var(--teal-800)">${esc(o.id)}${o.contoh?' · <span class="badge">data contoh</span>':''}${opts.linkedMode?' · <span class="badge teal">Lintas PIC</span>':''}</div><b style="font-size:14px">${esc(o.name)}${o.company?' · '+esc(o.company):''}</b><div style="font-size:12px;color:var(--muted)">${esc(o.phone)}${o.email?' · '+esc(o.email):''} · ${esc(o.city||'—')}</div></div>
       <div style="text-align:right"><span class="status ${o.status}">${esc(statusLabel(o.status))}</span><br><span class="division-badge" style="margin-top:5px">${esc(divisionLabel(o.division))}</span>${isInvLead?`<br><span class="lead-stage-badge stage-${esc(curStage)}">Prospek: ${esc(leadStageLabel(curStage))}</span>`:''}</div>
     </div>
+    ${xpicStrip}
     <div class="order-meta">
       <div><b>Layanan</b>${esc(o.service)}</div>
       <div><b>Paket</b>${esc(o.pkg||'—')}</div>
@@ -721,9 +860,11 @@ function orderCardHtml(o){
     </div>
     <div class="inv-summary"><div><span>Invoice</span><b>${esc(inv.no)}</b></div><div><span>Status</span><b>${esc(invoiceStatusLabel(inv.status))}</b></div><div><span>Total</span><b>${fmtMoney(inv.total,inv.currency)}</b></div><div><span>Dibayar</span><b>${fmtMoney(inv.paid,inv.currency)}</b></div><div><span>Sisa</span><b>${fmtMoney(Math.max(0,inv.total-inv.paid),inv.currency)}</b></div><div><span>Jatuh tempo</span><b>${inv.due?esc(fmtDate(inv.due)):'—'}</b></div></div>
     <p style="font-size:12.5px;color:var(--muted);margin-top:8px"><b>${isInvLead?'Ringkasan minat investor':'Catatan jemaah'}:</b> ${esc(o.note||'—')}</p>
-    <div class="order-actions">${invLeadControls}${canStatus?(o.status==='pending'?`<button type="button" class="btn btn-primary btn-sm" data-set="${esc(o.id)}" data-st="approved">Setujui</button><button type="button" class="btn btn-ghost btn-sm" data-set="${esc(o.id)}" data-st="rejected" style="color:var(--red)">Tolak</button>`:`<button type="button" class="btn btn-ghost btn-sm" data-set="${esc(o.id)}" data-st="pending">Kembalikan ke Menunggu</button>`):''}</div>
-    <details class="order-tools"><summary>Kelola order, update &amp; invoice</summary><div class="tools-body">
+    <div class="order-actions">${invLeadControls}${transQuoteBtn}${canStatus?(o.status==='pending'?`<button type="button" class="btn btn-primary btn-sm" data-set="${esc(o.id)}" data-st="approved">Setujui</button><button type="button" class="btn btn-ghost btn-sm" data-set="${esc(o.id)}" data-st="rejected" style="color:var(--red)">Tolak</button>`:`<button type="button" class="btn btn-ghost btn-sm" data-set="${esc(o.id)}" data-st="pending">Kembalikan ke Menunggu</button>`):''}</div>
+    <details class="order-tools"${opts.linkedMode?' open':''}><summary>${opts.linkedMode?'Koordinasi Lintas PIC, armada &amp; detail':'Kelola order, koordinasi PIC, update &amp; invoice'}</summary><div class="tools-body">
       ${superAdmin?`<div class="field" style="margin:0"><label>Bidang PIC</label><select data-order-division="${esc(o.id)}">${DIVISIONS.map(d=>`<option value="${d.id}"${o.division===d.id?' selected':''}>${esc(d.label)}</option>`).join('')}</select></div>`:''}
+      ${transCoordBlock}
+      ${crossPicNoteBlock}
       ${canUpdate?`<div class="tool-block"><h3>Kirim update ke customer</h3><div class="field" style="margin:0"><label for="note-${esc(o.id)}">Update</label><textarea id="note-${esc(o.id)}" data-note-text="${esc(o.id)}" placeholder="Contoh: Dokumen visa sudah diterima, menunggu jadwal biometric."></textarea></div><label style="display:flex;align-items:center;gap:6px;font-size:11.5px;margin:6px 0"><input type="checkbox" data-note-visible="${esc(o.id)}" checked> Tampilkan di halaman Lacak Pesanan</label><button type="button" class="btn btn-primary btn-sm" data-add-note="${esc(o.id)}">Kirim update</button></div>`:''}
       <div class="tool-block"><h3>Invoice</h3>${canInv?`<div class="form-grid"><div class="field"><label>Status invoice</label><select data-inv-status="${esc(o.id)}">${invOptions}</select></div><div class="field"><label>Total (${curLabel})</label><input data-inv-total="${esc(o.id)}" inputmode="numeric" value="${inv.total}"></div><div class="field"><label>Dibayar (${curLabel})</label><input data-inv-paid="${esc(o.id)}" inputmode="numeric" value="${inv.paid}"></div><div class="field"><label>Jatuh tempo</label><input type="date" data-inv-due="${esc(o.id)}" value="${esc(dueVal)}"></div></div><div class="field"><label>Catatan invoice (tampil ke customer)</label><textarea data-inv-note="${esc(o.id)}">${esc(inv.notes||'')}</textarea></div><button type="button" class="btn btn-primary btn-sm" data-inv-save="${esc(o.id)}">Simpan invoice</button>`:`<p class="auth-note">Invoice hanya dapat diubah oleh Super Admin atau PIC Invoice &amp; Pembayaran. Status order tetap dapat diperbarui sesuai bidang.</p>`}</div>
       <div class="tool-block"><h3>Update customer terakhir</h3>${updates.length?updates.map(e=>`<div style="font-size:11.5px;margin-bottom:6px"><b>${esc(e.type==='invoice'?'Invoice':e.type==='status'?'Status':'Update')}</b> · ${esc(fmtDT(e.at))}<br>${esc(e.text||'')}</div>`).join(''):'<p class="auth-note">Belum ada update.</p>'}</div>
@@ -746,6 +887,55 @@ $('#orderList').addEventListener('click',e=>{
     addOrderEvent(o,'status','Status diubah menjadi '+statusLabel(o.status),authUser().name);
     saveOrders();renderAdmin();
     toast(b.dataset.st==='approved'?'Pengajuan disetujui':b.dataset.st==='rejected'?'Pengajuan ditolak':'Pengajuan dikembalikan ke antrean');
+    return;
+  }
+  const thSave=e.target.closest('[data-th-save]');
+  if(thSave){
+    const o=orders.find(x=>x.id===thSave.dataset.thSave); if(!o||!canCoordinateTransport(o)){toast('Akses koordinasi transportasi khusus PIC Transportasi & Super Admin.');return;}
+    const stEl=document.querySelector(`[data-th-status="${CSS.escape(o.id)}"]`);
+    const vehEl=document.querySelector(`[data-th-vehicle="${CSS.escape(o.id)}"]`);
+    const sarEl=document.querySelector(`[data-th-sar="${CSS.escape(o.id)}"]`);
+    const drvEl=document.querySelector(`[data-th-driver="${CSS.escape(o.id)}"]`);
+    const noteEl=document.querySelector(`[data-th-note="${CSS.escape(o.id)}"]`);
+    const status=(stEl&&TRANSPORT_HANDOFF_STATES[stEl.value])?stEl.value:'menunggu_cek';
+    const vehId=vehEl?vehEl.value:'';
+    const vehObj=(VEHICLES||[]).find(v=>v.id===vehId)||null;
+    const vendorSar=Math.max(0,parseInt(String(sarEl?sarEl.value:'').replace(/\D/g,''),10)||0);
+    const driverInfo=drvEl?drvEl.value.trim():'';
+    const note=noteEl?noteEl.value.trim():'';
+    o.handoffs=o.handoffs&&typeof o.handoffs==='object'?o.handoffs:{};
+    const prev=o.handoffs.transport||{};
+    o.handoffs.transport=Object.assign({},prev,{
+      status,
+      vehicleId:vehId,
+      vehicleName:vehObj?vehObj.name:(prev.vehicleName||''),
+      vendorSar,
+      driverInfo,
+      note,
+      updatedAt:nowISO(),
+      updatedBy:authUser().name
+    });
+    const summary='[PIC Transportasi] '+transportHandoffLabel(status)+(vehObj?' · '+vehObj.name:'')+(vendorSar?' · Tarif '+fmtSAR(vendorSar):'')+(driverInfo?' · '+driverInfo:'')+(note?' — '+note:'');
+    addOrderEvent(o,'coord',summary,authUser().name+' (PIC Transportasi)');
+    o.events[o.events.length-1].visible=false;
+    saveOrders();renderAdmin();toast('Koordinasi transportasi disimpan & tersinkron ke PIC terkait');
+    return;
+  }
+  const coordSave=e.target.closest('[data-coord-save]');
+  if(coordSave){
+    const o=orders.find(x=>x.id===coordSave.dataset.coordSave); if(!o||!canPostCrossPicNote(o)){toast('Anda tidak berwenang mengirim catatan koordinasi pada order ini.');return;}
+    const ta=document.querySelector(`[data-coord-text="${CSS.escape(o.id)}"]`); const text=ta?ta.value.trim():'';
+    if(!text){toast('Tulis catatan koordinasi terlebih dahulu.');return;}
+    const u=authUser();
+    const sender=u.name+(u.division?' (PIC '+divisionLabel(u.division)+')':' (Super Admin)');
+    addOrderEvent(o,'coord',text,sender);
+    o.events[o.events.length-1].visible=false;
+    saveOrders();renderAdmin();toast('Catatan koordinasi antar-PIC tersimpan');
+    return;
+  }
+  const tqBtn=e.target.closest('[data-make-transport-quote]');
+  if(tqBtn){
+    if(typeof startTransportQuoteForOrder==='function')startTransportQuoteForOrder(tqBtn.dataset.makeTransportQuote);
     return;
   }
   const addNote=e.target.closest('[data-add-note]');

@@ -553,14 +553,31 @@ $('#kSubmit').addEventListener('click',()=>{
   const mix=ROOM_KEYS.filter(k=>counts[k]>0).map(k=>`${counts[k]}× ${ROOM_LABEL[k]}`).join(', ');
   const hotelNames=(hotelM?contentText(hotelM,'name',hotelM.name):'-')+' + '+(hotelMd?contentText(hotelMd,'name',hotelMd.name):'-');
   const pn=calcPkgNights();
+  const selectedTours=[...$$('#kTourList input:checked')].map(cb=>{
+    const tour=TOURS_CALC.find(x=>x.id===cb.value);
+    return tour?contentText(tour,'name',tour._customName?tour.name:tv(TR_TOUR,tour.id,'name',tour.name)):cb.value;
+  });
+  const linkedDivs=['transport','hotel','visa','finance'];
+  if(selectedTours.length)linkedDivs.push('tour');
   openBooking({
     serviceText:t('calc.serviceName')||'Kalkulator — rincian biaya umroh',
     pax:paxVal,
     division:'package',
+    source:'kalkulator',
+    linkedDivisions:linkedDivs,
+    transportBrief:{
+      pax:paxVal,
+      days:pn.days,
+      makkahNights:pn.makkah,
+      madinahNights:pn.madinah,
+      budgetSar:numVal('kTransport'),
+      hotels:hotelNames,
+      tours:selectedTours
+    },
     amountPerPax:calcTotalGroup/paxVal,
     currency:'SAR',
     items:calcBreakdown.map(i=>({label:i.label,qty:paxVal,unitPrice:i.unitPrice,total:i.unitPrice*paxVal})),
-    note:'Hasil kalkulator: '+$('#kPkg').selectedOptions[0].text+' — Makkah '+pn.makkah+' malam, Madinah '+pn.madinah+' malam, '+pn.days+' hari; '+paxVal+' '+paxUnit(paxVal)+', hotel '+hotelNames+', kamar '+mix+' (kapasitas '+capacity+'/'+paxVal+'), handling '+$('#kHandling').value+'. Estimasi per pax '+$('#kPerPax').textContent+', total '+$('#kTotalGrup').textContent+', DP 30% '+$('#kDP').textContent+'.'
+    note:'Hasil kalkulator: '+$('#kPkg').selectedOptions[0].text+' — Makkah '+pn.makkah+' malam, Madinah '+pn.madinah+' malam, '+pn.days+' hari; '+paxVal+' '+paxUnit(paxVal)+', hotel '+hotelNames+', kamar '+mix+' (kapasitas '+capacity+'/'+paxVal+'), handling '+$('#kHandling').value+(selectedTours.length?', city tour: '+selectedTours.join(', '):'')+'. Estimasi per pax '+$('#kPerPax').textContent+', total '+$('#kTotalGrup').textContent+', DP 30% '+$('#kDP').textContent+'.'
   });
 });
 
@@ -706,7 +723,7 @@ $('#tReview').addEventListener('click',async e=>{
     tConfirming=true;const btn=$('#tConfirm');if(btn){btn.disabled=true;btn.textContent=t('trans.saving')||'Mengirim…';}
     const d=tReviewDraft;
     const transportAmount=d.idr;
-    const order=newOrder({name:d.name,phone:d.phone,service:(t('trans.servicePrefix')||'Transportasi')+' — '+d.routeName,pkg:d.vehName+' ('+d.vehPax+' '+(t('veh.seats')||'kursi')+')',kind:'individu',pax:d.pax,date:d.date,city:d.from,serviceId:'transportasi',division:'transport',amount:transportAmount,items:[{label:d.routeName+' · '+d.vehName,qty:1,unitPrice:transportAmount,total:transportAmount}],note:'Rute: '+d.routeName+'; kendaraan: '+d.vehName+'; estimasi '+d.sar+' SAR ('+fmtRp(transportAmount)+'); tujuan: '+d.to+'; flight: '+d.flight});
+    const order=newOrder({name:d.name,phone:d.phone,service:(t('trans.servicePrefix')||'Transportasi')+' — '+d.routeName,pkg:d.vehName+' ('+d.vehPax+' '+(t('veh.seats')||'kursi')+')',kind:'individu',pax:d.pax,date:d.date,city:d.from,serviceId:'transportasi',division:'transport',source:'transport_form',linkedDivisions:['finance'],transportBrief:{pax:d.pax,routeId:d.routeId,routeName:d.routeName,vehId:d.vehId,vehName:d.vehName,budgetSar:d.sar,flight:d.flight,from:d.from,to:d.to},amount:transportAmount,items:[{label:d.routeName+' · '+d.vehName,qty:1,unitPrice:transportAmount,total:transportAmount}],note:'Rute: '+d.routeName+'; kendaraan: '+d.vehName+'; estimasi '+d.sar+' SAR ('+fmtRp(transportAmount)+'); tujuan: '+d.to+'; flight: '+d.flight});
     if(!await submitNewOrder(order)){tConfirming=false;if(btn){btn.disabled=false;btn.textContent=t('trans.reviewConfirm')||'Konfirmasi & kirim ke Admin';}return;}
     trackingPrefill={id:order.id,phone:order.phone};
     $('#tReview').hidden=true;$('#tSuccess').innerHTML=renderTransportSuccess(order,d);$('#tSuccess').hidden=false;$('#tSuccess').scrollIntoView({behavior:'smooth',block:'start'});

@@ -88,10 +88,10 @@
 <!-- Font CSS dimuat tanpa memblokir render; display=swap membuat teks langsung tampil dengan font cadangan. -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Amiri:wght@400;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Amiri:wght@400;700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/assets/css/base.css?v=20261226d">
+<link rel="stylesheet" href="/assets/css/base.css?v=20261226e">
 
 <link rel="manifest" href="/manifest.json">
-<link id="ufuq-app-theme" rel="stylesheet" href="/assets/css/theme.css?v=20261226d">
+<link id="ufuq-app-theme" rel="stylesheet" href="/assets/css/theme.css?v=20261226e">
 
 </head>
 <body>
@@ -482,8 +482,11 @@
     </div>
     <div class="admin-tabs">
       <button type="button" class="active" data-atab="pending" data-i18n="admin.tabPending">Menunggu Persetujuan</button>
+      <button type="button" data-atab="linked" id="adminLinkedTab" style="display:none">Terhubung Lintas PIC</button>
       <button type="button" data-atab="approved" data-i18n="admin.tabApproved">Disetujui</button>
       <button type="button" data-atab="rejected" data-i18n="admin.tabRejected">Ditolak</button>
+      <button type="button" data-atab="transport_pricing" id="adminTransportPriceTab" style="display:none">Atur Harga &amp; Price List</button>
+      <button type="button" data-atab="transport_quote" id="adminTransportQuoteTab" style="display:none">Surat Penawaran</button>
       <button type="button" data-atab="drafts" id="adminDraftTab">Koordinasi &amp; Draf Konten</button>
       <button type="button" data-atab="invest_pitch" id="adminPitchTab" style="display:none">Proposal Siap Kirim</button>
       <button type="button" data-atab="ai_queue" id="adminAiQueueTab">Antrean Review PIC</button>
@@ -648,19 +651,20 @@
   </div>
 </footer>
 
-<script src="/assets/js/seed-data.js?v=20261226d" defer></script>
-<script src="/assets/js/core-i18n.js?v=20261226d" defer></script>
-<script src="/assets/js/cms.js?v=20261226d" defer></script>
-<script src="/assets/js/portal-admin.js?v=20261226d" defer></script>
-<script src="/assets/js/invest-auth.js?v=20261226d" defer></script>
-<script src="/assets/js/chat-tools.js?v=20261226d" defer></script>
-<script src="/assets/js/auto-i18n.js?v=20261226d" defer></script>
+<script src="/assets/js/seed-data.js?v=20261226e" defer></script>
+<script src="/assets/js/core-i18n.js?v=20261226e" defer></script>
+<script src="/assets/js/cms.js?v=20261226e" defer></script>
+<script src="/assets/js/portal-admin.js?v=20261226e" defer></script>
+<script src="/assets/js/invest-auth.js?v=20261226e" defer></script>
+<script src="/assets/js/transport-admin.js?v=20261226e" defer></script>
+<script src="/assets/js/chat-tools.js?v=20261226e" defer></script>
+<script src="/assets/js/auto-i18n.js?v=20261226e" defer></script>
 <nav aria-label="Informasi bisnis" class="agent-trust-links">
   <a href="/about.html" data-i18n="footer.aboutUs">Tentang Kami</a>
   <a href="/contact.html" data-i18n="footer.contact">Kontak</a>
   <a href="/terms.html" data-i18n="footer.terms">Syarat dan Ketentuan</a>
   <a href="/privacy.html" data-i18n="footer.privacy">Kebijakan Privasi</a>
 </nav>
-<script src="/assets/js/webmcp-sw.js?v=20261226d" defer></script>
+<script src="/assets/js/webmcp-sw.js?v=20261226e" defer></script>
 </body>
 </html>

@@ -166,6 +166,15 @@ const INVEST_FAQ_DEFAULT=[
   }
 ];
 
+const TRANSPORT_META_DEFAULT={
+  seasonLabel:'Tarif Reguler Musim Umroh',
+  validUntil:'',
+  inclusions:'Sudah termasuk unit kendaraan ber-AC, supir berpengalaman, BBM, parkir & tol rute standar Arab Saudi.',
+  terms:'Tarif bersifat estimasi per unit kendaraan dan dapat menyesuaikan pada musim Ramadhan/Haji. Konfirmasi armada final dilakukan PIC Transportasi setelah verifikasi jadwal & nomor penerbangan.',
+  picName:'PIC Transportasi Tanah Suci',
+  picWhatsapp:''
+};
+
 function defaultCms(){
   const d=deepClone(SEED_CONTENT);
   d.site=deepClone(SITE_DEFAULT);
@@ -174,6 +183,7 @@ function defaultCms(){
   d.investHorizons=deepClone(INVEST_HORIZONS_DEFAULT);
   d.investDeals=deepClone(INVEST_DEALS_DEFAULT);
   d.investFaq=deepClone(INVEST_FAQ_DEFAULT);
+  d.transportMeta=deepClone(TRANSPORT_META_DEFAULT);
   d.updatedAt=null;
   return d;
 }
@@ -252,6 +262,7 @@ function normalizeCms(raw){
     routes,
     tours,
     transportPrices,
+    transportMeta:sanitizeCmsDeep(Object.assign({},deepClone(d.transportMeta),(raw.transportMeta&&typeof raw.transportMeta==='object')?raw.transportMeta:{}),'id'),
     site:Object.assign({},deepClone(d.site),(raw.site&&typeof raw.site==='object')?raw.site:{}),
     siteText:{
       id:mergeSiteText(raw.siteText&&raw.siteText.id,d.siteText.id,'id'),

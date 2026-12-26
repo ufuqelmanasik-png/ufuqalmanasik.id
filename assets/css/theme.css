@@ -443,3 +443,64 @@ html[dir=rtl] .inv-sim-grid input[type="range"]{direction:ltr}
 .pitch-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .lang-btn.lang-translating{position:relative;opacity:.78;animation:ufuqPulse .9s ease-in-out infinite}
 @keyframes ufuqPulse{0%,100%{opacity:.95}50%{opacity:.5}}
+
+/* === Koneksi Antar-PIC & Hub Admin Transportasi === */
+.order.is-linked-card{border-left:4px solid #136942;background:linear-gradient(180deg,#F9FCFA 0%,#FFFFFF 100%)}
+html[dir=rtl] .order.is-linked-card{border-left:1px solid var(--ufuq-border);border-right:4px solid #136942}
+.xpic-strip{margin:10px 0 8px;padding:10px 12px;border-radius:12px;background:#F3F9F6;border:1px solid rgba(19,105,66,.16);display:grid;gap:7px}
+.xpic-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.xpic-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#fff;color:#0D4E31;border:1px solid rgba(19,105,66,.22)}
+.xpic-pill.src{background:#0D4E31;color:#fff;border-color:#0D4E31}
+.xpic-pill.owner{background:#FEF6E4;color:#8A5B00;border-color:rgba(217,154,30,.36)}
+.xpic-pill.linked{background:#E8F4EE;color:#136942;border-color:rgba(19,105,66,.26)}
+.xpic-brief{font-size:12px;color:#2E463B;line-height:1.45}
+.xpic-handoff{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:7px 10px;border-radius:10px;font-size:12px;background:#fff;border:1px solid #D7E5DD;color:#1E3A2F}
+.xpic-handoff b{font-weight:800}
+.xpic-handoff.th-quoted{background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF}
+.xpic-handoff.th-confirmed{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+.xpic-handoff.th-driver_assigned{background:#ECFDF5;border-color:#6EE7B7;color:#064E3B}
+.xpic-handoff.th-issue{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+.xpic-handoff.th-pending{background:#FFFBEB;border-color:#FDE68A;color:#92400E}
+.xpic-handoff-note{width:100%;font-size:11.5px;color:#475569;margin-top:2px}
+.xpic-coord-box{margin-top:10px;padding:12px;border-radius:12px;background:#F8FAF9;border:1px dashed rgba(19,105,66,.28)}
+.xpic-coord-box>b{display:block;font-size:12.5px;color:#0D4E31;margin-bottom:4px}
+.xpic-coord-box .cms-help{margin:0 0 8px;font-size:11.5px;color:#52685E}
+.xpic-log{display:grid;gap:6px;margin:8px 0 10px;max-height:200px;overflow-y:auto}
+.xpic-log-row{background:#fff;border:1px solid #E2ECE7;border-radius:10px;padding:8px 10px;font-size:12px}
+.xpic-log-row b{color:#0D4E31}
+.xpic-log-row span{color:#64748B;font-size:11px;margin-left:6px}
+.xpic-log-row p{margin:4px 0 0;color:#1F2937;white-space:pre-wrap;line-height:1.45}
+
+/* Hub Transportasi (Atur Harga, Price List, Surat Penawaran) */
+.ta-hub{display:grid;gap:16px;margin-top:6px}
+.ta-card{background:#fff;border:1px solid rgba(19,105,66,.16);border-radius:18px;padding:18px;box-shadow:0 6px 20px rgba(15,23,42,.04)}
+.ta-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ta-head h3{margin:0 0 4px;font-size:17px;color:#0D4E31}
+.ta-head p{margin:0;font-size:13px;color:#52685E;line-height:1.5;max-width:680px}
+.ta-head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ta-meta-box{background:#F7FBF9;border:1px solid #DCE8E1;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.ta-meta-box>b{display:block;font-size:12.5px;color:#0D4E31;margin-bottom:8px}
+.ta-matrix{width:100%;border-collapse:collapse;font-size:12.5px}
+.ta-matrix th,.ta-matrix td{padding:7px 8px;border-bottom:1px solid #E4EDE8;text-align:left;vertical-align:top}
+.ta-matrix th{background:#F3F8F5;color:#0D4E31;font-weight:700;font-size:12px;white-space:nowrap}
+.ta-matrix input{width:100%;min-width:74px;padding:6px 8px;border:1px solid #CBDCD4;border-radius:8px;font:inherit;font-size:12.5px;background:#fff}
+.ta-idr-hint{font-size:10.5px;color:#52685E;margin-top:3px;white-space:nowrap}
+.ta-route-picker{margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:#F8FAF9;border:1px solid #E2ECE7}
+.ta-route-picker>b{display:block;font-size:12px;color:#0D4E31;margin-bottom:6px}
+.ta-route-checks{display:flex;flex-wrap:wrap;gap:6px 12px}
+.ta-route-checks label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#1F2937;cursor:pointer}
+.ta-pl-preview{margin-top:14px;border:1px solid #DCE7E1;border-radius:14px;padding:14px;background:#FCFDFC}
+.ta-pl-preview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ta-pl-preview-head b{display:block;font-size:14.5px;color:#0D4E31}
+.ta-pl-preview-head span{font-size:12px;color:#52685E}
+.ta-pl-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.ta-pl-table th,.ta-pl-table td{padding:8px 9px;border:1px solid #E2ECE7;text-align:left}
+.ta-pl-table th{background:#0D4E31;color:#fff;font-weight:700;font-size:11.5px}
+.ta-pl-table tbody tr:nth-child(even){background:#F7FBF9}
+.ta-qt-section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 8px}
+.ta-qt-section-head b{font-size:13.5px;color:#0D4E31}
+.ta-qt-items{display:grid;gap:10px;margin-bottom:12px}
+.ta-qt-item{background:#F8FAF9;border:1px solid #DCE7E1;border-radius:12px;padding:12px}
+.ta-qt-item-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px dashed #D1E2D8;font-size:12.5px;color:#0D4E31}
+html[dir=rtl] .ta-matrix th,html[dir=rtl] .ta-matrix td,html[dir=rtl] .ta-pl-table th,html[dir=rtl] .ta-pl-table td{text-align:right}
+html[dir=rtl] .xpic-log-row span{margin-left:0;margin-right:6px}
