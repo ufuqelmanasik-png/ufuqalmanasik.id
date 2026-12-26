@@ -457,7 +457,7 @@
     const contact=getTransportContact();
     const vs=CMS.vehicles||[], rs=(CMS.routes||[]).filter(r=>plState.selectedRoutes.includes(r.id)), tp=CMS.transportPrices||{};
     if(!rs.length){toast('Pilih minimal 1 rute untuk dicetak.');return;}
-    const logoUrl=location.origin+'/assets/img/brand-logo.webp';
+    const logoUrl=location.origin+'/assets/img/logo-lockup.png';
     const useLandscape=vs.length>=5;
     const routeW=vs.length>=6?22:(vs.length>=4?26:32);
     const vehW=vs.length?((100-routeW)/vs.length).toFixed(2):'15';
@@ -465,8 +465,7 @@
     const body=`
       <div class="hero-band"><div class="hero-band-in">
         <div class="lh-brand">
-          <div class="lh-logo"><img src="${esc(logoUrl)}" alt="Ufuq Almanasik"></div>
-          <div><h1>${esc(L.company)}</h1><span class="ar">${esc(L.companyAr)}</span><span class="tag">Makkah · Madinah · Jeddah</span></div>
+          <img class="lh-lockup" src="${esc(logoUrl)}" alt="Ufuq Almanasik">
         </div>
         <div class="lh-meta">
           <div><b>${esc(L.date)}:</b> ${esc(fmtDate(new Date().toISOString()))}</div>
@@ -665,7 +664,7 @@
     const L=TR_DOC[q.lang]||TR_DOC.id;
     const tot=computeQuoteTotals(q);
     const contact=getTransportContact();
-    const logoUrl=location.origin+'/assets/img/brand-logo.webp';
+    const logoUrl=location.origin+'/assets/img/logo-lockup.png';
     const rows=(q.items||[]).map((raw,i)=>{
       const it=resolveQuoteItemLabels(raw);
       return `<tr>
@@ -680,8 +679,7 @@
     const body=`
       <div class="hero-band"><div class="hero-band-in">
         <div class="lh-brand">
-          <div class="lh-logo"><img src="${esc(logoUrl)}" alt="Ufuq Almanasik"></div>
-          <div><h1>${esc(L.company)}</h1><span class="ar">${esc(L.companyAr)}</span><span class="tag">Makkah · Madinah · Jeddah</span></div>
+          <img class="lh-lockup" src="${esc(logoUrl)}" alt="Ufuq Almanasik">
         </div>
         <div class="lh-meta">
           <div><b>${esc(L.docNo)}:</b> ${esc(q.quoteNo)}</div>

@@ -104,15 +104,16 @@
         .no-print button{padding:8px 14px;border-radius:9px;border:1px solid #136942;background:linear-gradient(135deg,#0D4E31,#136942);color:#fff;font:700 12px inherit;cursor:pointer}
         .no-print button.ghost{background:#fff;color:#0D4E31}
         .doc{max-width:${maxW};margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 16px 40px -14px rgba(7,43,30,.22);border:1px solid #D5E6DD}
-        .hero-band{background:linear-gradient(135deg,#072B1E 0%,#0D4E31 52%,#136942 100%);color:#fff;padding:${landscape?'14px 18px':'18px 22px'};position:relative;border-bottom:4px solid #D99A1E}
+        .hero-band{background:linear-gradient(135deg,#052117 0%,#0A3D28 52%,#115B3A 100%);color:#fff;padding:${landscape?'12px 18px':'16px 22px'};position:relative;border-bottom:4px solid #D99A1E}
         .hero-band-in{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
         .lh-brand{display:flex;align-items:center;gap:12px}
+        .lh-lockup{height:${landscape?'56px':'66px'};width:auto;max-width:${landscape?'260px':'300px'};object-fit:contain;display:block;filter:drop-shadow(0 3px 8px rgba(0,0,0,.38))}
         .lh-logo{width:${landscape?'46px':'54px'};height:${landscape?'46px':'54px'};background:#fff;border-radius:12px;padding:4px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(240,182,63,.65);flex:0 0 auto}
         .lh-logo img{width:100%;height:100%;object-fit:contain}
         .lh-brand h1{margin:0;font-size:${landscape?'16px':'18px'};font-weight:800;letter-spacing:.03em;color:#fff}
         .lh-brand .ar{display:block;font-family:'Amiri','Geeza Pro',serif;font-size:${landscape?'13px':'14.5px'};color:#F7D07A;font-weight:700;margin-top:1px}
         .lh-brand .tag{display:block;font-size:10px;color:rgba(255,255,255,.8);letter-spacing:.04em;text-transform:uppercase;margin-top:2px}
-        .lh-meta{text-align:${dir==='rtl'?'left':'right'};font-size:11px;color:rgba(255,255,255,.92);line-height:1.5}
+        .lh-meta{text-align:${dir==='rtl'?'left':'right'};font-size:11px;color:rgba(255,255,255,.92);line-height:1.55;border-${dir==='rtl'?'right':'left'}:1.5px solid rgba(240,182,63,.4);padding-${dir==='rtl'?'right':'left'}:14px}
         .lh-meta b{color:#F7D07A}
         .title-ribbon{background:#F3F8F5;border-bottom:1px solid #D7E7DE;padding:${landscape?'10px 18px':'12px 22px'};display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
         .title-ribbon h2{margin:0;font-size:${landscape?'14px':'15.5px'};font-weight:800;color:#0D4E31;letter-spacing:.02em}
@@ -222,7 +223,7 @@
     const inv=normalizeInvoice(o);
     const sisa=Math.max(0,inv.total-inv.paid);
     const contact=siteContact();
-    const logoUrl=location.origin+'/assets/img/brand-logo.webp';
+    const logoUrl=location.origin+'/assets/img/logo-lockup.png';
     const badgeCls=inv.status==='paid'?'paid':(inv.status==='unpaid'||inv.status==='partial'?'unpaid':'');
     const items=(inv.items&&inv.items.length)?inv.items:[{label:o.service||'Layanan Ufuq Almanasik',qty:1,unitPrice:inv.total,total:inv.total}];
     const rows=items.map((it,i)=>`<tr>
@@ -237,8 +238,7 @@
     const bodyHtml=`
       <div class="hero-band"><div class="hero-band-in">
         <div class="lh-brand">
-          <div class="lh-logo"><img src="${esc(logoUrl)}" alt="Ufuq Almanasik"></div>
-          <div><h1>UFUQ ALMANASIK</h1><span class="ar">شركة أفق المناسك للخدمات التجارية</span><span class="tag">Layanan Haji · Umroh · Tanah Suci</span></div>
+          <img class="lh-lockup" src="${esc(logoUrl)}" alt="Ufuq Almanasik">
         </div>
         <div class="lh-meta">
           <div><b>No. Invoice:</b> ${esc(inv.no)}</div>
@@ -377,7 +377,7 @@
 
   function printPriceRevisionPdf(o, rev){
     const contact=siteContact();
-    const logoUrl=location.origin+'/assets/img/brand-logo.webp';
+    const logoUrl=location.origin+'/assets/img/logo-lockup.png';
     const diff=rev.revisedAmount-rev.originalAmount;
     const diffStr=(diff>=0?'+':'-')+fmtMoney(Math.abs(diff),rev.currency);
     const validUntil=new Date(Date.now()+(Math.max(1,Number(rev.validDays)||3)*86400000)).toISOString();
@@ -386,8 +386,7 @@
     const bodyHtml=`
       <div class="hero-band"><div class="hero-band-in">
         <div class="lh-brand">
-          <div class="lh-logo"><img src="${esc(logoUrl)}" alt="Ufuq Almanasik"></div>
-          <div><h1>UFUQ ALMANASIK</h1><span class="ar">شركة أفق المناسك للخدمات التجارية</span><span class="tag">Penawaran &amp; Konfirmasi Harga Resmi</span></div>
+          <img class="lh-lockup" src="${esc(logoUrl)}" alt="Ufuq Almanasik">
         </div>
         <div class="lh-meta">
           <div><b>No. Penawaran:</b> ${esc(rev.docNo)}</div>
@@ -494,12 +493,11 @@
 
   function printAssignmentPdf(o, asg){
     const contact=siteContact();
-    const logoUrl=location.origin+'/assets/img/brand-logo.webp';
+    const logoUrl=location.origin+'/assets/img/logo-lockup.png';
     const bodyHtml=`
       <div class="hero-band"><div class="hero-band-in">
         <div class="lh-brand">
-          <div class="lh-logo"><img src="${esc(logoUrl)}" alt="Ufuq Almanasik"></div>
-          <div><h1>UFUQ ALMANASIK</h1><span class="ar">شركة أفق المناسك للخدمات التجارية</span><span class="tag">Operasional Lapangan · Indonesia – Makkah – Madinah</span></div>
+          <img class="lh-lockup" src="${esc(logoUrl)}" alt="Ufuq Almanasik">
         </div>
         <div class="lh-meta">
           <div><b>No. Surat Tugas:</b> ${esc(asg.docNo)}</div>

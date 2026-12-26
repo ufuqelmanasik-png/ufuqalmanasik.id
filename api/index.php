@@ -533,6 +533,132 @@ function ufuq_action_save_transport_catalog(): void {
     }
 }
 
+function ufuq_action_save_division_catalog(): void {
+    $u = ufuq_require_user();
+    $in = ufuq_body();
+    $div = trim((string)($in['division'] ?? ''));
+    if (!in_array($div, ['hotel', 'tour', 'package'], true)) {
+        ufuq_fail('Bidang katalog tidak didukung.', 400, 'bad_division');
+    }
+    if ($u['role'] !== 'super_admin' && (string)($u['division'] ?? '') !== $div) {
+        ufuq_fail('Hanya Super Admin atau PIC bidang terkait yang dapat memperbarui katalog ini.', 403, 'forbidden');
+    }
+
+    $patch = [];
+    if ($div === 'hotel') {
+        $raw = $in['hotels'] ?? null;
+        if (!is_array($raw)) ufuq_fail('Data katalog hotel wajib disertakan.', 400, 'bad_input');
+        $list = [];
+        foreach ($raw as $h) {
+            if (!is_array($h)) continue;
+            $name = trim((string)($h['name'] ?? ''));
+            if ($name === '') continue;
+            $city = strtolower(trim((string)($h['city'] ?? 'makkah'))) === 'madinah' ? 'madinah' : 'makkah';
+            $id = trim((string)($h['id'] ?? ''));
+            if ($id === '' || !preg_match('/^[A-Za-z0-9_-]{2,40}$/', $id)) $id = 'h-' . substr(md5($city . $name . count($list)), 0, 8);
+            $item = [
+                'id' => $id,
+                'city' => $city,
+                'name' => mb_substr($name, 0, 140),
+                'star' => max(1, min(5, (int)($h['star'] ?? 4))),
+                'distance' => mb_substr(trim((string)($h['distance'] ?? '')), 0, 120),
+                'note' => mb_substr(trim((string)($h['note'] ?? '')), 0, 240),
+                'double' => max(0, (int)($h['double'] ?? 0)),
+                'triple' => max(0, (int)($h['triple'] ?? 0)),
+                'quad' => max(0, (int)($h['quad'] ?? 0)),
+            ];
+            if (!empty($h['_custom'])) $item['_custom'] = true;
+            if (isset($h['_i18n']) && is_array($h['_i18n'])) $item['_i18n'] = $h['_i18n'];
+            $list[] = $item;
+        }
+        $patch['hotels'] = $list;
+    } elseif ($div === 'tour') {
+        $raw = $in['tours'] ?? null;
+        if (!is_array($raw)) ufuq_fail('Data katalog city tour wajib disertakan.', 400, 'bad_input');
+        $list = [];
+        foreach ($raw as $t) {
+            if (!is_array($t)) continue;
+            $name = trim((string)($t['name'] ?? ''));
+            if ($name === '') continue;
+            $id = trim((string)($t['id'] ?? ''));
+            if ($id === '' || !preg_match('/^[A-Za-z0-9_-]{2,40}$/', $id)) $id = 't-' . substr(md5($name . count($list)), 0, 8);
+            $item = [
+                'id' => $id,
+                'name' => mb_substr($name, 0, 160),
+                'price' => max(0, (int)($t['price'] ?? 0)),
+            ];
+            if (!empty($t['_custom'])) $item['_custom'] = true;
+            if (isset($t['_i18n']) && is_array($t['_i18n'])) $item['_i18n'] = $t['_i18n'];
+            $list[] = $item;
+        }
+        $patch['tours'] = $list;
+    } elseif ($div === 'package') {
+        $raw = $in['schedule'] ?? null;
+        if (!is_array($raw)) ufuq_fail('Data jadwal keberangkatan & kuota wajib disertakan.', 400, 'bad_input');
+        $list = [];
+        foreach ($raw as $s) {
+            if (!is_array($s)) continue;
+            $pkg = trim((string)($s['pkg'] ?? ''));
+            $date = trim((string)($s['date'] ?? ''));
+            if ($pkg === '' && $date === '') continue;
+            $id = trim((string)($s['id'] ?? ''));
+            if ($id === '' || !preg_match('/^[A-Za-z0-9_-]{2,40}$/', $id)) $id = 'sc-' . substr(md5($pkg . $date . count($list)), 0, 8);
+            $quota = max(0, (int)($s['quota'] ?? 45));
+            $seat = max(0, min($quota > 0 ? $quota : 999, (int)($s['seat'] ?? $quota)));
+            $item = [
+                'id' => $id,
+                'pkg' => mb_substr($pkg, 0, 160),
+                'date' => mb_substr($date, 0, 60),
+                'quota' => $quota,
+                'seat' => $seat,
+                'quad' => max(0, (int)($s['quad'] ?? 0)),
+                'triple' => max(0, (int)($s['triple'] ?? 0)),
+                'double' => max(0, (int)($s['double'] ?? 0)),
+            ];
+            if (!empty($s['_custom'])) $item['_custom'] = true;
+            $list[] = $item;
+        }
+        $patch['schedule'] = $list;
+    }
+
+    $pdo = ufuq_pdo();
+    $pdo->beginTransaction();
+    try {
+        $lock = ufuq_is_sqlite() ? '' : ' FOR UPDATE';
+        $st = $pdo->prepare('SELECT state_json, version FROM ufuq_state WHERE state_key = ?' . $lock);
+        $st->execute(['cms']);
+        $row = $st->fetch();
+        $cms = $row ? json_decode((string)$row['state_json'], true) : null;
+        if (!is_array($cms)) {
+            $seedFile = __DIR__ . '/cms_seed.json';
+            $cms = is_file($seedFile) ? (json_decode((string)file_get_contents($seedFile), true) ?: []) : [];
+        }
+        foreach ($patch as $k => $v) {
+            $cms[$k] = $v;
+        }
+        $cms['updatedAt'] = ufuq_now();
+        $json = json_encode($cms, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($json === false || strlen($json) > UFUQ_MAX_STATE) {
+            $pdo->rollBack();
+            ufuq_fail('Data katalog bidang terlalu besar.', 413, 'too_large');
+        }
+        if ($row) {
+            $ver = (int)$row['version'] + 1;
+            $pdo->prepare('UPDATE ufuq_state SET state_json = ?, version = ?, updated_at = ? WHERE state_key = ?')
+                ->execute([$json, $ver, ufuq_now(), 'cms']);
+        } else {
+            $ver = 1;
+            $pdo->prepare('INSERT INTO ufuq_state (state_key, state_json, version, updated_at) VALUES (?, ?, ?, ?)')
+                ->execute(['cms', $json, $ver, ufuq_now()]);
+        }
+        $pdo->commit();
+        ufuq_reply(['ok' => true, 'version' => $ver, 'division' => $div, 'data' => $patch]);
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $e;
+    }
+}
+
 function ufuq_action_create_order(): void {
     $in = ufuq_body();
     $order = $in['order'] ?? null;
@@ -795,6 +921,7 @@ try {
         case 'save_orders':
         case 'save_drafts': ufuq_action_save_state(); break;
         case 'save_transport_catalog': ufuq_action_save_transport_catalog(); break;
+        case 'save_division_catalog': ufuq_action_save_division_catalog(); break;
         case 'create_order': ufuq_action_create_order(); break;
         case 'track': ufuq_action_track(); break;
         case 'user_create':

@@ -771,9 +771,15 @@ function renderAdmin(){
   if(tqTab)tqTab.style.display=isTrans?'':'none';
   const pitchTab=$('#adminPitchTab');
   if(pitchTab)pitchTab.style.display=(superAdmin||u.division==='investment')?'':'none';
+  const hubTabs={hotel:'#adminHotelHubTab',visa:'#adminVisaHubTab',package:'#adminPackageHubTab',tour:'#adminTourHubTab',finance:'#adminFinanceHubTab',customer_service:'#adminCsHubTab',content:'#adminContentHubTab'};
+  Object.entries(hubTabs).forEach(([div,sel])=>{const el=$(sel);if(el)el.style.display=(superAdmin||u.division===div)?'':'none';});
   if(demo)demo.style.display=superAdmin?'':'none';
   if((atab==='transport_pricing'||atab==='transport_quote')&&!isTrans)atab='pending';
   if(atab==='invest_pitch'&&!(superAdmin||u.division==='investment'))atab='pending';
+  if(atab.startsWith('hub_')){
+    const hd=atab.slice(4);
+    if(!hubTabs[hd]||!(superAdmin||u.division===hd))atab='pending';
+  }
   $$('.admin-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.atab===atab));
   
   if(atab==='linked'){renderLinkedOrders();return;}
@@ -782,6 +788,10 @@ function renderAdmin(){
   if(atab==='drafts'){renderDrafts();return;}
   if(atab==='ai_queue'){renderAiQueue();return;}
   if(atab==='invest_pitch'){if(typeof renderInvestPitchKit==='function')renderInvestPitchKit();return;}
+  if(atab.startsWith('hub_')){
+    const hd=atab.slice(4);
+    if(window.UFUQ_PIC_HUBS&&typeof window.UFUQ_PIC_HUBS[hd]==='function'){window.UFUQ_PIC_HUBS[hd]();return;}
+  }
   const list=atab==='all'?base:base.filter(o=>o.status===atab);
   const wrap=$('#orderList');
   if(!list.length){
@@ -825,8 +835,13 @@ function orderCardHtml(o,opts={}){
   ].filter(Boolean).join(''):'';
   const linkedDivs=orderLinkedDivisions(o);
   const th=(o.handoffs&&o.handoffs.transport)||null;
+  const hh=(o.handoffs&&o.handoffs.hotel)||null;
+  const vh=(o.handoffs&&o.handoffs.visa)||null;
+  const trh=(o.handoffs&&o.handoffs.tour)||null;
+  const hdh=(o.handoffs&&o.handoffs.handling)||null;
+  const hLbl=(window.UFUQ_HANDOFF_LABELS)||{HOTEL_STATES:{},VISA_STATES:{},TOUR_STATES:{}};
   const tb=o.transportBrief||null;
-  const hasXpic=linkedDivs.length>0||o.source==='kalkulator'||!!th||!!tb;
+  const hasXpic=linkedDivs.length>0||o.source==='kalkulator'||!!th||!!hh||!!vh||!!trh||!!hdh||!!tb;
   const xpicStrip=hasXpic?`<div class="xpic-strip">
     <div class="xpic-pills">
       <span class="xpic-pill src">Sumber: ${esc(orderSourceLabel(o))}</span>
@@ -835,6 +850,10 @@ function orderCardHtml(o,opts={}){
     </div>
     ${tb?`<div class="xpic-brief">${tb.days?`<span>Durasi: <b>${esc(String(tb.days))} hari</b> (Makkah ${esc(String(tb.makkahNights||0))}M · Madinah ${esc(String(tb.madinahNights||0))}M)</span>`:''}${tb.budgetSar?`<span>Est. Transport: <b>${fmtSAR(tb.budgetSar)}</b></span>`:''}${tb.routeName?`<span>Rute: <b>${esc(tb.routeName)}</b></span>`:''}${tb.hotels?`<span>Hotel: <b>${esc(tb.hotels)}</b></span>`:''}${Array.isArray(tb.tours)&&tb.tours.length?`<span>City Tour: <b>${esc(tb.tours.join(', '))}</b></span>`:''}</div>`:''}
     ${th?`<div class="xpic-handoff st-${esc(th.status||'menunggu_cek')}"><div><b>Status PIC Transportasi: ${esc(transportHandoffLabel(th.status))}</b>${th.vehicleName?' · Armada: '+esc(th.vehicleName):''}${th.vendorSar?' · Tarif Final: '+fmtSAR(th.vendorSar):''}${th.driverInfo?' · Supir/Armada: '+esc(th.driverInfo):''}${th.quoteNo?' · Penawaran: '+esc(th.quoteNo)+(th.quoteTotalSar?' ('+fmtSAR(th.quoteTotalSar)+')':''):''}</div>${th.note?`<div class="xpic-handoff-note">Catatan Transportasi: ${esc(th.note)}</div>`:''}<small>Diperbarui ${th.updatedAt?esc(fmtDT(th.updatedAt)):'—'}${th.updatedBy?' oleh '+esc(th.updatedBy):''}</small></div>`:''}
+    ${hh?`<div class="xpic-handoff st-${esc(hh.status||'menunggu')}"><div><b>Status PIC Hotel: ${esc(hLbl.HOTEL_STATES[hh.status]||hh.status||'Menunggu')}</b>${hh.hotelMakkah?' · Makkah: '+esc(hh.hotelMakkah):''}${hh.hotelMadinah?' · Madinah: '+esc(hh.hotelMadinah):''}${hh.rooms?' · Kamar: '+esc(hh.rooms):''}${hh.timeLimit?' · Time Limit: '+esc(hh.timeLimit):''}</div>${hh.note?`<div class="xpic-handoff-note">Catatan Hotel: ${esc(hh.note)}</div>`:''}<small>Diperbarui ${hh.updatedAt?esc(fmtDT(hh.updatedAt)):'—'}${hh.updatedBy?' oleh '+esc(hh.updatedBy):''}</small></div>`:''}
+    ${vh?`<div class="xpic-handoff st-${esc(vh.status||'menunggu_berkas')}"><div><b>Status PIC Visa: ${esc(hLbl.VISA_STATES[vh.status]||vh.status||'Menunggu Berkas')}</b>${vh.providerRef?' · Ref: '+esc(vh.providerRef):''}${vh.passportOk?' · Paspor OK':''}${vh.vaksinOk?' · Vaksin OK':''}</div>${vh.note?`<div class="xpic-handoff-note">Catatan Visa: ${esc(vh.note)}</div>`:''}<small>Diperbarui ${vh.updatedAt?esc(fmtDT(vh.updatedAt)):'—'}${vh.updatedBy?' oleh '+esc(vh.updatedBy):''}</small></div>`:''}
+    ${trh?`<div class="xpic-handoff st-${esc(trh.status||'direncanakan')}"><div><b>Status PIC City Tour: ${esc(hLbl.TOUR_STATES[trh.status]||trh.status||'Direncanakan')}</b>${trh.destinations?' · Destinasi: '+esc(trh.destinations):''}${trh.guideName?' · Muthawwif: '+esc(trh.guideName):''}${trh.tourDate?' · Tgl: '+esc(trh.tourDate):''}</div>${trh.note?`<div class="xpic-handoff-note">Catatan City Tour: ${esc(trh.note)}</div>`:''}<small>Diperbarui ${trh.updatedAt?esc(fmtDT(trh.updatedAt)):'—'}${trh.updatedBy?' oleh '+esc(trh.updatedBy):''}</small></div>`:''}
+    ${hdh?`<div class="xpic-handoff st-${esc(hdh.status||'dijadwalkan')}"><div><b>Status PIC Handling/CS: ${esc(hdh.status||'Dijadwalkan')}</b>${hdh.picField?' · Petugas: '+esc(hdh.picField):''}${hdh.specialNeeds?' · Khusus: '+esc(hdh.specialNeeds):''}</div>${hdh.note?`<div class="xpic-handoff-note">Catatan Handling: ${esc(hdh.note)}</div>`:''}<small>Diperbarui ${hdh.updatedAt?esc(fmtDT(hdh.updatedAt)):'—'}${hdh.updatedBy?' oleh '+esc(hdh.updatedBy):''}</small></div>`:''}
   </div>`:'';
   const vehOpts=`<option value="">— Pilih rekomendasi armada —</option>`+(VEHICLES||[]).map(v=>`<option value="${esc(v.id)}"${th&&th.vehicleId===v.id?' selected':''}>${esc(v.name)} (${v.pax} kursi)</option>`).join('');
   const thStateOpts=Object.entries(TRANSPORT_HANDOFF_STATES).map(([k,l])=>`<option value="${k}"${(th&&th.status===k)?' selected':''}>${esc(l)}</option>`).join('');
