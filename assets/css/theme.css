@@ -504,3 +504,18 @@ html[dir=rtl] .order.is-linked-card{border-left:1px solid var(--ufuq-border);bor
 .ta-qt-item-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px dashed #D1E2D8;font-size:12.5px;color:#0D4E31}
 html[dir=rtl] .ta-matrix th,html[dir=rtl] .ta-matrix td,html[dir=rtl] .ta-pl-table th,html[dir=rtl] .ta-pl-table td{text-align:right}
 html[dir=rtl] .xpic-log-row span{margin-left:0;margin-right:6px}
+
+/* === Suite Dokumen Operasional (Invoice, Revisi Penawaran, Surat Penugasan) === */
+.doc-rev-banner{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border-radius:12px;background:#FFFDF5;border:1px solid #F0D9A6;border-left:4px solid #D99A1E;font-size:12px;color:#3F2B04}
+.doc-rev-banner.agreed{background:#EEF8F2;border-color:#BCE0CC;border-left-color:#136942;color:#0D4E31}
+.doc-rev-st{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;background:#FEF3C7;color:#92400E}
+.doc-rev-banner.agreed .doc-rev-st{background:#D1FAE5;color:#065F46}
+.doc-rev-note{margin-top:3px;font-size:11.5px;color:#586B61}
+.doc-asg-strip{margin:8px 0;padding:10px 12px;border-radius:12px;background:#F4FAF7;border:1px solid #D4E6DC;display:grid;gap:7px}
+.doc-asg-head b{font-size:12px;color:#0D4E31}
+.doc-asg-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;background:#fff;border:1px solid #E0ECE5;font-size:12px}
+.doc-asg-row span{color:#52685E;font-size:11.5px}
+.doc-asg-row small{display:block;color:#64748B;font-size:11px;margin-top:2px}
+.doc-asg-btns{display:flex;gap:6px;flex-wrap:wrap}
+.ufuq-doc-modal{max-width:640px!important}
+

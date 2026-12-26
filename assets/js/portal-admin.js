@@ -813,6 +813,16 @@ function orderCardHtml(o,opts={}){
   const stageOpts=canInvPitch?LEAD_STAGES.map(st=>`<option value="${st.id}"${curStage===st.id?' selected':''}>Tahap: ${esc(st.label)}</option>`).join(''):'';
   const invLeadControls=canInvPitch?`<button type="button" class="btn btn-primary btn-sm" data-make-proposal="${esc(o.id)}">Buat Proposal untuk Investor Ini</button><select class="lead-stage-select" data-lead-stage="${esc(o.id)}" aria-label="Tahap prospek investor">${stageOpts}</select>`:'';
   const transQuoteBtn=canTransCoord?`<button type="button" class="btn btn-gold btn-sm" data-make-transport-quote="${esc(o.id)}">Buat Surat Penawaran</button>`:'';
+  const canDocOp=canStatus||canInv||canTransCoord||!!opts.linkedMode;
+  const docRev=o.priceRevision||null;
+  const docAsgs=Array.isArray(o.assignments)?o.assignments:[];
+  const revBanner=docRev?`<div class="doc-rev-banner${docRev.status==='agreed'?' agreed':''}"><div><b>Penawaran / Revisi Harga (${esc(docRev.docNo)})</b> · ${fmtMoney(docRev.originalAmount,docRev.currency)} &rarr; <b>${fmtMoney(docRev.revisedAmount,docRev.currency)}</b> · <span class="doc-rev-st">${docRev.status==='agreed'?'Disetujui Pemesan':'Menunggu Konfirmasi Pemesan'}</span><div class="doc-rev-note">${esc(docRev.reason||'')}</div></div>${canDocOp?`<button type="button" class="btn btn-ghost btn-sm" data-doc-rev-open="${esc(o.id)}">Edit / Cetak</button>`:''}</div>`:'';
+  const asgStrip=docAsgs.length?`<div class="doc-asg-strip"><div class="doc-asg-head"><b>Surat Penugasan Lapangan (${docAsgs.length})</b></div>${docAsgs.map(a=>`<div class="doc-asg-row"><div><b>${esc(a.docNo)}</b> · ${esc(a.staffName)} <span>(${esc(a.staffRole)} · ${esc(divisionLabel(a.division))})</span><small>${esc(a.schedule||'—')}${a.location?' · '+esc(a.location):''}</small></div><div class="doc-asg-btns"><button type="button" class="btn btn-ghost btn-sm" data-doc-asg-pdf="${esc(a.docNo)}" data-order-id="${esc(o.id)}">PDF</button><button type="button" class="btn btn-gold btn-sm" data-doc-asg-wa="${esc(a.docNo)}" data-order-id="${esc(o.id)}">WA Petugas</button></div></div>`).join('')}</div>`:'';
+  const picDocControls=canDocOp?[
+    o.status==='pending'?`<button type="button" class="btn btn-gold btn-sm" data-doc-rev-open="${esc(o.id)}">Penawaran / Revisi Harga</button>`:'',
+    o.status==='approved'?`<button type="button" class="btn btn-primary btn-sm" data-doc-inv-pdf="${esc(o.id)}">PDF Invoice</button><button type="button" class="btn btn-gold btn-sm" data-doc-inv-wa="${esc(o.id)}">Kirim Invoice WA</button>`:'',
+    o.status!=='rejected'?`<button type="button" class="btn btn-ghost btn-sm" data-doc-asg-open="${esc(o.id)}">Surat Penugasan</button>`:''
+  ].filter(Boolean).join(''):'';
   const linkedDivs=orderLinkedDivisions(o);
   const th=(o.handoffs&&o.handoffs.transport)||null;
   const tb=o.transportBrief||null;
@@ -852,6 +862,8 @@ function orderCardHtml(o,opts={}){
       <div style="text-align:right"><span class="status ${o.status}">${esc(statusLabel(o.status))}</span><br><span class="division-badge" style="margin-top:5px">${esc(divisionLabel(o.division))}</span>${isInvLead?`<br><span class="lead-stage-badge stage-${esc(curStage)}">Prospek: ${esc(leadStageLabel(curStage))}</span>`:''}</div>
     </div>
     ${xpicStrip}
+    ${revBanner}
+    ${asgStrip}
     <div class="order-meta">
       <div><b>Layanan</b>${esc(o.service)}</div>
       <div><b>Paket</b>${esc(o.pkg||'—')}</div>
@@ -860,7 +872,7 @@ function orderCardHtml(o,opts={}){
     </div>
     <div class="inv-summary"><div><span>Invoice</span><b>${esc(inv.no)}</b></div><div><span>Status</span><b>${esc(invoiceStatusLabel(inv.status))}</b></div><div><span>Total</span><b>${fmtMoney(inv.total,inv.currency)}</b></div><div><span>Dibayar</span><b>${fmtMoney(inv.paid,inv.currency)}</b></div><div><span>Sisa</span><b>${fmtMoney(Math.max(0,inv.total-inv.paid),inv.currency)}</b></div><div><span>Jatuh tempo</span><b>${inv.due?esc(fmtDate(inv.due)):'—'}</b></div></div>
     <p style="font-size:12.5px;color:var(--muted);margin-top:8px"><b>${isInvLead?'Ringkasan minat investor':'Catatan jemaah'}:</b> ${esc(o.note||'—')}</p>
-    <div class="order-actions">${invLeadControls}${transQuoteBtn}${canStatus?(o.status==='pending'?`<button type="button" class="btn btn-primary btn-sm" data-set="${esc(o.id)}" data-st="approved">Setujui</button><button type="button" class="btn btn-ghost btn-sm" data-set="${esc(o.id)}" data-st="rejected" style="color:var(--red)">Tolak</button>`:`<button type="button" class="btn btn-ghost btn-sm" data-set="${esc(o.id)}" data-st="pending">Kembalikan ke Menunggu</button>`):''}</div>
+    <div class="order-actions">${invLeadControls}${transQuoteBtn}${picDocControls}${canStatus?(o.status==='pending'?`<button type="button" class="btn btn-primary btn-sm" data-set="${esc(o.id)}" data-st="approved">Setujui</button><button type="button" class="btn btn-ghost btn-sm" data-set="${esc(o.id)}" data-st="rejected" style="color:var(--red)">Tolak</button>`:`<button type="button" class="btn btn-ghost btn-sm" data-set="${esc(o.id)}" data-st="pending">Kembalikan ke Menunggu</button>`):''}</div>
     <details class="order-tools"${opts.linkedMode?' open':''}><summary>${opts.linkedMode?'Koordinasi Lintas PIC, armada &amp; detail':'Kelola order, koordinasi PIC, update &amp; invoice'}</summary><div class="tools-body">
       ${superAdmin?`<div class="field" style="margin:0"><label>Bidang PIC</label><select data-order-division="${esc(o.id)}">${DIVISIONS.map(d=>`<option value="${d.id}"${o.division===d.id?' selected':''}>${esc(d.label)}</option>`).join('')}</select></div>`:''}
       ${transCoordBlock}

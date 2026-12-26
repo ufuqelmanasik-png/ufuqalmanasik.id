@@ -442,50 +442,13 @@
     return lines.join('\n');
   }
 
-  function openPrintWindow(title,htmlBody,dir){
-    const w=window.open('','_blank','width=960,height=780');
-    if(!w){toast('Izinkan pop-up browser untuk mencetak PDF.');return;}
-    w.document.open();
-    w.document.write(`<!DOCTYPE html><html lang="${dir==='rtl'?'ar':'id'}" dir="${dir}"><head><meta charset="UTF-8"><title>${esc(title)}</title>
-      <style>
-        *{box-sizing:border-box}
-        body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:#102A1E;margin:0;padding:24px;background:#fff;line-height:1.48;font-size:12.5px}
-        .doc{max-width:820px;margin:0 auto}
-        .letterhead{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:14px;border-bottom:3px solid #136942;margin-bottom:16px}
-        .lh-brand{display:flex;align-items:center;gap:12px}
-        .lh-brand img{width:54px;height:54px;object-fit:contain;border-radius:10px;border:1px solid #D5E5DC;padding:3px;background:#fff}
-        .lh-brand h1{margin:0;font-size:18px;color:#0D4E31;letter-spacing:.02em}
-        .lh-brand .ar{font-size:13px;color:#8A5B00;font-weight:700;display:block;margin-top:2px}
-        .lh-meta{text-align:${dir==='rtl'?'left':'right'};font-size:11.5px;color:#475E54}
-        .doc-title{background:linear-gradient(135deg,#0D4E31,#136942);color:#fff;padding:12px 16px;border-radius:12px;margin-bottom:14px}
-        .doc-title h2{margin:0;font-size:16px;letter-spacing:.02em}
-        .doc-title p{margin:3px 0 0;font-size:12px;opacity:.88}
-        .meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;background:#F6FAF7;border:1px solid #DCE8E1;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px}
-        .meta-grid div span{display:block;font-size:10.5px;color:#5B7066;text-transform:uppercase}
-        .meta-grid div b{color:#0D4E31}
-        table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:11.5px}
-        th,td{border:1px solid #D3E2DA;padding:7px 8px;text-align:${dir==='rtl'?'right':'left'};vertical-align:top}
-        th{background:#EDF6F1;color:#0D4E31;font-weight:700}
-        td.num,th.num{text-align:${dir==='rtl'?'left':'right'};white-space:nowrap}
-        .totals{margin-top:8px;margin-${dir==='rtl'?'right':'left'}:auto;width:320px;max-width:100%;border:1px solid #CBE0D5;border-radius:10px;overflow:hidden}
-        .totals-row{display:flex;justify-content:space-between;padding:7px 12px;border-bottom:1px solid #E4EFE9;font-size:12px}
-        .totals-row.grand{background:#0D4E31;color:#fff;font-weight:800;font-size:13.5px;border-bottom:0}
-        .totals-row.dp{background:#FEF7E6;color:#7C5006;font-weight:700;border-bottom:0}
-        .box{background:#F9FBFA;border:1px solid #E1ECE6;border-radius:10px;padding:10px 13px;margin-top:10px;font-size:12px}
-        .box b{display:block;color:#0D4E31;margin-bottom:4px}
-        .sign{margin-top:22px;display:flex;justify-content:flex-end}
-        .sign-box{text-align:center;min-width:220px}
-        .sign-line{height:48px;border-bottom:1px solid #9EB5A9;margin-bottom:6px}
-        .no-print{margin-bottom:14px;display:flex;gap:8px;justify-content:flex-end}
-        .no-print button{padding:8px 14px;border-radius:8px;border:1px solid #136942;background:#136942;color:#fff;font-weight:700;cursor:pointer}
-        @media print{body{padding:0}.no-print{display:none!important}@page{size:A4;margin:12mm}}
-      </style></head><body>
-      <div class="doc">
-        <div class="no-print"><button type="button" onclick="window.print()">Cetak / Simpan PDF</button></div>
-        ${htmlBody}
-      </div></body></html>`);
-    w.document.close();
-    setTimeout(()=>{try{w.focus();w.print();}catch(_e){}},260);
+  function fmtStackedPriceCell(sar,mode){
+    const s=Math.max(0,Math.round(Number(sar)||0));
+    if(!s)return '<span class="pl-idr">—</span>';
+    const idr=Math.round(s*(Number(KURS_SAR)||4250));
+    if(mode==='sar')return '<span class="pl-sar">'+esc(fmtSAR(s))+'</span>';
+    if(mode==='idr')return '<span class="pl-sar">'+esc(fmtRp(idr))+'</span>';
+    return '<span class="pl-sar">'+esc(fmtSAR(s))+'</span><span class="pl-idr">'+esc(fmtRp(idr))+'</span>';
   }
 
   function printPriceListPdf(){
@@ -495,11 +458,15 @@
     const vs=CMS.vehicles||[], rs=(CMS.routes||[]).filter(r=>plState.selectedRoutes.includes(r.id)), tp=CMS.transportPrices||{};
     if(!rs.length){toast('Pilih minimal 1 rute untuk dicetak.');return;}
     const logoUrl=location.origin+'/assets/img/brand-logo.webp';
+    const useLandscape=vs.length>=5;
+    const routeW=vs.length>=6?22:(vs.length>=4?26:32);
+    const vehW=vs.length?((100-routeW)/vs.length).toFixed(2):'15';
+    const colgroup='<colgroup><col style="width:'+routeW+'%">'+vs.map(()=>'<col style="width:'+vehW+'%">').join('')+'</colgroup>';
     const body=`
-      <div class="letterhead">
+      <div class="hero-band"><div class="hero-band-in">
         <div class="lh-brand">
-          <img src="${esc(logoUrl)}" alt="Ufuq Almanasik">
-          <div><h1>${esc(L.company)}</h1><span class="ar">${esc(L.companyAr)}</span></div>
+          <div class="lh-logo"><img src="${esc(logoUrl)}" alt="Ufuq Almanasik"></div>
+          <div><h1>${esc(L.company)}</h1><span class="ar">${esc(L.companyAr)}</span><span class="tag">Makkah · Madinah · Jeddah</span></div>
         </div>
         <div class="lh-meta">
           <div><b>${esc(L.date)}:</b> ${esc(fmtDate(new Date().toISOString()))}</div>
@@ -507,25 +474,35 @@
           ${contact.whatsapp?`<div>WA: ${esc(contact.whatsapp)}</div>`:''}
           ${contact.email?`<div>${esc(contact.email)}</div>`:''}
         </div>
+      </div></div>
+      <div class="title-ribbon">
+        <div><h2>${esc(L.plTitle)}</h2><p>${esc(meta.seasonLabel||L.plSub)}</p></div>
+        <span class="doc-badge">1 SAR = ${esc(fmtRp(KURS_SAR))}</span>
       </div>
-      <div class="doc-title"><h2>${esc(L.plTitle)}</h2><p>${esc(meta.seasonLabel||L.plSub)}</p></div>
-      <div class="meta-grid">
-        <div><span>${esc(L.season)}</span><b>${esc(meta.seasonLabel||'—')}</b></div>
-        <div><span>${esc(L.rateNote)}</span><b>1 SAR = ${esc(fmtRp(KURS_SAR))}</b></div>
-        ${plState.recipient?`<div style="grid-column:1/-1"><span>${esc(L.to)}</span><b>${esc(plState.recipient)}</b></div>`:''}
+      <div class="doc-body">
+        <div class="meta-grid">
+          <div><span>${esc(L.season)}</span><b>${esc(meta.seasonLabel||'—')}</b></div>
+          <div><span>${esc(L.rateNote)}</span><b>1 SAR = ${esc(fmtRp(KURS_SAR))}</b></div>
+          <div><span>${esc(plState.recipient?L.to:L.signRole)}</span><b>${esc(plState.recipient||contact.picName)}</b></div>
+        </div>
+        <div class="tbl-wrap"><table>
+          ${colgroup}
+          <thead><tr><th>${esc(L.route)}</th>${vs.map(v=>`<th class="pl-cell">${esc(v.name)}<small>${v.pax} ${esc(L.seats)}</small></th>`).join('')}</tr></thead>
+          <tbody>${rs.map(r=>`<tr><td class="pl-route">${esc(r.name)}</td>${vs.map(v=>{
+            const sar=tp[v.id+'-'+r.id]||0;
+            return `<td class="pl-cell">${fmtStackedPriceCell(sar,plState.currency)}</td>`;
+          }).join('')}</tr>`).join('')}</tbody>
+        </table></div>
+        <div class="two-boxes">
+          ${meta.inclusions?`<div class="box"><b>${esc(L.incTitle)}</b><div>${esc(meta.inclusions)}</div></div>`:''}
+          ${meta.terms?`<div class="box gold"><b>${esc(L.termsTitle)}</b><div>${esc(meta.terms)}</div></div>`:''}
+        </div>
+        <div class="sign-grid right-only"><div class="sign-box"><div>${esc(L.signTitle)}</div><div class="sign-line"></div><b>${esc(contact.picName)}</b><small>${esc(L.signRole)}</small></div></div>
       </div>
-      <table>
-        <thead><tr><th>${esc(L.route)}</th>${vs.map(v=>`<th class="num">${esc(v.name)}<br><small>${v.pax} ${esc(L.seats)}</small></th>`).join('')}</tr></thead>
-        <tbody>${rs.map(r=>`<tr><td><b>${esc(r.name)}</b></td>${vs.map(v=>{
-          const sar=tp[v.id+'-'+r.id]||0;
-          return `<td class="num">${sar?esc(fmtPriceMode(sar,plState.currency)):'—'}</td>`;
-        }).join('')}</tr>`).join('')}</tbody>
-      </table>
-      ${meta.inclusions?`<div class="box"><b>${esc(L.incTitle)}</b><div>${esc(meta.inclusions)}</div></div>`:''}
-      ${meta.terms?`<div class="box"><b>${esc(L.termsTitle)}</b><div>${esc(meta.terms)}</div></div>`:''}
-      <div class="sign"><div class="sign-box"><div>${esc(L.signTitle)}</div><div class="sign-line"></div><b>${esc(contact.picName)}</b><div style="font-size:11px;color:#5B7066">${esc(L.signRole)}</div></div></div>
     `;
-    openPrintWindow(L.plTitle+' — Ufuq Almanasik',body,L.dir);
+    if(typeof window.ufuqOpenPdfDoc==='function'){
+      window.ufuqOpenPdfDoc({title:L.plTitle+' — Ufuq Almanasik',bodyHtml:body,dir:L.dir,landscape:useLandscape});
+    }
   }
 
   /* ===== TAB 2: GENERATOR SURAT PENAWARAN TRANSPORTASI ===== */
@@ -692,19 +669,19 @@
     const rows=(q.items||[]).map((raw,i)=>{
       const it=resolveQuoteItemLabels(raw);
       return `<tr>
-        <td>${i+1}</td>
-        <td><b>${esc(it.routeName)}</b>${it.note?`<br><small style="color:#5B7066">${esc(it.note)}</small>`:''}</td>
-        <td>${esc(it.vehName)}${it.vehPax?`<br><small>${it.vehPax} ${esc(L.seats)}</small>`:''}</td>
-        <td class="num">${it.qty}</td>
-        <td class="num">${esc(fmtPriceMode(it.unitSar,q.currency))}</td>
-        <td class="num"><b>${esc(fmtPriceMode(it.lineSar,q.currency))}</b></td>
+        <td style="width:6%;text-align:center">${i+1}</td>
+        <td style="width:33%"><b>${esc(it.routeName)}</b>${it.note?`<br><small style="color:#587366">${esc(it.note)}</small>`:''}</td>
+        <td style="width:21%">${esc(it.vehName)}${it.vehPax?`<br><small style="color:#587366">${it.vehPax} ${esc(L.seats)}</small>`:''}</td>
+        <td class="num" style="width:8%">${it.qty}</td>
+        <td class="num" style="width:16%">${fmtStackedPriceCell(it.unitSar,q.currency)}</td>
+        <td class="num" style="width:16%">${fmtStackedPriceCell(it.lineSar,q.currency)}</td>
       </tr>`;
     }).join('');
     const body=`
-      <div class="letterhead">
+      <div class="hero-band"><div class="hero-band-in">
         <div class="lh-brand">
-          <img src="${esc(logoUrl)}" alt="Ufuq Almanasik">
-          <div><h1>${esc(L.company)}</h1><span class="ar">${esc(L.companyAr)}</span></div>
+          <div class="lh-logo"><img src="${esc(logoUrl)}" alt="Ufuq Almanasik"></div>
+          <div><h1>${esc(L.company)}</h1><span class="ar">${esc(L.companyAr)}</span><span class="tag">Makkah · Madinah · Jeddah</span></div>
         </div>
         <div class="lh-meta">
           <div><b>${esc(L.docNo)}:</b> ${esc(q.quoteNo)}</div>
@@ -712,32 +689,41 @@
           <div><b>${esc(L.validUntil)}:</b> ${esc(fmtDate(plusDaysIso(q.validDays)))}</div>
           ${contact.whatsapp?`<div>WA: ${esc(contact.whatsapp)}</div>`:''}
         </div>
+      </div></div>
+      <div class="title-ribbon">
+        <div><h2>${esc(L.qtTitle)}</h2><p>${esc(L.qtSub)}</p></div>
+        <span class="doc-badge">${esc(q.quoteNo)}</span>
       </div>
-      <div class="doc-title"><h2>${esc(L.qtTitle)}</h2><p>${esc(L.qtSub)}</p></div>
-      <div class="meta-grid">
-        <div><span>${esc(L.to)}</span><b>${esc(q.customerName||'—')}</b></div>
-        <div><span>${esc(L.org)}</span><b>${esc(q.customerOrg||'—')}</b></div>
-        <div><span>${esc(L.phone)}</span><b>${esc(q.customerPhone||'—')}</b></div>
-        <div><span>${esc(L.pax)}</span><b>${esc(String(q.pax||1))} pax</b></div>
-        <div><span>${esc(L.tripDate)}</span><b>${esc(q.tripDate||'—')}</b></div>
-        <div><span>${esc(L.refOrder)}</span><b>${esc(q.orderId||'—')}</b></div>
+      <div class="doc-body">
+        <div class="meta-grid">
+          <div><span>${esc(L.to)}</span><b>${esc(q.customerName||'—')}</b></div>
+          <div><span>${esc(L.org)}</span><b>${esc(q.customerOrg||'—')}</b></div>
+          <div><span>${esc(L.phone)}</span><b>${esc(q.customerPhone||'—')}</b></div>
+          <div><span>${esc(L.pax)}</span><b>${esc(String(q.pax||1))} pax</b></div>
+          <div><span>${esc(L.tripDate)}</span><b>${esc(q.tripDate||'—')}</b></div>
+          <div><span>${esc(L.refOrder)}</span><b>${esc(q.orderId||'—')}</b></div>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th style="width:6%;text-align:center">#</th><th style="width:33%">${esc(L.route)}</th><th style="width:21%">${esc(L.vehicle)}</th><th class="num" style="width:8%">${esc(L.qty)}</th><th class="num" style="width:16%">${esc(L.unitPrice)}</th><th class="num" style="width:16%">${esc(L.subtotal)}</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>
+        <div class="totals-wrap"><div class="totals">
+          <div class="totals-row"><span>${esc(L.subtotal)}</span><b>${esc(fmtPriceMode(tot.subtotalSar,q.currency))}</b></div>
+          ${tot.discountSar>0?`<div class="totals-row"><span>${esc(L.discount)}</span><b>-${esc(fmtPriceMode(tot.discountSar,q.currency))}</b></div>`:''}
+          ${tot.extraSar>0?`<div class="totals-row"><span>${esc(q.extraLabel||L.extra)}</span><b>+${esc(fmtPriceMode(tot.extraSar,q.currency))}</b></div>`:''}
+          <div class="totals-row grand"><span>${esc(L.grandTotal)}</span><span>${esc(fmtPriceMode(tot.grandSar,q.currency))}</span></div>
+          <div class="totals-row dp"><span>${esc(L.dpLabel)}</span><span>${esc(fmtPriceMode(tot.dpSar,q.currency))}</span></div>
+        </div></div>
+        <div class="two-boxes">
+          ${q.inclusions?`<div class="box"><b>${esc(L.incTitle)}</b><div>${esc(q.inclusions)}</div></div>`:''}
+          ${q.terms?`<div class="box gold"><b>${esc(L.termsTitle)}</b><div>${esc(q.terms)}</div></div>`:''}
+        </div>
+        <div class="sign-grid right-only"><div class="sign-box"><div>${esc(L.signTitle)}</div><div class="sign-line"></div><b>${esc(contact.picName)}</b><small>${esc(L.signRole)}</small></div></div>
       </div>
-      <table>
-        <thead><tr><th>#</th><th>${esc(L.route)}</th><th>${esc(L.vehicle)}</th><th class="num">${esc(L.qty)}</th><th class="num">${esc(L.unitPrice)}</th><th class="num">${esc(L.subtotal)}</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <div class="totals">
-        <div class="totals-row"><span>${esc(L.subtotal)}</span><b>${esc(fmtPriceMode(tot.subtotalSar,q.currency))}</b></div>
-        ${tot.discountSar>0?`<div class="totals-row"><span>${esc(L.discount)}</span><b>-${esc(fmtPriceMode(tot.discountSar,q.currency))}</b></div>`:''}
-        ${tot.extraSar>0?`<div class="totals-row"><span>${esc(q.extraLabel||L.extra)}</span><b>+${esc(fmtPriceMode(tot.extraSar,q.currency))}</b></div>`:''}
-        <div class="totals-row grand"><span>${esc(L.grandTotal)}</span><span>${esc(fmtPriceMode(tot.grandSar,q.currency))}</span></div>
-        <div class="totals-row dp"><span>${esc(L.dpLabel)}</span><span>${esc(fmtPriceMode(tot.dpSar,q.currency))}</span></div>
-      </div>
-      ${q.inclusions?`<div class="box"><b>${esc(L.incTitle)}</b><div>${esc(q.inclusions)}</div></div>`:''}
-      ${q.terms?`<div class="box"><b>${esc(L.termsTitle)}</b><div>${esc(q.terms)}</div></div>`:''}
-      <div class="sign"><div class="sign-box"><div>${esc(L.signTitle)}</div><div class="sign-line"></div><b>${esc(contact.picName)}</b><div style="font-size:11px;color:#5B7066">${esc(L.signRole)}</div></div></div>
     `;
-    openPrintWindow(L.qtTitle+' '+q.quoteNo+' — Ufuq Almanasik',body,L.dir);
+    if(typeof window.ufuqOpenPdfDoc==='function'){
+      window.ufuqOpenPdfDoc({title:L.qtTitle+' '+q.quoteNo+' — Ufuq Almanasik',bodyHtml:body,dir:L.dir,landscape:false});
+    }
   }
 
   function startTransportQuoteForOrder(orderId){
