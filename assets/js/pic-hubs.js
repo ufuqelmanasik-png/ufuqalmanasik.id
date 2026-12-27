@@ -145,57 +145,98 @@
     kendala:'Perlu Perbaikan Berkas'
   };
 
+  let visaTypeFilter='all';
+  function visaTypeOf(o){
+    const vh=(o&&o.handoffs&&o.handoffs.visa)||{};
+    const vi=(o&&o.visaInfo)||{};
+    if(vh.visaType==='grup'||vh.visaType==='privat')return vh.visaType;
+    if(vi.visaType==='grup'||vi.visaType==='privat')return vi.visaType;
+    return (o&&o.kind==='grup')||(o&&Number(o.pax||0)>=10)?'grup':'privat';
+  }
+
   function renderVisaHub(){
     const wrap=$('#orderList'); if(!wrap)return;
     if(!canDiv('visa')){wrap.innerHTML='<div class="empty">Ruang kerja ini khusus PIC Visa &amp; Dokumen serta Super Admin.</div>';return;}
-    const rel=ordersForDiv('visa');
+    const allRel=ordersForDiv('visa');
+    const grupCnt=allRel.filter(o=>visaTypeOf(o)==='grup').length;
+    const privCnt=allRel.filter(o=>visaTypeOf(o)==='privat').length;
+    const rel=visaTypeFilter==='all'?allRel:allRel.filter(o=>visaTypeOf(o)===visaTypeFilter);
     const cards=rel.map(o=>{
       const vh=(o.handoffs&&o.handoffs.visa)||{};
+      const vi=o.visaInfo||{};
       const chk=vh.checks||{};
+      const vType=visaTypeOf(o);
+      const hasPi=!!vh.paketInfo;
+      const depVal=vh.depFlight||vi.depFlight||'';
+      const retVal=vh.retFlight||vi.retFlight||'';
+      const hMdVal=vh.hotelMadinah||vi.hotelMadinah||'';
+      const hMkVal=vh.hotelMakkah||vi.hotelMakkah||'';
       return `<div class="ta-qt-item" data-vh-card="${esc(o.id)}">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-          <div><b>${esc(o.id)}</b> · ${esc(o.name)} (${o.pax} pax) · <span class="badge">${esc(divisionLabel(o.division))}</span><br><small style="color:var(--muted)">Target: ${esc(o.date||'—')} · WA: ${esc(o.phone||'—')}</small></div>
+          <div><b>${esc(o.id)}</b> · ${esc(o.name)} (${o.pax} pax) · <span class="vh-type-badge ${vType}">${vType==='grup'?'PENGAJUAN GRUP':'PENGAJUAN PRIVAT'}</span> <span class="badge">${esc(divisionLabel(o.division))}</span>${hasPi?' <span class="badge teal">Paket Info Siap</span>':' <span class="badge red">Paket Info Wajib</span>'}<br><small style="color:var(--muted)">Target: ${esc(o.date||'—')} · WA: ${esc(o.phone||'—')}</small></div>
           <span class="pic-sop-badge">${esc(VISA_STATES[vh.status]||'Menunggu Berkas Jemaah')}</span>
         </div>
         <div class="form-grid">
+          <div class="field"><label>Jenis Pengajuan Visa</label><select data-vh-f="visaType"><option value="grup"${vType==='grup'?' selected':''}>Pengajuan Grup / Rombongan</option><option value="privat"${vType==='privat'?' selected':''}>Pengajuan Privat / Individu</option></select></div>
           <div class="field"><label>Status Progres Visa</label><select data-vh-f="status">${Object.entries(VISA_STATES).map(([k,l])=>`<option value="${k}"${vh.status===k?' selected':''}>${esc(l)}</option>`).join('')}</select></div>
           <div class="field"><label>No. Referensi / Provider / MOFA</label><input data-vh-f="mofa" value="${esc(vh.mofa||'')}" placeholder="Mis. MOFA-2026-88412"></div>
-          <div class="field cms-wide"><label>Catatan Verifikasi Berkas</label><input data-vh-f="note" value="${esc(vh.note||'')}" placeholder="Mis. 2 paspor masih berlaku s.d. 2029, foto & KK lengkap."></div>
+          <div class="field"><label>Tiket Keberangkatan (Wajib)</label><input data-vh-f="depFlight" value="${esc(depVal)}" placeholder="Mis. CGK–JED · SAUDIA SV 275 · 28-Des-26"></div>
+          <div class="field"><label>Tiket Kepulangan (Wajib)</label><input data-vh-f="retFlight" value="${esc(retVal)}" placeholder="Mis. JED–CGK · SAUDIA SV 826 · 06-Jan-27"></div>
+          <div class="field"><label>Hotel Madinah sesuai Program (Wajib)</label><input data-vh-f="hotelMadinah" value="${esc(hMdVal)}" placeholder="Nama hotel Madinah &amp; tgl IN–OUT"></div>
+          <div class="field"><label>Hotel Makkah sesuai Program (Wajib)</label><input data-vh-f="hotelMakkah" value="${esc(hMkVal)}" placeholder="Nama hotel Makkah &amp; tgl IN–OUT"></div>
+          <div class="field"><label>Catatan Verifikasi Berkas</label><input data-vh-f="note" value="${esc(vh.note||'')}" placeholder="Mis. Paspor berlaku s.d. 2029, tiket &amp; hotel sesuai program."></div>
         </div>
         <div class="ta-route-checks" style="margin:8px 0">
           <label><input type="checkbox" data-vh-chk="paspor"${chk.paspor?' checked':''}><span>Paspor ≥ 7 bulan</span></label>
           <label><input type="checkbox" data-vh-chk="foto"${chk.foto?' checked':''}><span>Foto 4×6 latar putih</span></label>
           <label><input type="checkbox" data-vh-chk="ktpkk"${chk.ktpkk?' checked':''}><span>KTP / KK / Mahram</span></label>
+          <label><input type="checkbox" data-vh-chk="tiket"${chk.tiket?' checked':''}><span>Tiket PP (Berangkat &amp; Pulang)</span></label>
+          <label><input type="checkbox" data-vh-chk="hotel"${chk.hotel?' checked':''}><span>Hotel Makkah &amp; Madinah</span></label>
+          <label><input type="checkbox" data-vh-chk="paketInfo"${chk.paketInfo||hasPi?' checked':''}><span>Paket Info Bright Umrah (Wajib)</span></label>
           <label><input type="checkbox" data-vh-chk="vaksin"${chk.vaksin?' checked':''}><span>Vaksin / Syarat Kesehatan</span></label>
           <label><input type="checkbox" data-vh-chk="terbit"${chk.terbit?' checked':''}><span>Salinan Visa Terbit</span></label>
         </div>
         <div class="pitch-actions">
           <button type="button" class="btn btn-primary btn-sm" data-vh-save="${esc(o.id)}">Simpan Progres Visa</button>
-          <button type="button" class="btn btn-gold btn-sm" data-vh-pdf="${esc(o.id)}">PDF Checklist &amp; Tanda Terima</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-vh-wa="${esc(o.id)}">Kirim Checklist WA Jemaah</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-doc-asg-open="${esc(o.id)}">Surat Tugas Petugas Visa</button>
+          <button type="button" class="btn btn-gold btn-sm" data-vh-pi-form="${esc(o.id)}">Isi Form Paket Info (Bright Umrah)</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-vh-pi-pdf="${esc(o.id)}">PDF Paket Info</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-vh-pdf="${esc(o.id)}">PDF Checklist Visa</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-vh-wa="${esc(o.id)}">Kirim Checklist WA</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-doc-asg-open="${esc(o.id)}">Surat Tugas</button>
         </div>
       </div>`;
     }).join('');
     wrap.innerHTML=`<div class="ta-hub"><div class="ta-card">
-      <div class="ta-head"><div><span class="invest-eyebrow">PIC Visa &amp; Dokumen · Isolasi Data Rahasia</span><h3>Verifikasi Berkas &amp; Progres Visa (${rel.length})</h3><p>Kelola kelengkapan paspor, foto, mahram, dan penerbitan visa (order langsung Visa maupun order Paket/Kalkulator) tanpa mengubah tarif transportasi/hotel.</p></div></div>
-      <div class="ta-qt-items">${cards||'<div class="empty">Belum ada order yang membutuhkan pengurusan visa.</div>'}</div>
+      <div class="ta-head">
+        <div><span class="invest-eyebrow">PIC Visa &amp; Dokumen · Grup &amp; Privat · Paket Info Bright Umrah</span><h3>Verifikasi Berkas, Tiket PP, Hotel &amp; Paket Info (${allRel.length})</h3><p>Bedakan pengajuan <b>Grup</b> dan <b>Privat</b>, verifikasi tiket keberangkatan/kepulangan serta hotel Makkah &amp; Madinah sesuai program, lalu terbitkan <b>PDF Paket Info (Bright Umrah Company)</b> secara otomatis.</p></div>
+        <div class="ta-head-actions">
+          <button type="button" class="btn btn-gold btn-sm" id="vhNewPaketInfo">+ Form Paket Info Mandiri (Bright Umrah)</button>
+        </div>
+      </div>
+      <div class="ta-head-actions" style="margin-bottom:12px">
+        <button type="button" class="btn ${visaTypeFilter==='all'?'btn-primary':'btn-ghost'} btn-sm" data-vh-filter="all">Semua (${allRel.length})</button>
+        <button type="button" class="btn ${visaTypeFilter==='grup'?'btn-primary':'btn-ghost'} btn-sm" data-vh-filter="grup">Pengajuan Grup (${grupCnt})</button>
+        <button type="button" class="btn ${visaTypeFilter==='privat'?'btn-primary':'btn-ghost'} btn-sm" data-vh-filter="privat">Pengajuan Privat (${privCnt})</button>
+      </div>
+      <div class="ta-qt-items">${cards||'<div class="empty">Belum ada order pada kategori pengajuan visa ini.</div>'}</div>
     </div></div>`;
   }
 
   function printVisaChecklistPdf(o){
     const vh=(o.handoffs&&o.handoffs.visa)||{};
+    const vi=o.visaInfo||{};
     const chk=vh.checks||{};
+    const vType=visaTypeOf(o);
     const c=siteMeta();
     const mark=v=>v?'✓ Lengkap':'○ Belum';
-    const body=`${pdfHeader([`<div><b>Ref. Order:</b> ${esc(o.id)}</div>`,`<div><b>Tanggal:</b> ${esc(fmtDate(nowISO()))}</div>`,`<div>WA: ${esc(c.whatsapp)}</div>`])}
+    const body=`${pdfHeader([`<div><b>Ref. Order:</b> ${esc(o.id)}</div>`,`<div><b>Jenis:</b> ${vType==='grup'?'Pengajuan Grup':'Pengajuan Privat'}</div>`,`<div>WA: ${esc(c.whatsapp)}</div>`])}
       <div class="title-ribbon"><div><h2>CHECKLIST &amp; TANDA TERIMA BERKAS VISA</h2><p>Verifikasi kelengkapan dokumen perjalanan — PIC Visa Ufuq Almanasik</p></div><span class="doc-badge">${esc(VISA_STATES[vh.status]||'Verifikasi')}</span></div>
       <div class="doc-body">
         <div class="meta-grid">
-          <div><span>Nama Pemesan / Jemaah</span><b>${esc(o.name||'—')} (${esc(String(o.pax||1))} pax)</b></div>
-          <div><span>No. WhatsApp</span><b>${esc(o.phone||'—')}</b></div>
-          <div><span>Target Keberangkatan</span><b>${esc(o.date||'—')}</b></div>
+          <div><span>Nama Pemesan / Jemaah</span><b>${esc(o.name||'—')} (${esc(String(o.pax||1))} pax · ${vType==='grup'?'GRUP':'PRIVAT'})</b></div>
           <div><span>Ref. MOFA / Provider</span><b>${esc(vh.mofa||'—')}</b></div>
+          <div><span>Tiket Berangkat &amp; Pulang</span><b>${esc(vh.depFlight||vi.depFlight||'—')} / ${esc(vh.retFlight||vi.retFlight||'—')}</b></div>
+          <div><span>Hotel Madinah &amp; Makkah</span><b>${esc(vh.hotelMadinah||vi.hotelMadinah||'—')} / ${esc(vh.hotelMakkah||vi.hotelMakkah||'—')}</b></div>
         </div>
         <div class="tbl-wrap"><table>
           <thead><tr><th style="width:65%">Dokumen / Tahap Wajib</th><th style="width:35%">Status Verifikasi</th></tr></thead>
@@ -203,6 +244,9 @@
             <tr><td>Paspor asli (masa berlaku minimal 7 bulan)</td><td><b>${mark(chk.paspor)}</b></td></tr>
             <tr><td>Pas foto berwarna 4×6 latar putih</td><td><b>${mark(chk.foto)}</b></td></tr>
             <tr><td>KTP, Kartu Keluarga, &amp; Dokumen Mahram</td><td><b>${mark(chk.ktpkk)}</b></td></tr>
+            <tr><td>Tiket Keberangkatan &amp; Kepulangan (PP)</td><td><b>${mark(chk.tiket)}</b></td></tr>
+            <tr><td>Konfirmasi Hotel Madinah &amp; Makkah sesuai Program</td><td><b>${mark(chk.hotel)}</b></td></tr>
+            <tr><td>Lampiran Paket Info Resmi (Bright Umrah Company)</td><td><b>${mark(chk.paketInfo||!!vh.paketInfo)}</b></td></tr>
             <tr><td>Sertifikat Vaksin / Keterangan Kesehatan</td><td><b>${mark(chk.vaksin)}</b></td></tr>
             <tr><td>Penerbitan Salinan Visa Resmi</td><td><b>${mark(chk.terbit)}</b></td></tr>
           </tbody>
@@ -636,7 +680,28 @@
     const hoPdf=e.target.closest('[data-ho-pdf]');
     if(hoPdf){const o=(orders||[]).find(x=>x.id===hoPdf.dataset.hoPdf);if(o)printHotelVoucherPdf(o);return;}
 
-    // Visa Save, PDF & WA
+    // Visa Filter, Paket Info Modal/PDF, Save, Checklist PDF & WA
+    const vhFilt=e.target.closest('[data-vh-filter]');
+    if(vhFilt){visaTypeFilter=vhFilt.dataset.vhFilter||'all';renderVisaHub();return;}
+    if(e.target.closest('#vhNewPaketInfo')){
+      if(window.UFUQ_VISA_PAKET_INFO)window.UFUQ_VISA_PAKET_INFO.openFormModal(null);
+      return;
+    }
+    const vhPiForm=e.target.closest('[data-vh-pi-form]');
+    if(vhPiForm){
+      const o=(orders||[]).find(x=>x.id===vhPiForm.dataset.vhPiForm);
+      if(o&&window.UFUQ_VISA_PAKET_INFO)window.UFUQ_VISA_PAKET_INFO.openFormModal(o,()=>renderVisaHub());
+      return;
+    }
+    const vhPiPdf=e.target.closest('[data-vh-pi-pdf]');
+    if(vhPiPdf){
+      const o=(orders||[]).find(x=>x.id===vhPiPdf.dataset.vhPiPdf);
+      if(o&&window.UFUQ_VISA_PAKET_INFO){
+        const data=window.UFUQ_VISA_PAKET_INFO.defaultData(o);
+        window.UFUQ_VISA_PAKET_INFO.printPdf(data);
+      }
+      return;
+    }
     const vhSave=e.target.closest('[data-vh-save]');
     if(vhSave){
       const o=(orders||[]).find(x=>x.id===vhSave.dataset.vhSave);
@@ -646,12 +711,16 @@
       const chk={};
       card.querySelectorAll('[data-vh-chk]').forEach(el=>{chk[el.dataset.vhChk]=!!el.checked;});
       o.handoffs=o.handoffs&&typeof o.handoffs==='object'?o.handoffs:{};
-      o.handoffs.visa={status:g('status')||'menunggu_berkas',mofa:g('mofa'),note:g('note'),checks:chk,updatedAt:nowISO(),updatedBy:authUser()?authUser().name:'PIC Visa'};
-      addOrderEvent(o,'coord','[PIC Visa] '+(VISA_STATES[o.handoffs.visa.status]||'Update')+(o.handoffs.visa.mofa?' · '+o.handoffs.visa.mofa:''),authUser()?authUser().name:'PIC Visa');
+      const prev=o.handoffs.visa||{};
+      const vType=g('visaType')==='grup'?'grup':'privat';
+      const depFlight=g('depFlight'), retFlight=g('retFlight'), hotelMadinah=g('hotelMadinah'), hotelMakkah=g('hotelMakkah');
+      o.visaInfo=Object.assign({},o.visaInfo||{},{visaType:vType,depFlight,retFlight,hotelMadinah,hotelMakkah});
+      o.handoffs.visa=Object.assign({},prev,{status:g('status')||'menunggu_berkas',visaType:vType,mofa:g('mofa'),depFlight,retFlight,hotelMadinah,hotelMakkah,note:g('note'),checks:chk,updatedAt:nowISO(),updatedBy:authUser()?authUser().name:'PIC Visa'});
+      addOrderEvent(o,'coord','[PIC Visa] '+(VISA_STATES[o.handoffs.visa.status]||'Update')+' ('+(vType==='grup'?'Grup':'Privat')+')'+(o.handoffs.visa.mofa?' · '+o.handoffs.visa.mofa:''),authUser()?authUser().name:'PIC Visa');
       o.events[o.events.length-1].visible=false;
       await saveOrders();
       renderVisaHub();
-      toast('Progres visa & checklist berkas tersimpan.');
+      toast('Progres visa, tiket PP, hotel & checklist berkas tersimpan.');
       return;
     }
     const vhPdf=e.target.closest('[data-vh-pdf]');
@@ -659,7 +728,8 @@
     const vhWa=e.target.closest('[data-vh-wa]');
     if(vhWa){
       const o=(orders||[]).find(x=>x.id===vhWa.dataset.vhWa); if(!o)return;
-      const txt=['*CHECKLIST SYARAT VISA — UFUQ ALMANASIK*','Ref. Order: '+o.id,'Yth. '+(o.name||'Jemaah')+', mohon menyiapkan berkas berikut untuk proses visa:','1. Paspor asli (berlaku minimal 7 bulan)','2. Pas foto berwarna 4×6 latar putih','3. KTP, Kartu Keluarga & dokumen mahram (bila diperlukan)','4. Sertifikat vaksin / surat kesehatan lansia','','Kirimkan berkas ke PIC Visa & Dokumen Ufuq Almanasik.'].join('\n');
+      const vType=visaTypeOf(o)==='grup'?'Pengajuan Grup':'Pengajuan Privat';
+      const txt=['*CHECKLIST SYARAT VISA — UFUQ ALMANASIK*','Ref. Order: '+o.id+' ('+vType+')','Yth. '+(o.name||'Jemaah')+', mohon menyiapkan berkas wajib berikut untuk proses visa:','1. Paspor asli (berlaku minimal 7 bulan)','2. Pas foto berwarna 4×6 latar putih','3. KTP, Kartu Keluarga & dokumen mahram (bila diperlukan)','4. Tiket pesawat keberangkatan & kepulangan (PP)','5. Konfirmasi booking hotel Madinah & Makkah sesuai program','6. Kelengkapan Paket Info resmi (Flight, Hotel, Transport, Rawdah)','7. Sertifikat vaksin / surat kesehatan','','Kirimkan berkas ke PIC Visa & Dokumen Ufuq Almanasik.'].join('\n');
       window.open(waUrl(o.phone,txt),'_blank','noopener');
       return;
     }

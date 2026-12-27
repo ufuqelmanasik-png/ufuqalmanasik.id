@@ -255,6 +255,7 @@ function openBooking(pre={}){
   $('#fNote').value=pre.note||'';
   if(pre.name)$('#fName').value=pre.name;
   if(pre.phone)$('#fPhone').value=pre.phone;
+  if(typeof syncVisaReqBox==='function')syncVisaReqBox();
   $('#bookingForm').style.display='block';
   $('#bookingDone').style.display='none';
   modal.classList.add('open');
@@ -270,6 +271,16 @@ function closeBooking(){
   document.documentElement.classList.remove('modal-open');
   if(lastBookingFocus&&typeof lastBookingFocus.focus==='function'){try{lastBookingFocus.focus();}catch(e){}}
 }
+function syncVisaReqBox(){
+  const box=$('#visaReqFields'), sv=$('#fService'), fk=$('#fKind'), vt=$('#fVisaType');
+  if(!box||!sv)return;
+  const on=sv.value==='visa';
+  box.style.display=on?'block':'none';
+  if(on&&vt&&fk)vt.value=(fk.value==='grup'?'grup':'privat');
+}
+const _fSvcEl=$('#fService'); if(_fSvcEl)_fSvcEl.addEventListener('change',syncVisaReqBox);
+const _fKindEl=$('#fKind'); if(_fKindEl)_fKindEl.addEventListener('change',()=>{const vt=$('#fVisaType');if(vt&&$('#fService')&&$('#fService').value==='visa')vt.value=_fKindEl.value==='grup'?'grup':'privat';});
+const _fVtEl=$('#fVisaType'); if(_fVtEl)_fVtEl.addEventListener('change',()=>{const fk=$('#fKind');if(fk)fk.value=_fVtEl.value==='grup'?'grup':'individu';});
 $('#bookingClose').addEventListener('click',closeBooking);
 modal.addEventListener('click',e=>{if(e.target===modal)closeBooking();});
 modal.addEventListener('keydown',e=>{
@@ -732,22 +743,42 @@ $('#bookingForm').addEventListener('submit',async e=>{
   }
   if(!items.length)items=[{label:(svc?trObj(TR_SVC,svc,'name',svc.name):(bookingServiceText||t('order.standalone')||'Layanan satuan')),qty:1,unitPrice:amount,total:amount}];
   const division=bookingDraft.division||(pkg?'package':(svc?divisionForService(svc.id):'customer_service'));
+  const isVisaSvc=(svc&&svc.id==='visa')||division==='visa';
+  let visaInfo=null;
+  let extraVisaNote='';
+  if(isVisaSvc){
+    const vType=($('#fVisaType')&&$('#fVisaType').value)||($('#fKind').value==='grup'?'grup':'privat');
+    const vSub=($('#fVisaSubAgent')&&$('#fVisaSubAgent').value.trim())||'';
+    const vDep=($('#fVisaDepFlight')&&$('#fVisaDepFlight').value.trim())||'';
+    const vRet=($('#fVisaRetFlight')&&$('#fVisaRetFlight').value.trim())||'';
+    const vHmd=($('#fVisaHotelMadinah')&&$('#fVisaHotelMadinah').value.trim())||'';
+    const vHmk=($('#fVisaHotelMakkah')&&$('#fVisaHotelMakkah').value.trim())||'';
+    const vAck=!$('#fVisaPaketAck')||$('#fVisaPaketAck').checked;
+    if(!vDep||!vRet){toast('Untuk pengajuan Visa, wajib mencantumkan tiket keberangkatan dan kepulangan.');return;}
+    if(!vHmd||!vHmk){toast('Untuk pengajuan Visa, wajib mencantumkan hotel di Madinah dan Makkah sesuai program.');return;}
+    if(!vAck){toast('Centang konfirmasi lampiran Paket Info resmi sebelum mengirim pengajuan Visa.');return;}
+    visaInfo={visaType:vType,subAgent:vSub,depFlight:vDep,retFlight:vRet,hotelMadinah:vHmd,hotelMakkah:vHmk,paketInfoRequired:true};
+    extraVisaNote='[Pengajuan Visa '+(vType==='grup'?'GRUP':'PRIVAT')+'] Berangkat: '+vDep+' | Pulang: '+vRet+' | Hotel Madinah: '+vHmd+' | Hotel Makkah: '+vHmk+(vSub?' | Sub Agent: '+vSub:'')+' | Paket Info: Wajib dilampirkan.';
+  }
   const source=bookingDraft.source||(pkg?'paket':(svc?'layanan':'manual'));
   let linkedDivisions=Array.isArray(bookingDraft.linkedDivisions)?bookingDraft.linkedDivisions.slice():[];
   if(!linkedDivisions.length){
     if(division==='package')linkedDivisions=['transport','hotel','visa','finance'];
+    else if(division==='visa')linkedDivisions=['hotel','finance'];
     else if(division==='tour')linkedDivisions=['transport','finance'];
     else if(division==='transport')linkedDivisions=['finance'];
   }
   linkedDivisions=[...new Set(linkedDivisions.filter(d=>d&&d!==division))];
+  const userNote=$('#fNote').value.trim();
+  const finalNote=[extraVisaNote,userNote].filter(Boolean).join(' — ')||(t('order.noNote')||'Tidak ada catatan khusus');
   const order=newOrder({
     name, phone,
     service:svc?(trObj(TR_SVC,svc,'name',svc.name)):(bookingServiceText||t('order.standalone')||'Layanan satuan / sesuai diskusi'),
-    pkg:pkg?trObj(TR_PKG,pkg,'name',pkg.name):'—', kind:$('#fKind').value,
+    pkg:pkg?trObj(TR_PKG,pkg,'name',pkg.name):'—', kind:visaInfo?(visaInfo.visaType==='grup'?'grup':'individu'):$('#fKind').value,
     pax, date:$('#fDate').value||(t('order.dateTbd')||'Belum ditentukan'),
-    city:$('#fCity').value.trim()||'—', note:$('#fNote').value.trim()||(t('order.noNote')||'Tidak ada catatan khusus'),
+    city:$('#fCity').value.trim()||'—', note:finalNote,
     serviceId:svc?svc.id:null, packageId:pkg?pkg.id:null,
-    source, linkedDivisions, transportBrief:bookingDraft.transportBrief||null, handoffs:{},
+    source, linkedDivisions, transportBrief:bookingDraft.transportBrief||null, visaInfo, handoffs:{},
     amount, items, division, currency:bookingDraft.currency||'IDR'
   });
   if(!await submitNewOrder(order))return;
@@ -920,7 +951,7 @@ function orderCardHtml(o,opts={}){
     ${tb?`<div class="xpic-brief">${tb.days?`<span>Durasi: <b>${esc(String(tb.days))} hari</b> (Makkah ${esc(String(tb.makkahNights||0))}M · Madinah ${esc(String(tb.madinahNights||0))}M)</span>`:''}${tb.budgetSar?`<span>Est. Transport: <b>${fmtSAR(tb.budgetSar)}</b></span>`:''}${tb.routeName?`<span>Rute: <b>${esc(tb.routeName)}</b></span>`:''}${tb.hotels?`<span>Hotel: <b>${esc(tb.hotels)}</b></span>`:''}${Array.isArray(tb.tours)&&tb.tours.length?`<span>City Tour: <b>${esc(tb.tours.join(', '))}</b></span>`:''}</div>`:''}
     ${th?`<div class="xpic-handoff st-${esc(th.status||'menunggu_cek')}"><div><b>Status PIC Transportasi: ${esc(transportHandoffLabel(th.status))}</b>${th.vehicleName?' · Armada: '+esc(th.vehicleName):''}${th.vendorSar?' · Tarif Final: '+fmtSAR(th.vendorSar):''}${th.driverInfo?' · Supir/Armada: '+esc(th.driverInfo):''}${th.quoteNo?' · Penawaran: '+esc(th.quoteNo)+(th.quoteTotalSar?' ('+fmtSAR(th.quoteTotalSar)+')':''):''}</div>${th.note?`<div class="xpic-handoff-note">Catatan Transportasi: ${esc(th.note)}</div>`:''}<small>Diperbarui ${th.updatedAt?esc(fmtDT(th.updatedAt)):'—'}${th.updatedBy?' oleh '+esc(th.updatedBy):''}</small></div>`:''}
     ${hh?`<div class="xpic-handoff st-${esc(hh.status||'menunggu')}"><div><b>Status PIC Hotel: ${esc(hLbl.HOTEL_STATES[hh.status]||hh.status||'Menunggu')}</b>${hh.hotelMakkah?' · Makkah: '+esc(hh.hotelMakkah):''}${hh.hotelMadinah?' · Madinah: '+esc(hh.hotelMadinah):''}${hh.rooms?' · Kamar: '+esc(hh.rooms):''}${hh.timeLimit?' · Time Limit: '+esc(hh.timeLimit):''}</div>${hh.note?`<div class="xpic-handoff-note">Catatan Hotel: ${esc(hh.note)}</div>`:''}<small>Diperbarui ${hh.updatedAt?esc(fmtDT(hh.updatedAt)):'—'}${hh.updatedBy?' oleh '+esc(hh.updatedBy):''}</small></div>`:''}
-    ${vh?`<div class="xpic-handoff st-${esc(vh.status||'menunggu_berkas')}"><div><b>Status PIC Visa: ${esc(hLbl.VISA_STATES[vh.status]||vh.status||'Menunggu Berkas')}</b>${vh.providerRef?' · Ref: '+esc(vh.providerRef):''}${vh.passportOk?' · Paspor OK':''}${vh.vaksinOk?' · Vaksin OK':''}</div>${vh.note?`<div class="xpic-handoff-note">Catatan Visa: ${esc(vh.note)}</div>`:''}<small>Diperbarui ${vh.updatedAt?esc(fmtDT(vh.updatedAt)):'—'}${vh.updatedBy?' oleh '+esc(vh.updatedBy):''}</small></div>`:''}
+    ${vh?`<div class="xpic-handoff st-${esc(vh.status||'menunggu_berkas')}"><div><b>Status PIC Visa: ${esc(hLbl.VISA_STATES[vh.status]||vh.status||'Menunggu Berkas')}</b>${vh.visaType?' · '+(vh.visaType==='grup'?'Pengajuan Grup':'Pengajuan Privat'):''}${vh.mofa?' · MOFA: '+esc(vh.mofa):''}${vh.paketInfo?' · Paket Info Bright Umrah Siap':''}</div>${vh.note?`<div class="xpic-handoff-note">Catatan Visa: ${esc(vh.note)}</div>`:''}<small>Diperbarui ${vh.updatedAt?esc(fmtDT(vh.updatedAt)):'—'}${vh.updatedBy?' oleh '+esc(vh.updatedBy):''}</small></div>`:''}
     ${trh?`<div class="xpic-handoff st-${esc(trh.status||'direncanakan')}"><div><b>Status PIC City Tour: ${esc(hLbl.TOUR_STATES[trh.status]||trh.status||'Direncanakan')}</b>${trh.destinations?' · Destinasi: '+esc(trh.destinations):''}${trh.guideName?' · Muthawwif: '+esc(trh.guideName):''}${trh.tourDate?' · Tgl: '+esc(trh.tourDate):''}</div>${trh.note?`<div class="xpic-handoff-note">Catatan City Tour: ${esc(trh.note)}</div>`:''}<small>Diperbarui ${trh.updatedAt?esc(fmtDT(trh.updatedAt)):'—'}${trh.updatedBy?' oleh '+esc(trh.updatedBy):''}</small></div>`:''}
     ${hdh?`<div class="xpic-handoff st-${esc(hdh.status||'dijadwalkan')}"><div><b>Status PIC Handling/CS: ${esc(hdh.status||'Dijadwalkan')}</b>${hdh.tier?' · Paket: '+esc(String(hdh.tier).toUpperCase()):''}${Array.isArray(hdh.addons)&&hdh.addons.length?' · Add-on: '+esc(hdh.addons.join(', ')):''}${hdh.picField?' · Petugas: '+esc(hdh.picField):''}</div>${hdh.note?`<div class="xpic-handoff-note">Catatan Handling: ${esc(hdh.note)}</div>`:''}<small>Diperbarui ${hdh.updatedAt?esc(fmtDT(hdh.updatedAt)):'—'}${hdh.updatedBy?' oleh '+esc(hdh.updatedBy):''}</small></div>`:''}
   </div>`:'';

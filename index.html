@@ -88,10 +88,10 @@
 <!-- Font CSS dimuat tanpa memblokir render; display=swap membuat teks langsung tampil dengan font cadangan. -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Amiri:wght@400;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Amiri:wght@400;700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/assets/css/base.css?v=20261226h">
+<link rel="stylesheet" href="/assets/css/base.css?v=20261226i">
 
 <link rel="manifest" href="/manifest.json">
-<link id="ufuq-app-theme" rel="stylesheet" href="/assets/css/theme.css?v=20261226h">
+<link id="ufuq-app-theme" rel="stylesheet" href="/assets/css/theme.css?v=20261226i">
 
 </head>
 <body>
@@ -615,6 +615,18 @@
         <div class="field"><label for="fDate" data-i18n="modal.fDate">Target keberangkatan</label><input id="fDate" type="month"></div>
         <div class="field"><label for="fCity" data-i18n="modal.fCity">Kota asal</label><input id="fCity" autocomplete="address-level2" data-i18n-ph="modal.fCityPh" placeholder="Mis. Bandung"></div>
       </div>
+      <div id="visaReqFields" class="visa-req-box" style="display:none">
+        <div class="visa-req-head"><b>Persyaratan Wajib Pengajuan Visa (Grup / Privat)</b><small>Cantumkan tiket PP, hotel Makkah &amp; Madinah sesuai program — data ini otomatis mengisi <b>Paket Info</b> untuk PIC Visa.</small></div>
+        <div class="form-grid">
+          <div class="field"><label for="fVisaType">Jenis Pengajuan Visa *</label><select id="fVisaType"><option value="grup">Pengajuan Grup / Rombongan</option><option value="privat">Pengajuan Privat / Individu</option></select></div>
+          <div class="field"><label for="fVisaSubAgent">Nama Travel / Sub Agent (jika grup)</label><input id="fVisaSubAgent" placeholder="Mis. Ufuq Almanasik / PT ..."></div>
+          <div class="field"><label for="fVisaDepFlight">Tiket Keberangkatan (Rute · Maskapai · Tgl) *</label><input id="fVisaDepFlight" placeholder="Mis. CGK–JED · SAUDIA SV 275 · 28-Des-26 (04:40–10:35)"></div>
+          <div class="field"><label for="fVisaRetFlight">Tiket Kepulangan (Rute · Maskapai · Tgl) *</label><input id="fVisaRetFlight" placeholder="Mis. JED–CGK · SAUDIA SV 826 · 06-Jan-27 (09:05–22:45)"></div>
+          <div class="field"><label for="fVisaHotelMadinah">Hotel Madinah (Nama · Check-in / Out) *</label><input id="fVisaHotelMadinah" placeholder="Mis. Pullman Zamzam Madinah · 28 Des – 01 Jan"></div>
+          <div class="field"><label for="fVisaHotelMakkah">Hotel Makkah (Nama · Check-in / Out) *</label><input id="fVisaHotelMakkah" placeholder="Mis. Swissotel Al Maqam · 01 Jan – 06 Jan"></div>
+        </div>
+        <label style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#0D4E31;margin-top:4px;cursor:pointer"><input type="checkbox" id="fVisaPaketAck" checked><span>Saya siap melampirkan kelengkapan <b>Paket Info</b> resmi (tiket PP, hotel Makkah &amp; Madinah, dan daftar jemaah) kepada PIC Visa.</span></label>
+      </div>
       <div class="field"><label for="fNote" data-i18n="modal.fNote">Catatan kebutuhan (hotel, kamar, khusus lansia, dll.)</label><textarea id="fNote" data-i18n-ph="modal.fNotePh" placeholder="Tulis kebutuhan khusus Anda di sini…"></textarea></div>
       <button type="submit" class="btn btn-primary btn-block" data-i18n="modal.submit">Kirim Pengajuan ke Admin</button>
     </form>
@@ -660,22 +672,23 @@
   </div>
 </footer>
 
-<script src="/assets/js/seed-data.js?v=20261226h" defer></script>
-<script src="/assets/js/core-i18n.js?v=20261226h" defer></script>
-<script src="/assets/js/cms.js?v=20261226h" defer></script>
-<script src="/assets/js/portal-admin.js?v=20261226h" defer></script>
-<script src="/assets/js/invest-auth.js?v=20261226h" defer></script>
-<script src="/assets/js/doc-suite.js?v=20261226h" defer></script>
-<script src="/assets/js/transport-admin.js?v=20261226h" defer></script>
-<script src="/assets/js/pic-hubs.js?v=20261226h" defer></script>
-<script src="/assets/js/chat-tools.js?v=20261226h" defer></script>
-<script src="/assets/js/auto-i18n.js?v=20261226h" defer></script>
+<script src="/assets/js/seed-data.js?v=20261226i" defer></script>
+<script src="/assets/js/core-i18n.js?v=20261226i" defer></script>
+<script src="/assets/js/cms.js?v=20261226i" defer></script>
+<script src="/assets/js/portal-admin.js?v=20261226i" defer></script>
+<script src="/assets/js/invest-auth.js?v=20261226i" defer></script>
+<script src="/assets/js/doc-suite.js?v=20261226i" defer></script>
+<script src="/assets/js/transport-admin.js?v=20261226i" defer></script>
+<script src="/assets/js/pic-hubs.js?v=20261226i" defer></script>
+<script src="/assets/js/visa-paket-info.js?v=20261226i" defer></script>
+<script src="/assets/js/chat-tools.js?v=20261226i" defer></script>
+<script src="/assets/js/auto-i18n.js?v=20261226i" defer></script>
 <nav aria-label="Informasi bisnis" class="agent-trust-links">
   <a href="/about.html" data-i18n="footer.aboutUs">Tentang Kami</a>
   <a href="/contact.html" data-i18n="footer.contact">Kontak</a>
   <a href="/terms.html" data-i18n="footer.terms">Syarat dan Ketentuan</a>
   <a href="/privacy.html" data-i18n="footer.privacy">Kebijakan Privasi</a>
 </nav>
-<script src="/assets/js/webmcp-sw.js?v=20261226h" defer></script>
+<script src="/assets/js/webmcp-sw.js?v=20261226i" defer></script>
 </body>
 </html>

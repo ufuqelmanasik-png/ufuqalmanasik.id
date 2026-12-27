@@ -566,3 +566,20 @@ html[dir=rtl] .xpic-log-row span{margin-left:0;margin-right:6px}
 .hp-cols ul{margin:4px 0 0;padding-left:16px;display:grid;gap:3px;line-height:1.4}
 .hp-cols ul.hp-exc li{color:#991B1B}
 
+/* === Visa Persyaratan Khusus & Form Paket Info Bright Umrah === */
+.visa-req-box{margin:8px 0 12px;padding:12px 14px;border-radius:14px;background:#F4FAF7;border:1px solid #C5DDD0}
+.visa-req-head{margin-bottom:8px}
+.visa-req-head b{display:block;font-size:13px;color:#0D4E31}
+.visa-req-head small{display:block;font-size:11.5px;color:#52685E;margin-top:2px}
+.vh-type-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.03em;vertical-align:middle}
+.vh-type-badge.grup{background:#0D4E31;color:#fff}
+.vh-type-badge.privat{background:#FEF3C7;color:#925E07;border:1px solid #F0D9A6}
+.pi-modal{max-width:920px!important;max-height:90vh;overflow-y:auto}
+.pi-locked-notice{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#FFFDF5;border:1px solid #EBD7A0;margin-bottom:12px}
+.pi-locked-notice img{border-radius:6px;flex-shrink:0}
+.pi-locked-notice b{display:block;font-size:12.5px;color:#433622}
+.pi-locked-notice small{display:block;font-size:11.5px;color:#665B43}
+.pi-sec{margin-bottom:14px}
+.pi-sec h4{margin:0 0 8px;font-size:12.5px;color:#0D4E31;text-transform:uppercase;letter-spacing:.04em}
+.pi-edit-tbl input{width:100%;min-width:62px;padding:5px 6px;font-size:12px;border:1px solid #D0DDD6;border-radius:7px;background:#fff}
+
