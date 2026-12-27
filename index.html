@@ -88,10 +88,10 @@
 <!-- Font CSS dimuat tanpa memblokir render; display=swap membuat teks langsung tampil dengan font cadangan. -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Amiri:wght@400;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Amiri:wght@400;700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/assets/css/base.css?v=20261226g">
+<link rel="stylesheet" href="/assets/css/base.css?v=20261226h">
 
 <link rel="manifest" href="/manifest.json">
-<link id="ufuq-app-theme" rel="stylesheet" href="/assets/css/theme.css?v=20261226g">
+<link id="ufuq-app-theme" rel="stylesheet" href="/assets/css/theme.css?v=20261226h">
 
 </head>
 <body>
@@ -246,6 +246,7 @@
     <div class="section-head"><h1 data-i18n="svcView.title">Daftar Layanan</h1></div>
     <p class="section-sub" data-i18n="svcView.sub">Layanan dapat dipesan dalam paket maupun satuan. Setiap permintaan difinalisasi oleh Admin.</p>
     <div class="grid cols-2" id="servicesFull"></div>
+    <div id="handlingShowcase" class="handling-showcase"></div>
   </div>
 </section>
 
@@ -339,6 +340,7 @@
             <option value="vip">VIP</option>
           </select></div>
         </div>
+        <div class="handling-preview calc-wide" id="handlingPreview"></div>
         <div class="field calc-wide"><label for="kHotelM" data-i18n="calc.hotelMLabel">Hotel Makkah</label><select id="kHotelM"></select></div>
         <div class="field calc-wide"><label for="kHotelMd" data-i18n="calc.hotelMdLabel">Hotel Madinah</label><select id="kHotelMd"></select></div>
         <div class="hotel-preview calc-wide" id="hotelPreview"></div>
@@ -658,22 +660,22 @@
   </div>
 </footer>
 
-<script src="/assets/js/seed-data.js?v=20261226g" defer></script>
-<script src="/assets/js/core-i18n.js?v=20261226g" defer></script>
-<script src="/assets/js/cms.js?v=20261226g" defer></script>
-<script src="/assets/js/portal-admin.js?v=20261226g" defer></script>
-<script src="/assets/js/invest-auth.js?v=20261226g" defer></script>
-<script src="/assets/js/doc-suite.js?v=20261226g" defer></script>
-<script src="/assets/js/transport-admin.js?v=20261226g" defer></script>
-<script src="/assets/js/pic-hubs.js?v=20261226g" defer></script>
-<script src="/assets/js/chat-tools.js?v=20261226g" defer></script>
-<script src="/assets/js/auto-i18n.js?v=20261226g" defer></script>
+<script src="/assets/js/seed-data.js?v=20261226h" defer></script>
+<script src="/assets/js/core-i18n.js?v=20261226h" defer></script>
+<script src="/assets/js/cms.js?v=20261226h" defer></script>
+<script src="/assets/js/portal-admin.js?v=20261226h" defer></script>
+<script src="/assets/js/invest-auth.js?v=20261226h" defer></script>
+<script src="/assets/js/doc-suite.js?v=20261226h" defer></script>
+<script src="/assets/js/transport-admin.js?v=20261226h" defer></script>
+<script src="/assets/js/pic-hubs.js?v=20261226h" defer></script>
+<script src="/assets/js/chat-tools.js?v=20261226h" defer></script>
+<script src="/assets/js/auto-i18n.js?v=20261226h" defer></script>
 <nav aria-label="Informasi bisnis" class="agent-trust-links">
   <a href="/about.html" data-i18n="footer.aboutUs">Tentang Kami</a>
   <a href="/contact.html" data-i18n="footer.contact">Kontak</a>
   <a href="/terms.html" data-i18n="footer.terms">Syarat dan Ketentuan</a>
   <a href="/privacy.html" data-i18n="footer.privacy">Kebijakan Privasi</a>
 </nav>
-<script src="/assets/js/webmcp-sw.js?v=20261226g" defer></script>
+<script src="/assets/js/webmcp-sw.js?v=20261226h" defer></script>
 </body>
 </html>

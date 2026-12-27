@@ -519,3 +519,50 @@ html[dir=rtl] .xpic-log-row span{margin-left:0;margin-right:6px}
 .doc-asg-btns{display:flex;gap:6px;flex-wrap:wrap}
 .ufuq-doc-modal{max-width:640px!important}
 
+/* === Paket Handling Service (Layanan & Kalkulator) === */
+.handling-showcase{margin-top:24px;display:grid;gap:16px}
+.hs-banner{background:linear-gradient(135deg,#0B3F28,#136942);color:#fff;border-radius:18px;padding:20px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:3px solid #D99A1E}
+.hs-banner h2{margin:4px 0 4px;font-size:20px;color:#fff}
+.hs-banner p{margin:0;font-size:13px;color:#D6EAE0}
+.hs-eyebrow{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#F8DB8F}
+.hs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.hs-grid{grid-template-columns:1fr}}
+.hs-card{background:#fff;border:1px solid #DCE7E1;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 14px rgba(13,78,49,.05)}
+.hs-card.popular{border:2px solid #D99A1E;background:linear-gradient(180deg,#FFFDF7,#FFFFFF);box-shadow:0 8px 22px rgba(217,154,30,.12)}
+.hs-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hs-card-head h3{margin:0;font-size:18px;color:#0D4E31}
+.hs-card-head small{display:block;font-size:12px;color:#52685E;margin-top:2px}
+.hs-price-range{font-size:18px;font-weight:800;color:#0D4E31;text-align:right}
+.hs-price-range span{font-size:11px;font-weight:600;color:#52685E;display:block}
+.hs-sec-title{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#0D4E31;margin:4px 0 2px}
+.hs-list{list-style:none;padding:0;margin:0;display:grid;gap:5px;font-size:12.5px;color:#1F2937}
+.hs-list li{position:relative;padding-left:18px;line-height:1.45}
+.hs-list li::before{content:'✓';position:absolute;left:0;top:0;color:#136942;font-weight:800}
+.hs-list.exc li::before{content:'✕';color:#B91C1C}
+.hs-addons{background:#F5FAF7;border:1px solid #DCE7E1;border-radius:12px;padding:10px 12px;font-size:12px;color:#0D4E31;margin-top:auto}
+.hs-addons b{display:block;margin-bottom:4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+.hs-addons ul{margin:0;padding-left:16px;display:grid;gap:3px}
+.hs-table-card{background:#fff;border:1px solid #DCE7E1;border-radius:16px;padding:18px}
+.hs-table-wrap{overflow-x:auto;margin-top:10px}
+.hs-table{width:100%;border-collapse:collapse;font-size:13px;min-width:460px}
+.hs-table th,.hs-table td{padding:9px 12px;border:1px solid #E2ECE7;text-align:center}
+.hs-table th:first-child,.hs-table td:first-child{text-align:left;font-weight:700;color:#0D4E31}
+.hs-table thead th{background:#0D4E31;color:#fff;font-size:12px;letter-spacing:.04em}
+.hs-table thead th.pop{background:#B87E10;color:#fff}
+.hs-table tbody tr:nth-child(even){background:#F7FBF9}
+.hs-table td.pop{background:#FFFBEB;font-weight:800;color:#925E07}
+.hs-table small{display:block;font-size:10.5px;color:#64748B;font-weight:500}
+.handling-preview{margin:2px 0 12px}
+.hp-empty{padding:10px 12px;border-radius:12px;background:#F8FAF9;border:1px dashed #CBD9D2;font-size:12px;color:#52685E}
+.hp-card{padding:12px 14px;border-radius:14px;background:#F6FBF8;border:1px solid #CBE0D4}
+.hp-card.popular{background:#FFFDF6;border-color:#EBC773}
+.hp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;color:#0D4E31}
+.hp-head small{color:#52685E;font-weight:500}
+.hp-badge{display:inline-block;padding:2px 9px;border-radius:999px;background:#0D4E31;color:#fff;font-size:11px;font-weight:700;margin-right:6px}
+.hp-card.popular .hp-badge{background:#C48A14}
+.hp-cols{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;font-size:12px;color:#1F2937}
+@media(max-width:640px){.hp-cols{grid-template-columns:1fr}}
+.hp-cols b{color:#0D4E31;font-size:11.5px}
+.hp-cols ul{margin:4px 0 0;padding-left:16px;display:grid;gap:3px;line-height:1.4}
+.hp-cols ul.hp-exc li{color:#991B1B}
+

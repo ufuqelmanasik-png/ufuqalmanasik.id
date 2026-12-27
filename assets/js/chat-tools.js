@@ -485,17 +485,35 @@ function calcTotals(){
   });
   const tourPerPax=Math.round(tourTotal/pax);
 
-  let handlingPerPax=0, handlingLabel='—';
-  if(handlingKey!=='none'){
-    const tier=HANDLING_TIER[handlingKey];
-    const brackets=Object.keys(tier.prices);
-    const bracket=brackets.find(k=>{
-      const [lo,hi]=k.split('-').map(Number);
-      return pax>=lo && pax<=hi;
-    }) || (pax<4?brackets[0]:brackets[brackets.length-1]);
-    const sar=tier.prices[bracket];
-    handlingPerPax=Math.round(sar);
-    handlingLabel=tier.name;
+  let handlingPerPax=0, handlingLabel='—', handlingInfo=null;
+  if(handlingKey!=='none'&&typeof handlingQuoteFor==='function'){
+    handlingInfo=handlingQuoteFor(handlingKey,pax);
+    if(handlingInfo){
+      handlingPerPax=handlingInfo.sar;
+      handlingLabel=handlingInfo.tier.name+' ($'+handlingInfo.usd+'/pax · '+handlingInfo.bracket+' pax)';
+    }
+  }
+  const hPrev=$('#handlingPreview');
+  if(hPrev){
+    if(!handlingInfo){
+      hPrev.innerHTML='<div class="hp-empty"><b>Tanpa Paket Handling Vendor</b> · Pilih <b>Basic</b>, <b>Premium</b>, atau <b>VIP</b> untuk melihat rincian fasilitas bandara, hotel, koper, konsumsi, tips, dan dokumentasi.</div>';
+    }else{
+      const ht=handlingInfo.tier;
+      hPrev.innerHTML=`<div class="hp-card${ht.popular?' popular':''}">
+        <div class="hp-head">
+          <div><span class="hp-badge">Paket Handling ${esc(ht.name)}</span><b>$${handlingInfo.usd} / pax</b> <small>(&plusmn; ${fmtSAR(handlingInfo.sar)} · kategori ${esc(handlingInfo.bracket)} pax${pax<4?' · min. tarif 4–7 pax':''})</small></div>
+          <a class="btn btn-ghost btn-sm" href="#/layanan">Lihat Tabel 4–47 Pax &rarr;</a>
+        </div>
+        <div class="hp-cols">
+          <div><b>Termasuk:</b><ul>${ht.includes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+          <div>
+            <b>Tidak Termasuk:</b><ul class="hp-exc">${HANDLING_EXCLUDES.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+            <b style="margin-top:8px;display:block">Catatan Add-on Opsional:</b>
+            <ul>${HANDLING_ADDONS.map(a=>`<li>${esc(a.name)}: <b>${a.priceSar} ${esc(a.unit)}</b></li>`).join('')}</ul>
+          </div>
+        </div>
+      </div>`;
+    }
   }
 
   const perPax=flight+hotelMPerPax+hotelMdPerPax+transportPerPax+muthawifPerPax+handlingPerPax+visa+perleng+asuransi+tourPerPax;
@@ -559,6 +577,7 @@ $('#kSubmit').addEventListener('click',()=>{
   });
   const linkedDivs=['transport','hotel','visa','finance'];
   if(selectedTours.length)linkedDivs.push('tour');
+  if($('#kHandling').value!=='none')linkedDivs.push('customer_service');
   openBooking({
     serviceText:t('calc.serviceName')||'Kalkulator — rincian biaya umroh',
     pax:paxVal,

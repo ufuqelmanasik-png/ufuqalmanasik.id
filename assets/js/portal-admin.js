@@ -48,10 +48,79 @@ function svcCard(s,full){
     </div>
   </div>`;
 }
+function renderHandlingShowcase(){
+  const wrap=$('#handlingShowcase');
+  if(!wrap||typeof HANDLING_TIER==='undefined'||!HANDLING_TIER.basic)return;
+  const tiers=[HANDLING_TIER.basic,HANDLING_TIER.premium,HANDLING_TIER.vip];
+  const cards=tiers.map(tier=>{
+    const minUsd=tier.prices['44-47'], maxUsd=tier.prices['4-7'];
+    return `<div class="hs-card${tier.popular?' popular':''}">
+      <div class="hs-card-head">
+        <div><h3>${esc(tier.name)}</h3><small>${esc(tier.tag||'')}</small></div>
+        <div class="hs-price-range">$${minUsd}–$${maxUsd}<span>per pax (4–47 pax)</span></div>
+      </div>
+      <div class="hs-sec-title">Termasuk</div>
+      <ul class="hs-list">${(tier.includes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="hs-sec-title">Tidak Termasuk</div>
+      <ul class="hs-list exc">${(HANDLING_EXCLUDES||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="hs-addons"><b>Catatan Add-on Opsional</b><ul>${(HANDLING_ADDONS||[]).map(a=>`<li>${esc(a.name)}: <b>${a.priceSar} ${esc(a.unit)}</b></li>`).join('')}</ul></div>
+      <button type="button" class="btn ${tier.popular?'btn-gold':'btn-primary'} btn-sm btn-block" data-book-handling="${esc(tier.id)}">Ajukan Handling ${esc(tier.name)}</button>
+    </div>`;
+  }).join('');
+  const rows=(HANDLING_BRACKETS||[]).map(b=>{
+    const pB=HANDLING_TIER.basic.prices[b], pP=HANDLING_TIER.premium.prices[b], pV=HANDLING_TIER.vip.prices[b];
+    const rate=(typeof USD_TO_SAR==='number'?USD_TO_SAR:3.75);
+    return `<tr>
+      <td>${esc(b)} Pax</td>
+      <td><b>$${pB}</b><small>&plusmn; SAR ${Math.round(pB*rate)}</small></td>
+      <td class="pop"><b>$${pP}</b><small>&plusmn; SAR ${Math.round(pP*rate)}</small></td>
+      <td><b>$${pV}</b><small>&plusmn; SAR ${Math.round(pV*rate)}</small></td>
+    </tr>`;
+  }).join('');
+  wrap.innerHTML=`
+    <div class="hs-banner">
+      <div>
+        <span class="hs-eyebrow">Komponen Resmi Handling Tanah Suci</span>
+        <h2>Paket Handling Service — Basic · Premium · VIP</h2>
+        <p>Layanan profesional untuk memastikan kenyamanan jemaah Anda dari bandara, hotel, koper, konsumsi, hingga kepulangan di Tanah Suci.</p>
+      </div>
+      <a class="btn btn-gold btn-sm" href="#/kalkulator">Hitung di Kalkulator &rarr;</a>
+    </div>
+    <div class="hs-grid">${cards}</div>
+    <div class="hs-table-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div><h3 style="margin:0;color:var(--teal-900);font-size:16px">Daftar Tarif Paket Handling per Pax (4–47 Pax)</h3><small style="color:var(--muted)">Tarif resmi dalam USD per jemaah (dengan estimasi setara SAR @ 3,75). Untuk rombongan khusus atau add-on Muthawwif/Muthawwifah/Jasa Dorong, klik Ajukan di atas.</small></div>
+      </div>
+      <div class="hs-table-wrap"><table class="hs-table">
+        <thead><tr><th>Jumlah Jemaah</th><th>BASIC</th><th class="pop">PREMIUM</th><th>VIP</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </div>`;
+}
+document.addEventListener('click',e=>{
+  const bh=e.target.closest('[data-book-handling]');
+  if(!bh||typeof HANDLING_TIER==='undefined')return;
+  const tier=HANDLING_TIER[bh.dataset.bookHandling];
+  if(!tier)return;
+  const q=typeof handlingQuoteFor==='function'?handlingQuoteFor(tier.id,20):null;
+  openBooking({
+    service:'handling',
+    serviceText:'Paket Handling Service — '+tier.name,
+    division:'customer_service',
+    source:'layanan',
+    kind:'grup',
+    pax:20,
+    currency:'SAR',
+    amountPerPax:q?q.sar:0,
+    linkedDivisions:['finance','hotel','transport'],
+    note:'Permintaan Paket Handling Service '+tier.name+(q?' ($'+q.usd+'/pax / est. SAR '+q.sar+'/pax untuk kategori '+q.bracket+' pax).':'.')+' Termasuk: '+tier.includes.slice(0,5).join(', ')+', dll. Catatan add-on opsional: Muthawwif 250 SAR/hari, Muthawwifah 200 SAR/hari, Jasa dorong umrah 350 SAR.'
+  });
+});
 function renderServices(){
   const empty='<div class="empty">Belum ada layanan yang ditambahkan.</div>';
   $('#homeServices').innerHTML=SERVICES.length?SERVICES.slice(0,4).map(s=>svcCard(s,false)).join(''):empty;
   $('#servicesFull').innerHTML=SERVICES.length?SERVICES.map(s=>svcCard(s,true)).join(''):empty;
+  renderHandlingShowcase();
 }
 function renderAgents(){
   $('#agentList').innerHTML=AGENTS.map(a=>{
@@ -853,7 +922,7 @@ function orderCardHtml(o,opts={}){
     ${hh?`<div class="xpic-handoff st-${esc(hh.status||'menunggu')}"><div><b>Status PIC Hotel: ${esc(hLbl.HOTEL_STATES[hh.status]||hh.status||'Menunggu')}</b>${hh.hotelMakkah?' · Makkah: '+esc(hh.hotelMakkah):''}${hh.hotelMadinah?' · Madinah: '+esc(hh.hotelMadinah):''}${hh.rooms?' · Kamar: '+esc(hh.rooms):''}${hh.timeLimit?' · Time Limit: '+esc(hh.timeLimit):''}</div>${hh.note?`<div class="xpic-handoff-note">Catatan Hotel: ${esc(hh.note)}</div>`:''}<small>Diperbarui ${hh.updatedAt?esc(fmtDT(hh.updatedAt)):'—'}${hh.updatedBy?' oleh '+esc(hh.updatedBy):''}</small></div>`:''}
     ${vh?`<div class="xpic-handoff st-${esc(vh.status||'menunggu_berkas')}"><div><b>Status PIC Visa: ${esc(hLbl.VISA_STATES[vh.status]||vh.status||'Menunggu Berkas')}</b>${vh.providerRef?' · Ref: '+esc(vh.providerRef):''}${vh.passportOk?' · Paspor OK':''}${vh.vaksinOk?' · Vaksin OK':''}</div>${vh.note?`<div class="xpic-handoff-note">Catatan Visa: ${esc(vh.note)}</div>`:''}<small>Diperbarui ${vh.updatedAt?esc(fmtDT(vh.updatedAt)):'—'}${vh.updatedBy?' oleh '+esc(vh.updatedBy):''}</small></div>`:''}
     ${trh?`<div class="xpic-handoff st-${esc(trh.status||'direncanakan')}"><div><b>Status PIC City Tour: ${esc(hLbl.TOUR_STATES[trh.status]||trh.status||'Direncanakan')}</b>${trh.destinations?' · Destinasi: '+esc(trh.destinations):''}${trh.guideName?' · Muthawwif: '+esc(trh.guideName):''}${trh.tourDate?' · Tgl: '+esc(trh.tourDate):''}</div>${trh.note?`<div class="xpic-handoff-note">Catatan City Tour: ${esc(trh.note)}</div>`:''}<small>Diperbarui ${trh.updatedAt?esc(fmtDT(trh.updatedAt)):'—'}${trh.updatedBy?' oleh '+esc(trh.updatedBy):''}</small></div>`:''}
-    ${hdh?`<div class="xpic-handoff st-${esc(hdh.status||'dijadwalkan')}"><div><b>Status PIC Handling/CS: ${esc(hdh.status||'Dijadwalkan')}</b>${hdh.picField?' · Petugas: '+esc(hdh.picField):''}${hdh.specialNeeds?' · Khusus: '+esc(hdh.specialNeeds):''}</div>${hdh.note?`<div class="xpic-handoff-note">Catatan Handling: ${esc(hdh.note)}</div>`:''}<small>Diperbarui ${hdh.updatedAt?esc(fmtDT(hdh.updatedAt)):'—'}${hdh.updatedBy?' oleh '+esc(hdh.updatedBy):''}</small></div>`:''}
+    ${hdh?`<div class="xpic-handoff st-${esc(hdh.status||'dijadwalkan')}"><div><b>Status PIC Handling/CS: ${esc(hdh.status||'Dijadwalkan')}</b>${hdh.tier?' · Paket: '+esc(String(hdh.tier).toUpperCase()):''}${Array.isArray(hdh.addons)&&hdh.addons.length?' · Add-on: '+esc(hdh.addons.join(', ')):''}${hdh.picField?' · Petugas: '+esc(hdh.picField):''}</div>${hdh.note?`<div class="xpic-handoff-note">Catatan Handling: ${esc(hdh.note)}</div>`:''}<small>Diperbarui ${hdh.updatedAt?esc(fmtDT(hdh.updatedAt)):'—'}${hdh.updatedBy?' oleh '+esc(hdh.updatedBy):''}</small></div>`:''}
   </div>`:'';
   const vehOpts=`<option value="">— Pilih rekomendasi armada —</option>`+(VEHICLES||[]).map(v=>`<option value="${esc(v.id)}"${th&&th.vehicleId===v.id?' selected':''}>${esc(v.name)} (${v.pax} kursi)</option>`).join('');
   const thStateOpts=Object.entries(TRANSPORT_HANDOFF_STATES).map(([k,l])=>`<option value="${k}"${(th&&th.status===k)?' selected':''}>${esc(l)}</option>`).join('');

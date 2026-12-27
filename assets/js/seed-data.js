@@ -14,7 +14,7 @@ const ICONS = {
 
 let SERVICES = [
   {id:'transportasi', icon:'bus', name:'Transportasi', tag:'Mobilitas di Tanah Suci', desc:'Kendaraan bersih dan ber-AC untuk kebutuhan pribadi maupun rombongan.', items:['Shuttle bandara Jeddah / Madinah–hotel pulang-pergi','Bus ber-AC untuk rombongan dengan bagasi lega','Mobil pribadi/keluarga dengan itinerary fleksibel','Antar-jemput ziarah Masjid Quba, Qiblatain, dan Uhud']},
-  {id:'handling', icon:'guide', name:'Handling & Pendampingan', tag:'Bersama jemaah di lapangan', desc:'Pendamping berpengalaman memandu ibadah dari tiba hingga pulang.', items:['Manasik pra-keberangkatan bersama pembimbing','Pendampingan tawaf, sa’i, dan tahallul','Pemandu jamrah dan koordinasi kloter jemaah','Pemantauan jemaah sakit serta laporan ke keluarga']},
+  {id:'handling', icon:'guide', name:'Handling & Pendampingan', tag:'Basic · Premium · VIP (4–47 Pax)', desc:'Layanan profesional memastikan kenyamanan jemaah dari tiba di bandara, hotel, koper, konsumsi, hingga kepulangan di Tanah Suci.', items:['3 pilihan paket: Basic ($55–$366), Premium ($75–$390), VIP ($123–$600/pax)','Handling bandara & hotel (check-in/out), distribusi koper, welcome drink Zamzam & kurma','Snack 4x trip, tips porter/bellboy/mandub/supir, Air Zamzam 5L/galon & dokumentasi','Opsi add-on resmi: Muthawwif 250 SAR/hari, Muthawwifah 200 SAR/hari, Jasa dorong 350 SAR']},
   {id:'hotel', icon:'hotel', name:'Hotel & Akomodasi', tag:'Makkah · Madinah', desc:'Pilihan jarak dan kelas hotel sesuai anggaran jemaah.', items:['Hotel Makkah dengan jarak pilihan ke Masjidil Haram','Hotel Madinah dekat Masjid Nabawi','Kamar keluarga dan pembagian kamar grup','Nama hotel final dikonfirmasi Admin sebelum pelunasan']},
   {id:'visa', icon:'visa', name:'Visa & Dokumen', tag:'Urusan administrasi dibantu', desc:'Pemeriksaan kelengkapan dan pengurusan dokumen ibadah.', items:['Pengurusan visa umroh dan dokumen haji','Cek paspor, foto, dan biodata jemaah','Pantauan status dokumen oleh mutawwif','Bantuan perbaikan dokumen bila ada kekurangan']},
   {id:'ziarah', icon:'mosque', name:'Ziarah & Ziyadah', tag:'Program ibadah tambahan', desc:'Kunjungan bersejarah yang tertata dan aman untuk jemaah.', items:['Ziarah situs bersejarah Makkah dan Madinah','Opsi kota tambahan pada paket plus','Itinerary tersusun tim dan disetujui Admin','Pemandu agama yang menjelaskan sejarah lokasi']},
@@ -80,12 +80,72 @@ const UPGRADE = {
   triple:{'9':1500000,'12':2500000,'16':4000000},
   double:{'9':2750000,'12':4500000,'16':6500000}
 };
+const USD_TO_SAR = 3.75;
+const HANDLING_BRACKETS = ['44-47','40-43','36-39','32-35','28-31','24-27','20-23','16-19','12-15','8-11','4-7'];
+const HANDLING_EXCLUDES = ['Muthawwif & Muthawwifah Raudhah'];
+const HANDLING_ADDONS = [
+  {id:'muthawwif', name:'Muthawwif', priceSar:250, unit:'SAR/hari'},
+  {id:'muthawwifah', name:'Muthawwifah', priceSar:200, unit:'SAR/hari'},
+  {id:'dorong', name:'Jasa dorong umrah', priceSar:350, unit:'SAR'}
+];
 const HANDLING_TIER = {
   none:null,
-  basic:{name:'Basic', prices:{'4-7':366,'8-11':182,'12-15':128,'16-19':102,'20-23':87,'24-27':77,'28-31':70,'32-35':65,'36-39':61,'40-43':58,'44-47':55}},
-  premium:{name:'Premium', prices:{'4-7':390,'8-11':203,'12-15':148,'16-19':122,'20-23':107,'24-27':97,'28-31':90,'32-35':85,'36-39':81,'40-43':78,'44-47':75}},
-  vip:{name:'VIP', prices:{'4-7':600,'8-11':317,'12-15':234,'16-19':195,'20-23':171,'24-27':156,'28-31':146,'32-35':138,'36-39':132,'40-43':127,'44-47':123}}
+  basic:{
+    id:'basic', name:'Basic', tag:'Standar Operasional Lengkap',
+    prices:{'4-7':366,'8-11':182,'12-15':128,'16-19':102,'20-23':87,'24-27':77,'28-31':70,'32-35':65,'36-39':61,'40-43':58,'44-47':55},
+    includes:[
+      'Welcome drink (Air Zamzam & kurma)',
+      'Handling bandara (datang & pulang)',
+      'Meal box bandara (datang & pulang)',
+      'Handling hotel (check-in & check-out)',
+      'Distribusi koper ke kamar',
+      'Greeting card di setiap kamar',
+      'Snack hemat 4x trip',
+      'Tips porter bandara',
+      'Tips bellboy hotel',
+      'Tips mandub muassasah',
+      'Tips supir untuk semua perjalanan',
+      'Gratis Air Zamzam 5 liter (Kepulangan)',
+      'Gratis dokumentasi foto/video',
+      'Operasional Muthawwif'
+    ]
+  },
+  premium:{
+    id:'premium', name:'Premium', tag:'Favorit Rombongan', popular:true,
+    prices:{'4-7':390,'8-11':203,'12-15':148,'16-19':122,'20-23':107,'24-27':97,'28-31':90,'32-35':85,'36-39':81,'40-43':78,'44-47':75},
+    includes:[
+      'Semua fasilitas paket Basic',
+      'X-Banner penyambutan di bus kedatangan dan hotel (Opsional)',
+      'Mealbox (opsi Al Baik 1x)',
+      'Snack premium 4x trip',
+      'Parcel buah di setiap kamar',
+      'Air Mineral di setiap kamar'
+    ]
+  },
+  vip:{
+    id:'vip', name:'VIP', tag:'Layanan Eksklusif Tanah Suci',
+    prices:{'4-7':600,'8-11':317,'12-15':234,'16-19':195,'20-23':171,'24-27':156,'28-31':146,'32-35':138,'36-39':132,'40-43':127,'44-47':123},
+    includes:[
+      'Semua fasilitas paket Basic',
+      'X-Banner penyambutan di bus kedatangan dan hotel (Opsional)',
+      'Arabian Kuliner di Restoran Al Romansiah',
+      'Snack VIP 4x trip',
+      'Parcel buah VIP di kamar',
+      'Air Zamzam 1 galon di setiap kamar',
+      'Gratis Al Baik (perjalanan Madinah–Makkah)'
+    ]
+  }
 };
+function handlingQuoteFor(tierKey, pax){
+  const tier = HANDLING_TIER[tierKey];
+  if(!tier) return null;
+  const n = Math.max(1, parseInt(pax, 10) || 1);
+  const keys = Object.keys(tier.prices);
+  const bracket = keys.find(k=>{const [lo,hi]=k.split('-').map(Number); return n>=lo && n<=hi;}) || (n<4 ? '4-7' : '44-47');
+  const usd = Number(tier.prices[bracket] || 0);
+  const sar = Math.round(usd * USD_TO_SAR);
+  return {tier, bracket, usd, sar};
+}
 let TOURS_CALC = [
   {id:'alula', name:'Al Ula (Madinah)', price:5000000},
   {id:'magnet', name:'Jabal Magnet (Madinah)', price:2000000},

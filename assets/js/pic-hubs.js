@@ -423,6 +423,13 @@
   }
 
   /* ==================== 6. PIC LAYANAN PELANGGAN & HANDLING ==================== */
+  function detectHandlingTier(o){
+    const hay=(String((o&&o.service)||'')+' '+String((o&&o.note)||'')).toLowerCase();
+    if(/handling\s+vip|\bvip\b/.test(hay))return 'vip';
+    if(/handling\s+premium|\bpremium\b/.test(hay))return 'premium';
+    if(/handling\s+basic|\bbasic\b/.test(hay))return 'basic';
+    return 'basic';
+  }
   function renderCsHub(){
     const wrap=$('#orderList'); if(!wrap)return;
     if(!canDiv('customer_service')){wrap.innerHTML='<div class="empty">Ruang kerja ini khusus PIC Layanan Pelanggan &amp; Handling serta Super Admin.</div>';return;}
@@ -430,18 +437,39 @@
     const cards=rel.map(o=>{
       const hl=(o.handoffs&&o.handoffs.handling)||{};
       const chk=hl.checks||{};
+      const tierKey=hl.tier||detectHandlingTier(o);
+      const q=typeof handlingQuoteFor==='function'?handlingQuoteFor(tierKey,o.pax||1):null;
+      const addons=Array.isArray(hl.addons)?hl.addons:[];
       return `<div class="ta-qt-item" data-cs-card="${esc(o.id)}">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-          <div><b>${esc(o.id)}</b> · ${esc(o.name)} (${o.pax} pax · ${esc(o.date||'—')})<br><small style="color:var(--muted)">Catatan: ${esc(o.note||'—')}</small></div>
+          <div><b>${esc(o.id)}</b> · ${esc(o.name)} (${o.pax} pax · ${esc(o.date||'—')})${q?` · <b style="color:#0D4E31">Est. $${q.usd}/pax (&plusmn; SAR ${q.sar})</b>`:''}<br><small style="color:var(--muted)">Catatan: ${esc(o.note||'—')}</small></div>
           <span class="pic-sop-badge">${esc(hl.status||'Siaga Handling')}</span>
         </div>
-        <div class="ta-route-checks" style="margin:6px 0 10px">
-          <label><input type="checkbox" data-cs-chk="bandara"${chk.bandara?' checked':''}><span>Penyambutan Bandara</span></label>
-          <label><input type="checkbox" data-cs-chk="manasik"${chk.manasik?' checked':''}><span>Pembekalan Manasik</span></label>
-          <label><input type="checkbox" data-cs-chk="lansia"${chk.lansia?' checked':''}><span>Kursi Roda / Pendamping Lansia</span></label>
-          <label><input type="checkbox" data-cs-chk="koper"${chk.koper?' checked':''}><span>Koper / Perlengkapan / Serah Terima Hotel</span></label>
+        <div class="form-grid">
+          <div class="field"><label>Paket Handling Aktif</label><select data-cs-f="tier">
+            <option value="basic"${tierKey==='basic'?' selected':''}>BASIC ($55–$366/pax)</option>
+            <option value="premium"${tierKey==='premium'?' selected':''}>PREMIUM ($75–$390/pax)</option>
+            <option value="vip"${tierKey==='vip'?' selected':''}>VIP ($123–$600/pax)</option>
+          </select></div>
+          <div class="field"><label>Petugas Handling Lapangan</label><input data-cs-f="picField" value="${esc(hl.picField||'')}" placeholder="Mis. Ust. Salman · +966 5x"></div>
         </div>
-        <div class="field"><label>Catatan Handling Lapangan</label><input data-cs-f="note" value="${esc(hl.note||'')}" placeholder="Mis. 2 kursi roda disiapkan di Terminal 1 Jeddah, petugas standby H-1 jam."></div>
+        <div class="ta-route-checks" style="margin:6px 0 8px">
+          <label><input type="checkbox" data-cs-chk="welcome"${chk.welcome?' checked':''}><span>Welcome Drink (Zamzam &amp; Kurma)</span></label>
+          <label><input type="checkbox" data-cs-chk="bandara"${chk.bandara?' checked':''}><span>Handling Bandara PP + Meal Box</span></label>
+          <label><input type="checkbox" data-cs-chk="hotel"${chk.hotel||chk.koper?' checked':''}><span>Handling Hotel + Koper + Greeting Card</span></label>
+          <label><input type="checkbox" data-cs-chk="snackTips"${chk.snackTips?' checked':''}><span>Snack 4x Trip + Tips Porter/Bellboy/Mandub/Supir</span></label>
+          <label><input type="checkbox" data-cs-chk="zamzamDoc"${chk.zamzamDoc?' checked':''}><span>Air Zamzam 5L / Galon + Dokumentasi Foto/Video</span></label>
+          <label><input type="checkbox" data-cs-chk="tierExtra"${chk.tierExtra?' checked':''}><span>Fasilitas Premium/VIP (X-Banner · Al Baik · Parcel Buah · Al Romansiah)</span></label>
+        </div>
+        <div class="ta-route-picker" style="margin:6px 0 8px">
+          <b>Add-on Opsional (Di Luar Paket Basic/Premium/VIP):</b>
+          <div class="ta-route-checks">
+            <label><input type="checkbox" data-cs-addon="Muthawwif (250 SAR/hari)"${addons.includes('Muthawwif (250 SAR/hari)')?' checked':''}><span>Muthawwif (250 SAR/hari)</span></label>
+            <label><input type="checkbox" data-cs-addon="Muthawwifah (200 SAR/hari)"${addons.includes('Muthawwifah (200 SAR/hari)')?' checked':''}><span>Muthawwifah (200 SAR/hari)</span></label>
+            <label><input type="checkbox" data-cs-addon="Jasa dorong umrah (350 SAR)"${addons.includes('Jasa dorong umrah (350 SAR)')?' checked':''}><span>Jasa dorong umrah (350 SAR)</span></label>
+          </div>
+        </div>
+        <div class="field"><label>Catatan Handling Lapangan</label><input data-cs-f="note" value="${esc(hl.note||'')}" placeholder="Mis. 2 kursi roda disiapkan di Terminal 1 Jeddah, X-Banner bus & hotel siap."></div>
         <div class="pitch-actions">
           <button type="button" class="btn btn-primary btn-sm" data-cs-save="${esc(o.id)}">Simpan Checklist Handling</button>
           <button type="button" class="btn btn-gold btn-sm" data-cs-pdf="${esc(o.id)}">PDF Lembar Handling</button>
@@ -449,37 +477,74 @@
         </div>
       </div>`;
     }).join('');
-    wrap.innerHTML=`<div class="ta-hub"><div class="ta-card">
-      <div class="ta-head"><div><span class="invest-eyebrow">PIC Layanan Pelanggan &amp; Handling</span><h3>Papan Handling Bandara, Lansia &amp; Pendampingan (${rel.length})</h3><p>Pastikan kebutuhan khusus jemaah (penyambutan bandara, kursi roda, manasik, koper) terpantau rapi dan siap diserahkan ke petugas lapangan.</p></div></div>
-      <div class="ta-qt-items">${cards||'<div class="empty">Belum ada order yang membutuhkan checklist handling khusus.</div>'}</div>
-    </div></div>`;
+    wrap.innerHTML=`<div class="ta-hub">
+      <div class="ta-card">
+        <div class="ta-head">
+          <div><span class="invest-eyebrow">PIC Layanan Pelanggan &amp; Handling · Basic · Premium · VIP</span><h3>Daftar Harga &amp; Papan Operasional Handling (${rel.length})</h3><p>Kelola kesiapan komponen Handling (bandara, hotel, koper, konsumsi, tips, Air Zamzam, dokumentasi) dan add-on Muthawwif (250 SAR/hari), Muthawwifah (200 SAR/hari), serta Jasa dorong umrah (350 SAR).</p></div>
+          <div class="ta-head-actions">
+            <button type="button" class="btn btn-gold btn-sm" id="csPrintHandlingCatalog">Cetak PDF Paket Handling Service</button>
+          </div>
+        </div>
+        <div class="ta-qt-items">${cards||'<div class="empty">Belum ada order yang membutuhkan checklist handling khusus.</div>'}</div>
+      </div>
+    </div>`;
+  }
+
+  function printHandlingCatalogPdf(){
+    const c=siteMeta();
+    const rate=(typeof USD_TO_SAR==='number'?USD_TO_SAR:3.75);
+    const rows=(typeof HANDLING_BRACKETS!=='undefined'?HANDLING_BRACKETS:[]).map(b=>{
+      const pB=HANDLING_TIER.basic.prices[b], pP=HANDLING_TIER.premium.prices[b], pV=HANDLING_TIER.vip.prices[b];
+      return `<tr><td><b>${esc(b)} Pax</b></td><td class="r">$${pB} <span style="color:#64748B;font-size:9px">(SAR ${Math.round(pB*rate)})</span></td><td class="r" style="background:#FFFBEB"><b>$${pP}</b> <span style="color:#925E07;font-size:9px">(SAR ${Math.round(pP*rate)})</span></td><td class="r">$${pV} <span style="color:#64748B;font-size:9px">(SAR ${Math.round(pV*rate)})</span></td></tr>`;
+    }).join('');
+    const tierCols=[HANDLING_TIER.basic,HANDLING_TIER.premium,HANDLING_TIER.vip].map(t=>`<div class="box${t.popular?' gold':''}" style="margin:0"><b>${esc(t.name.toUpperCase())} — Termasuk</b><ul style="margin:5px 0 0;padding-left:15px;font-size:9.5px;line-height:1.45">${(t.includes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+    const body=`${pdfHeader([`<div><b>Dokumen:</b> Daftar Harga Handling</div>`,`<div><b>Berlaku:</b> 4–47 Pax (USD / SAR)</div>`,`<div>WA: ${esc(c.whatsapp)}</div>`])}
+      <div class="title-ribbon"><div><h2>PAKET HANDLING SERVICE TANAH SUCI</h2><p>Layanan profesional untuk memastikan kenyamanan jemaah Anda selama di Tanah Suci — Basic · Premium · VIP</p></div><span class="doc-badge">RESMI UFUQ</span></div>
+      <div class="doc-body">
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Rentang Jumlah Jemaah</th><th class="r">BASIC</th><th class="r">PREMIUM (FAVORIT)</th><th class="r">VIP</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">${tierCols}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <div class="box"><b>Tidak Termasuk (Semua Paket)</b><div style="font-size:10px;margin-top:3px">✕ ${esc((HANDLING_EXCLUDES||[]).join(', '))}</div></div>
+          <div class="box gold"><b>Catatan Add-on Opsional</b><div style="font-size:10px;margin-top:3px">${(HANDLING_ADDONS||[]).map(a=>`• ${esc(a.name)}: <b>${a.priceSar} ${esc(a.unit)}</b>`).join(' &nbsp;|&nbsp; ')}</div></div>
+        </div>
+      </div>`;
+    if(typeof window.ufuqOpenPdfDoc==='function')window.ufuqOpenPdfDoc({title:'Paket Handling Service — Ufuq Almanasik',bodyHtml:body,landscape:true});
   }
 
   function printHandlingPdf(o){
     const hl=(o.handoffs&&o.handoffs.handling)||{};
     const chk=hl.checks||{};
+    const tierKey=hl.tier||detectHandlingTier(o);
+    const tierObj=(typeof HANDLING_TIER!=='undefined'&&HANDLING_TIER[tierKey])||null;
+    const addons=Array.isArray(hl.addons)?hl.addons:[];
     const c=siteMeta();
     const mark=v=>v?'✓ Disiapkan':'—';
-    const body=`${pdfHeader([`<div><b>Ref. Order:</b> ${esc(o.id)}</div>`,`<div><b>Tanggal:</b> ${esc(fmtDate(nowISO()))}</div>`,`<div>WA: ${esc(c.whatsapp)}</div>`])}
+    const body=`${pdfHeader([`<div><b>Ref. Order:</b> ${esc(o.id)}</div>`,`<div><b>Paket Handling:</b> ${esc(String(tierKey).toUpperCase())}</div>`,`<div>WA: ${esc(c.whatsapp)}</div>`])}
       <div class="title-ribbon"><div><h2>LEMBAR HANDLING &amp; PENDAMPINGAN JEMAAH</h2><p>Checklist operasional lapangan — PIC Handling Ufuq Almanasik</p></div><span class="doc-badge">${esc(hl.status||'Siaga Handling')}</span></div>
       <div class="doc-body">
         <div class="meta-grid">
           <div><span>Nama Jemaah / Ketua Grup</span><b>${esc(o.name||'—')} (${esc(String(o.pax||1))} pax)</b></div>
-          <div><span>No. WhatsApp</span><b>${esc(o.phone||'—')}</b></div>
+          <div><span>Paket Handling &amp; Petugas</span><b>${esc(String(tierKey).toUpperCase())}${hl.picField?' · '+esc(hl.picField):''}</b></div>
           <div><span>Layanan &amp; Paket</span><b>${esc(o.service||'—')} ${o.pkg&&o.pkg!=='—'?'· '+esc(o.pkg):''}</b></div>
           <div><span>Target Jadwal</span><b>${esc(o.date||'—')}</b></div>
         </div>
         <div class="tbl-wrap"><table>
-          <thead><tr><th style="width:65%">Komponen Handling Lapangan</th><th style="width:35%">Status Persiapan</th></tr></thead>
+          <thead><tr><th style="width:68%">Komponen Handling Lapangan</th><th style="width:32%">Status Persiapan</th></tr></thead>
           <tbody>
-            <tr><td>Penyambutan &amp; Bantuan Imigrasi Bandara</td><td><b>${mark(chk.bandara)}</b></td></tr>
-            <tr><td>Pembekalan Manasik Pra-Keberangkatan</td><td><b>${mark(chk.manasik)}</b></td></tr>
-            <tr><td>Pendampingan Khusus Lansia / Kursi Roda</td><td><b>${mark(chk.lansia)}</b></td></tr>
-            <tr><td>Distribusi Koper / Perlengkapan / Serah Terima Hotel</td><td><b>${mark(chk.koper)}</b></td></tr>
+            <tr><td>Welcome Drink (Air Zamzam &amp; Kurma)</td><td><b>${mark(chk.welcome)}</b></td></tr>
+            <tr><td>Handling Bandara (Datang &amp; Pulang) + Meal Box Bandara</td><td><b>${mark(chk.bandara)}</b></td></tr>
+            <tr><td>Handling Hotel (Check-in/out), Distribusi Koper &amp; Greeting Card</td><td><b>${mark(chk.hotel||chk.koper)}</b></td></tr>
+            <tr><td>Snack 4x Trip + Tips Porter, Bellboy, Mandub Muassasah &amp; Supir</td><td><b>${mark(chk.snackTips)}</b></td></tr>
+            <tr><td>Gratis Air Zamzam 5L / 1 Galon + Dokumentasi Foto/Video</td><td><b>${mark(chk.zamzamDoc)}</b></td></tr>
+            <tr><td>Fasilitas Tambahan Tier (${esc(String(tierKey).toUpperCase())}: X-Banner / Al Baik / Parcel Buah / Al Romansiah)</td><td><b>${mark(chk.tierExtra)}</b></td></tr>
           </tbody>
         </table></div>
-        <div class="box"><b>Catatan Khusus Jemaah</b><div>${esc(o.note||'—')}</div></div>
-        <div class="box gold" style="margin-top:10px"><b>Instruksi PIC Handling</b><div>${esc(hl.note||'Koordinasikan kedatangan dengan PIC Transportasi & Petugas Check-in Hotel.')}</div></div>
+        ${tierObj?`<div class="box" style="margin-top:8px"><b>Rincian Standar Paket ${esc(tierObj.name)}</b><div style="font-size:10px;margin-top:3px">${tierObj.includes.map(x=>`✓ ${esc(x)}`).join(' · ')}</div></div>`:''}
+        <div class="box" style="margin-top:8px"><b>Add-on Opsional Terpilih</b><div>${addons.length?esc(addons.join(' · ')):'Tidak ada add-on tambahan (Muthawwif 250 SAR/hari · Muthawwifah 200 SAR/hari · Jasa dorong 350 SAR).'}</div></div>
+        <div class="box gold" style="margin-top:8px"><b>Instruksi PIC Handling</b><div>${esc(hl.note||'Koordinasikan kedatangan dengan PIC Transportasi & Petugas Check-in Hotel.')}</div></div>
       </div>`;
     if(typeof window.ufuqOpenPdfDoc==='function')window.ufuqOpenPdfDoc({title:'Lembar Handling '+o.id,bodyHtml:body,landscape:false});
   }
@@ -668,6 +733,7 @@
     if(e.target.closest('#finPrintRecap')){printFinanceRecapPdf();return;}
 
     // CS Handling Save & PDF
+    if(e.target.closest('#csPrintHandlingCatalog')){printHandlingCatalogPdf();return;}
     const csSave=e.target.closest('[data-cs-save]');
     if(csSave){
       const o=(orders||[]).find(x=>x.id===csSave.dataset.csSave);
@@ -675,15 +741,19 @@
       if(!o||!card)return;
       const chk={};
       card.querySelectorAll('[data-cs-chk]').forEach(el=>{chk[el.dataset.csChk]=!!el.checked;});
+      const addons=[];
+      card.querySelectorAll('[data-cs-addon]:checked').forEach(el=>{addons.push(el.dataset.csAddon);});
+      const tierEl=card.querySelector('[data-cs-f="tier"]');
+      const picEl=card.querySelector('[data-cs-f="picField"]');
       const noteEl=card.querySelector('[data-cs-f="note"]');
       const doneCnt=Object.values(chk).filter(Boolean).length;
       o.handoffs=o.handoffs&&typeof o.handoffs==='object'?o.handoffs:{};
-      o.handoffs.handling={status:doneCnt>=3?'Handling Siap':'Dalam Persiapan',checks:chk,note:noteEl?noteEl.value.trim():'',updatedAt:nowISO(),updatedBy:authUser()?authUser().name:'PIC Handling'};
-      addOrderEvent(o,'coord','[PIC Handling] '+o.handoffs.handling.status+(o.handoffs.handling.note?' · '+o.handoffs.handling.note:''),authUser()?authUser().name:'PIC Handling');
+      o.handoffs.handling={status:doneCnt>=4?'Handling Siap':'Dalam Persiapan',tier:tierEl?tierEl.value:'basic',picField:picEl?picEl.value.trim():'',addons,checks:chk,note:noteEl?noteEl.value.trim():'',updatedAt:nowISO(),updatedBy:authUser()?authUser().name:'PIC Handling'};
+      addOrderEvent(o,'coord','[PIC Handling] '+o.handoffs.handling.status+' · Paket '+String(o.handoffs.handling.tier).toUpperCase()+(addons.length?' · Add-on: '+addons.join(', '):'')+(o.handoffs.handling.note?' · '+o.handoffs.handling.note:''),authUser()?authUser().name:'PIC Handling');
       o.events[o.events.length-1].visible=false;
       await saveOrders();
       renderCsHub();
-      toast('Checklist handling lapangan tersimpan.');
+      toast('Checklist & paket handling lapangan tersimpan.');
       return;
     }
     const csPdf=e.target.closest('[data-cs-pdf]');
